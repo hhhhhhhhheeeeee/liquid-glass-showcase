@@ -65,7 +65,7 @@ html[data-theme="dark"]{
   --rad-glow:rgba(255,255,255,0.14);
 }
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;background:var(--page-bg);color:var(--ink-primary);font-family:var(--font-sans)}
+html{scroll-behavior:auto;background:var(--page-bg);color:var(--ink-primary);font-family:var(--font-sans)}
 body{margin:0;min-height:100dvh;background:var(--page-bg);color:var(--ink-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .ambient-orb{position:absolute;border-radius:999px;filter:blur(72px);will-change:transform}
@@ -292,7 +292,7 @@ summary::-webkit-details-marker{display:none}
   .grid3 strong{font-size:12.5px}
   .seg-wrap{max-width:none}
 }
-@view-transition{navigation:auto;}::view-transition-old(root){animation:lg-vt-out 260ms cubic-bezier(0.32,0.72,0,1) both}::view-transition-new(root){animation:lg-vt-in 320ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-vt-out{from{opacity:1;transform:scale(1);filter:blur(0px)}to{opacity:0;transform:scale(0.985);filter:blur(6px)}}@keyframes lg-vt-in{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-enter{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-leave{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(0.982) translateY(4px);filter:blur(8px)}}.wrap{will-change:opacity,transform,filter}.wrap.is-entering{animation:lg-page-enter 320ms cubic-bezier(0.22,1,0.36,1) both}.wrap.is-leaving{animation:lg-page-leave 240ms cubic-bezier(0.32,0.72,0,1) both;pointer-events:none}.dock-wrap{transition:opacity 240ms cubic-bezier(0.32,0.72,0,1),transform 240ms cubic-bezier(0.32,0.72,0,1)}body.is-leaving-page .dock-wrap{opacity:0;transform:translateY(10px) scale(0.98);pointer-events:none}@keyframes lg-sec-focus{0%{opacity:0.78;transform:translateY(8px) scale(0.994)}60%{opacity:1;transform:translateY(-1px) scale(1.003)}100%{opacity:1;transform:none}}.sec-focus{animation:lg-sec-focus 420ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-filter-in{from{opacity:0;transform:translateY(6px) scale(0.996)}to{opacity:1;transform:none}}.cards.is-filtering{animation:lg-filter-in 200ms cubic-bezier(0.22,1,0.36,1) both}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wrap.is-entering,.wrap.is-leaving,.sec-focus,.cards.is-filtering{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important;filter:none !important}.dock-wrap,.dock-lens,.dock-lens.is-jelly,.dock-tab.is-dock-bounce,.dock-orb.is-dock-bounce{animation:none !important;transition:none !important}::view-transition-old(root),::view-transition-new(root){animation:none !important}}</style>
+@view-transition{navigation:auto;}::view-transition-old(root){animation:lg-vt-out 260ms cubic-bezier(0.32,0.72,0,1) both}::view-transition-new(root){animation:lg-vt-in 320ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-vt-out{from{opacity:1;transform:scale(1);filter:blur(0px)}to{opacity:0;transform:scale(0.985);filter:blur(6px)}}@keyframes lg-vt-in{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-enter{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-leave{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(0.982) translateY(4px);filter:blur(8px)}}.wrap{will-change:opacity,transform,filter}.wrap.is-entering{animation:lg-page-enter 320ms cubic-bezier(0.22,1,0.36,1) both}.wrap.is-leaving{animation:lg-page-leave 240ms cubic-bezier(0.32,0.72,0,1) both;pointer-events:none}.dock-wrap{transition:opacity 240ms cubic-bezier(0.32,0.72,0,1),transform 240ms cubic-bezier(0.32,0.72,0,1)}body.is-leaving-page .dock-wrap{opacity:0;transform:translateY(10px) scale(0.98);pointer-events:none}@keyframes lg-sec-focus{0%{opacity:0.78;transform:translateY(8px) scale(0.994)}60%{opacity:1;transform:translateY(-1px) scale(1.003)}100%{opacity:1;transform:none}}.sec-focus{animation:lg-sec-focus 420ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-filter-in{from{opacity:0;transform:translateY(6px) scale(0.996)}to{opacity:1;transform:none}}.cards.is-filtering{animation:lg-filter-in 200ms cubic-bezier(0.22,1,0.36,1) both}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wrap.is-entering,.wrap.is-leaving,.sec-focus,.cards.is-filtering{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important;filter:none !important}.dock-wrap,.dock-lens,.dock-lens.is-jelly,.dock-tab.is-dock-bounce,.dock-orb.is-dock-bounce{animation:none !important;transition:none !important}::view-transition-old(root),::view-transition-new(root){animation:none !important}}.tab-viewport{position:relative;overflow-x:clip}.tab-viewport.is-transitioning{overflow:hidden}.tab-page{width:100%}.tab-page[hidden]{display:none !important}.tab-page>h2:first-child{margin-top:6px}.tab-page.is-leaving-left,.tab-page.is-leaving-right{position:absolute;top:0;left:0;right:0;pointer-events:none;z-index:1}.tab-page.is-entering-right,.tab-page.is-entering-left{position:relative;z-index:2}@keyframes lg-tab-in-right{from{opacity:0;transform:translate3d(40px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes lg-tab-out-left{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(-40px,0,0)}}@keyframes lg-tab-in-left{from{opacity:0;transform:translate3d(-40px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes lg-tab-out-right{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(40px,0,0)}}.tab-page.is-entering-right{animation:lg-tab-in-right 320ms cubic-bezier(0.22,1,0.36,1) both}.tab-page.is-leaving-left{animation:lg-tab-out-left 320ms cubic-bezier(0.22,1,0.36,1) both}.tab-page.is-entering-left{animation:lg-tab-in-left 320ms cubic-bezier(0.22,1,0.36,1) both}.tab-page.is-leaving-right{animation:lg-tab-out-right 320ms cubic-bezier(0.22,1,0.36,1) both}@media(prefers-reduced-motion:reduce){.tab-page.is-entering-right,.tab-page.is-entering-left,.tab-page.is-leaving-left,.tab-page.is-leaving-right{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important}}</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0;pointer-events:none" aria-hidden="true">
@@ -310,7 +310,7 @@ summary::-webkit-details-marker{display:none}
   <div class="ambient-orb orb-3"></div>
 </div>
 
-<div class="wrap is-entering" id="top">
+<div class="wrap is-entering" id="top"><div class="tab-viewport" id="tabViewport"><section class="tab-page is-active" data-page="compare" data-index="0" role="tabpanel" aria-label="对比">
   <section class="lg-glass lg-refract-target hero">
     <div class="hero-top">
       <div>
@@ -339,7 +339,7 @@ summary::-webkit-details-marker{display:none}
   <div class="sub">各产品最低地区价 vs 美国基准价，低价区需自备海外卡与当地网络环境。</div>
   <div class="cards" id="officialCards"></div>
 
-  <h2 id="channels">卡网订阅直购比价（全量收录）</h2>
+  </section><section class="tab-page" data-page="channels" data-index="1" role="tabpanel" aria-label="卡网" hidden><h2 id="channels">卡网订阅直购比价（全量收录）</h2>
   <div class="sub">主价格为有货最低价；点击卡片直接进入最低价店铺，点击「展开更多报价」可对比 16688、链动小铺与发卡直营多家渠道。</div>
   <div class="controls">
     <div class="lg-glass search-shell">
@@ -367,7 +367,7 @@ summary::-webkit-details-marker{display:none}
   </div>
   <div class="cards" id="chanCards"></div>
 
-  <h2 id="transit">中转 API 综合参考</h2>
+  </section><section class="tab-page" data-page="api" data-index="2" role="tabpanel" aria-label="API" hidden><h2 id="transit">中转 API 综合参考</h2>
   <div class="sub">第三方转发模型接口倍率与近 7 日可用率参考（1x 约合官方原价）。</div>
   <div class="cards" id="transitCards"></div>
 
@@ -375,7 +375,7 @@ summary::-webkit-details-marker{display:none}
   <div class="sub">模型厂商官方接口参考价，单位：美元 / 每百万 token。</div>
   <div class="cards" id="apiCards"></div>
 
-  <footer class="lg-glass footer">
+  </section></div><footer class="lg-glass footer">
     <span>数据更新于 2026-12-17 · 仅作信息聚合展示，点击直达 16688 / 链动小铺 / 发卡直营下单</span>
     <a href="glass.html">查看原液态玻璃控件展示 →</a>
   </footer>
@@ -814,7 +814,7 @@ chanEl.addEventListener('keydown',e=>{
   }
 });
 
-/* 7. 底部导航与分段控件同步 + 触控扫光 + 页面/分区/筛选过渡 */const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');function playOnce(el,cls){if(!el||(reduceMotion&&reduceMotion.matches))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}function cubicBezierY(t,x1,y1,x2,y2){if(t<=0)return 0;if(t>=1)return 1;let u=t;for(let i=0;i<6;i++){const x=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u;const dx=3*(1-u)*(1-u)*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(x-t)<1e-4||Math.abs(dx)<1e-5)break;u=Math.max(0,Math.min(1,u-(x-t)/dx));}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u;}let scrollRaf=0,navLockUntil=0;const secCards={member:'memberCards',channels:'chanCards',transit:'transitCards'};function smoothScrollTo(targetY,dur=460){if(scrollRaf)cancelAnimationFrame(scrollRaf);const maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);const dest=Math.max(0,Math.min(maxY,targetY));if(reduceMotion&&reduceMotion.matches){window.scrollTo(0,dest);return;}const startY=window.scrollY,diff=dest-startY;if(Math.abs(diff)<2){window.scrollTo(0,dest);return;}const htmlEl=document.documentElement,prev=htmlEl.style.scrollBehavior;htmlEl.style.scrollBehavior='auto';const t0=performance.now();navLockUntil=t0+dur+80;const step=now=>{const p=Math.min(1,(now-t0)/dur);window.scrollTo(0,startY+diff*cubicBezierY(p,0.22,1,0.36,1));if(p<1)scrollRaf=requestAnimationFrame(step);else{scrollRaf=0;htmlEl.style.scrollBehavior=prev;}};scrollRaf=requestAnimationFrame(step);}const wrapEl=document.getElementById('top');let isLeaving=false,leaveTimer=0;function clearPageAnim(){isLeaving=false;if(leaveTimer){clearTimeout(leaveTimer);leaveTimer=0;}if(wrapEl)wrapEl.classList.remove('is-leaving');document.body.classList.remove('is-leaving-page');}if(wrapEl)wrapEl.addEventListener('animationend',e=>{if(e.target===wrapEl&&e.animationName==='lg-page-enter')wrapEl.classList.remove('is-entering');});document.addEventListener('animationend',e=>{if(e.animationName==='lg-sec-focus')e.target.classList.remove('sec-focus');else if(e.animationName==='lg-filter-in')e.target.classList.remove('is-filtering');});window.addEventListener('pageshow',e=>{clearPageAnim();if(e.persisted){if(wrapEl)playOnce(wrapEl,'is-entering');if(typeof syncPills==='function')syncPills();}});document.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const raw=link.getAttribute('href')||'';if(!raw||raw.startsWith('#')||link.target==='_blank'||link.hasAttribute('download'))return;let url;try{url=new URL(link.href,window.location.href);}catch{return;}if(url.origin!==window.location.origin||(reduceMotion&&reduceMotion.matches))return;e.preventDefault();if(isLeaving)return;isLeaving=true;if(wrapEl){wrapEl.classList.remove('is-entering');void wrapEl.offsetWidth;wrapEl.classList.add('is-leaving');}document.body.classList.add('is-leaving-page');leaveTimer=setTimeout(()=>{window.location.href=url.href;},240);});
+/* 7. 底部导航与分段控件同步 + 触控扫光 + 页面/分区/筛选过渡 */const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');function playOnce(el,cls){if(!el||(reduceMotion&&reduceMotion.matches))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}/* horizontal tab pages */const wrapEl=document.getElementById('top');let isLeaving=false,leaveTimer=0;function clearPageAnim(){isLeaving=false;if(leaveTimer){clearTimeout(leaveTimer);leaveTimer=0;}if(wrapEl)wrapEl.classList.remove('is-leaving');document.body.classList.remove('is-leaving-page');}if(wrapEl)wrapEl.addEventListener('animationend',e=>{if(e.target===wrapEl&&e.animationName==='lg-page-enter')wrapEl.classList.remove('is-entering');});document.addEventListener('animationend',e=>{if(e.animationName==='lg-sec-focus')e.target.classList.remove('sec-focus');else if(e.animationName==='lg-filter-in')e.target.classList.remove('is-filtering');});window.addEventListener('pageshow',e=>{clearPageAnim();if(e.persisted){if(wrapEl)playOnce(wrapEl,'is-entering');if(typeof syncPills==='function')syncPills();}});document.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const raw=link.getAttribute('href')||'';if(!raw||raw.startsWith('#')||link.target==='_blank'||link.hasAttribute('download'))return;let url;try{url=new URL(link.href,window.location.href);}catch{return;}if(url.origin!==window.location.origin||(reduceMotion&&reduceMotion.matches))return;e.preventDefault();if(isLeaving)return;isLeaving=true;if(wrapEl){wrapEl.classList.remove('is-entering');void wrapEl.offsetWidth;wrapEl.classList.add('is-leaving');}document.body.classList.add('is-leaving-page');leaveTimer=setTimeout(()=>{window.location.href=url.href;},240);});
 function moveDockLens(el,immediate){
   if(!el)return;
   if(immediate){
@@ -835,31 +835,15 @@ function setActiveTab(el){
   tabs.forEach(t=>t.classList.toggle('on',t===el));
   moveDockLens(el,!changed);
 }
-function syncPills(){
+function syncSegLens(){const a=segWrap.querySelector('.seg-btn.on')||segBtns[0];if(a&&a.offsetWidth>0)movePill(a,segX,segW,segLens,true,v=>{segActive=v;});}function syncPills(){
   moveDockLens(dock.querySelector('.dock-tab.on')||tabs[0],true);
-  movePill(segWrap.querySelector('.seg-btn.on')||segBtns[0],segX,segW,segLens,true,v=>{segActive=v;});
+  syncSegLens();
 }
 window.addEventListener('load',syncPills);
 window.addEventListener('resize',syncPills);
 syncPills();
 
-tabs.forEach(a=>{
-  if(a.getAttribute('href').startsWith('#')){
-    a.addEventListener('click',e=>{e.preventDefault();setActiveTab(a);const href=a.getAttribute('href')||'';const id=href.slice(1);const target=document.getElementById(id);if(target){smoothScrollTo(target.getBoundingClientRect().top+window.scrollY-18,460);playOnce(target,'sec-focus');const ce=document.getElementById(secCards[id]);if(ce)playOnce(ce,'sec-focus');if(history.replaceState)history.replaceState(null,'',href);}});
-  }
-});
-
-const secMap={top:'compare',member:'compare',official:'compare',channels:'channels',transit:'api',api:'api'};
-const io=new IntersectionObserver(es=>{
-  for(const en of es){
-    if(en.isIntersecting){
-      const key=secMap[en.target.id];
-      const tab=key&&dock.querySelector(`.dock-tab[data-sec="${key}"]`);
-      if(tab&&performance.now()>=navLockUntil)setActiveTab(tab);
-    }
-  }
-},{rootMargin:'-35% 0px -55% 0px'});
-Object.keys(secMap).forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el);});
+const tabViewport=document.getElementById('tabViewport');const tabPages=tabViewport?Array.from(tabViewport.querySelectorAll('.tab-page')):[];const pageByKey=Object.fromEntries(tabPages.map(p=>[p.dataset.page,p]));let curPageKey='compare',tabAnimTimer=0;function cleanupTabTransition(){if(tabAnimTimer){clearTimeout(tabAnimTimer);tabAnimTimer=0;}tabPages.forEach(p=>{p.classList.remove('is-entering-right','is-entering-left','is-leaving-left','is-leaving-right');const active=p.dataset.page===curPageKey;p.classList.toggle('is-active',active);p.hidden=!active;});if(tabViewport)tabViewport.classList.remove('is-transitioning');}function switchPage(targetKey,instant=false){if(!pageByKey[targetKey])return;const targetTab=dock.querySelector('.dock-tab[data-sec="'+targetKey+'"]');if(targetTab)setActiveTab(targetTab);if(targetKey===curPageKey&&!instant){if(window.scrollY>0)window.scrollTo(0,0);return;}const prevKey=curPageKey,prevPage=pageByKey[prevKey],nextPage=pageByKey[targetKey];const fromIdx=Number(prevPage.dataset.index||0),toIdx=Number(nextPage.dataset.index||0),dir=toIdx>=fromIdx?1:-1;cleanupTabTransition();curPageKey=targetKey;window.scrollTo(0,0);if(instant||prevKey===targetKey||(reduceMotion&&reduceMotion.matches)){prevPage.classList.remove('is-active');prevPage.hidden=true;nextPage.hidden=false;nextPage.classList.add('is-active');if(targetKey==='channels')requestAnimationFrame(syncSegLens);if(history.replaceState)history.replaceState(null,'','#'+targetKey);return;}tabViewport.classList.add('is-transitioning');prevPage.hidden=false;prevPage.classList.remove('is-active');prevPage.classList.add(dir>0?'is-leaving-left':'is-leaving-right');nextPage.hidden=false;nextPage.classList.add('is-active',dir>0?'is-entering-right':'is-entering-left');if(targetKey==='channels')requestAnimationFrame(syncSegLens);if(history.replaceState)history.replaceState(null,'','#'+targetKey);tabAnimTimer=setTimeout(cleanupTabTransition,340);}if(tabViewport){tabViewport.addEventListener('animationend',e=>{if(e.target===pageByKey[curPageKey]&&(e.animationName==='lg-tab-in-right'||e.animationName==='lg-tab-in-left'))cleanupTabTransition();});let swipeStart=null;tabViewport.addEventListener('touchstart',e=>{if(e.touches.length!==1){swipeStart=null;return;}if(e.target.closest('#catChips,input,textarea,select,[contenteditable],.dock-wrap')){swipeStart=null;return;}const t=e.touches[0];swipeStart={x:t.clientX,y:t.clientY,t:performance.now()};},{passive:true});tabViewport.addEventListener('touchend',e=>{if(!swipeStart||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y,dt=performance.now()-swipeStart.t;swipeStart=null;if(dt>600||Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.45)return;const curIdx=Number(pageByKey[curPageKey].dataset.index||0),nextIdx=dx<0?curIdx+1:curIdx-1;if(nextIdx>=0&&nextIdx<tabPages.length)switchPage(tabPages[nextIdx].dataset.page,false);},{passive:true});tabViewport.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});}tabs.forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const key=a.dataset.sec;if(key)switchPage(key,false);});});const hashMap={'#compare':'compare','#member':'compare','#official':'compare','#channels':'channels','#api':'api','#transit':'api'};const initKey=hashMap[window.location.hash];if(initKey&&initKey!=='compare')switchPage(initKey,true);
 
 let hoverEl=null,pressEl=null;
 document.addEventListener('pointermove',e=>{
