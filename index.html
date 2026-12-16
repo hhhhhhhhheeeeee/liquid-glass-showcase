@@ -159,16 +159,35 @@ h2{font-size:clamp(19px,2.8vw,24px);font-weight:800;margin:40px 0 6px;letter-spa
 .search-input::placeholder{color:var(--ink-muted);font-weight:500}
 .cat-row{
   display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;
-  padding:2px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  padding:4px 2px 8px;scroll-behavior:smooth;overscroll-behavior-x:contain;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
 }
 .cat-row::-webkit-scrollbar{display:none}
 .chip{
-  flex-shrink:0;white-space:nowrap;
+  flex-shrink:0;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;
   padding:8px 16px;border-radius:999px;border:none;
+  background:var(--chip-bg);
+  box-shadow:0 4px 14px rgba(15,23,42,0.05),0 1px 3px rgba(15,23,42,0.03),inset 0 1px 0 rgba(255,255,255,0.88);
   color:var(--ink-secondary);font-size:13px;font-weight:700;font-family:inherit;
+  transition:transform 240ms cubic-bezier(0.22,1,0.36,1),background-color 220ms cubic-bezier(0.22,1,0.36,1),box-shadow 220ms cubic-bezier(0.22,1,0.36,1),color 180ms ease;
 }
-.chip.on{background:var(--tint-blue-bg);color:var(--tint-blue-ink);box-shadow:0 8px 20px rgba(15,23,42,0.16)}
-html[data-theme="dark"] .chip.on{box-shadow:0 8px 20px rgba(0,0,0,0.42)}
+.chip:hover{transform:scale(1.02)}
+.chip:active{transform:scale(0.97)}
+.chip.on{
+  background:rgba(255,255,255,0.88);color:#111318;font-weight:800;
+  backdrop-filter:blur(24px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter:blur(24px) saturate(210%) brightness(1.06);
+  box-shadow:0 8px 22px rgba(15,23,42,0.10),0 2px 6px rgba(15,23,42,0.05),inset 0 1px 0 rgba(255,255,255,0.98);
+}
+html[data-theme="dark"] .chip{
+  box-shadow:0 6px 16px rgba(0,0,0,0.30),inset 0 1px 0 rgba(255,255,255,0.18);
+}
+html[data-theme="dark"] .chip.on{
+  background:rgba(255,255,255,0.22);color:#ffffff;font-weight:800;
+  backdrop-filter:blur(24px) saturate(190%) brightness(1.08);
+  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.08);
+  box-shadow:0 8px 22px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.42);
+}
 .seg-wrap{
   display:flex;align-items:center;position:relative;
   padding:4px;border-radius:999px;max-width:440px;width:100%;
@@ -220,19 +239,48 @@ summary::-webkit-details-marker{display:none}
 .dock-lens{
   position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;
   background:var(--lens-bg);box-shadow:var(--lens-shadow);
-  pointer-events:none;z-index:1;will-change:transform,width;
+  pointer-events:none;z-index:1;will-change:left,width,transform;
+  transition:left 440ms cubic-bezier(0.34,1.56,0.64,1),width 380ms cubic-bezier(0.34,1.56,0.64,1);
+}
+.dock-lens.no-trans{transition:none !important}
+@keyframes dock-lens-jelly{
+  0%{transform:scaleX(1) scaleY(1)}
+  28%{transform:scaleX(1.10) scaleY(0.92)}
+  60%{transform:scaleX(0.96) scaleY(1.04)}
+  82%{transform:scaleX(1.02) scaleY(0.99)}
+  100%{transform:scaleX(1) scaleY(1)}
+}
+.dock-lens.is-jelly{animation:dock-lens-jelly 460ms cubic-bezier(0.34,1.56,0.64,1) both}
+@keyframes origin-dock-bounce{
+  0%{transform:scale(0.90)}
+  34%{transform:scale(1.13,0.93)}
+  62%{transform:scale(0.96,1.05)}
+  82%{transform:scale(1.03,0.99)}
+  100%{transform:scale(1)}
 }
 .dock-tab{
   position:relative;z-index:2;flex:1;min-width:0;text-align:center;
   padding:9px 4px;border-radius:999px;text-decoration:none;
   color:var(--ink-secondary);font-size:13px;font-weight:700;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .18s ease;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  cursor:pointer;user-select:none;touch-action:manipulation;
+  transform-origin:center center;will-change:transform;
+  transition:color .18s ease;
 }
 .dock-tab.on{color:var(--ink-primary);font-weight:800}
 .dock-orb{
   pointer-events:auto;width:50px;height:50px;min-width:50px;flex-shrink:0;border-radius:50%;
   border:none;background:var(--dock-bg);color:var(--ink-primary);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit;
+  cursor:pointer;user-select:none;touch-action:manipulation;
+  transform-origin:center center;will-change:transform;
+}
+.dock-tab.is-dock-pressed,.dock-orb.is-dock-pressed{
+  transform:scale(0.92);
+  transition:transform 100ms cubic-bezier(0.22,1,0.36,1),color .18s ease;
+}
+.dock-tab.is-dock-bounce,.dock-orb.is-dock-bounce{
+  animation:origin-dock-bounce 460ms cubic-bezier(0.22,1,0.36,1) both;
 }
 .dock-orb span{font-size:16px;line-height:1}
 .dock-orb small{font-size:9px;font-weight:800;color:var(--ink-secondary)}
@@ -244,7 +292,7 @@ summary::-webkit-details-marker{display:none}
   .grid3 strong{font-size:12.5px}
   .seg-wrap{max-width:none}
 }
-@view-transition{navigation:auto;}::view-transition-old(root){animation:lg-vt-out 260ms cubic-bezier(0.32,0.72,0,1) both}::view-transition-new(root){animation:lg-vt-in 320ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-vt-out{from{opacity:1;transform:scale(1);filter:blur(0px)}to{opacity:0;transform:scale(0.985);filter:blur(6px)}}@keyframes lg-vt-in{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-enter{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-leave{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(0.982) translateY(4px);filter:blur(8px)}}.wrap{will-change:opacity,transform,filter}.wrap.is-entering{animation:lg-page-enter 320ms cubic-bezier(0.22,1,0.36,1) both}.wrap.is-leaving{animation:lg-page-leave 240ms cubic-bezier(0.32,0.72,0,1) both;pointer-events:none}.dock-wrap{transition:opacity 240ms cubic-bezier(0.32,0.72,0,1),transform 240ms cubic-bezier(0.32,0.72,0,1)}body.is-leaving-page .dock-wrap{opacity:0;transform:translateY(10px) scale(0.98);pointer-events:none}@keyframes lg-sec-focus{0%{opacity:0.78;transform:translateY(8px) scale(0.994)}60%{opacity:1;transform:translateY(-1px) scale(1.003)}100%{opacity:1;transform:none}}.sec-focus{animation:lg-sec-focus 420ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-filter-in{from{opacity:0;transform:translateY(6px) scale(0.996)}to{opacity:1;transform:none}}.cards.is-filtering{animation:lg-filter-in 200ms cubic-bezier(0.22,1,0.36,1) both}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wrap.is-entering,.wrap.is-leaving,.sec-focus,.cards.is-filtering{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important;filter:none !important}.dock-wrap{transition:none !important}::view-transition-old(root),::view-transition-new(root){animation:none !important}}</style>
+@view-transition{navigation:auto;}::view-transition-old(root){animation:lg-vt-out 260ms cubic-bezier(0.32,0.72,0,1) both}::view-transition-new(root){animation:lg-vt-in 320ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-vt-out{from{opacity:1;transform:scale(1);filter:blur(0px)}to{opacity:0;transform:scale(0.985);filter:blur(6px)}}@keyframes lg-vt-in{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-enter{from{opacity:0;transform:scale(0.985) translateY(8px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}@keyframes lg-page-leave{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(0.982) translateY(4px);filter:blur(8px)}}.wrap{will-change:opacity,transform,filter}.wrap.is-entering{animation:lg-page-enter 320ms cubic-bezier(0.22,1,0.36,1) both}.wrap.is-leaving{animation:lg-page-leave 240ms cubic-bezier(0.32,0.72,0,1) both;pointer-events:none}.dock-wrap{transition:opacity 240ms cubic-bezier(0.32,0.72,0,1),transform 240ms cubic-bezier(0.32,0.72,0,1)}body.is-leaving-page .dock-wrap{opacity:0;transform:translateY(10px) scale(0.98);pointer-events:none}@keyframes lg-sec-focus{0%{opacity:0.78;transform:translateY(8px) scale(0.994)}60%{opacity:1;transform:translateY(-1px) scale(1.003)}100%{opacity:1;transform:none}}.sec-focus{animation:lg-sec-focus 420ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-filter-in{from{opacity:0;transform:translateY(6px) scale(0.996)}to{opacity:1;transform:none}}.cards.is-filtering{animation:lg-filter-in 200ms cubic-bezier(0.22,1,0.36,1) both}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wrap.is-entering,.wrap.is-leaving,.sec-focus,.cards.is-filtering{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important;filter:none !important}.dock-wrap,.dock-lens,.dock-lens.is-jelly,.dock-tab.is-dock-bounce,.dock-orb.is-dock-bounce{animation:none !important;transition:none !important}::view-transition-old(root),::view-transition-new(root){animation:none !important}}</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0;pointer-events:none" aria-hidden="true">
@@ -298,15 +346,15 @@ summary::-webkit-details-marker{display:none}
       <input class="search-input" id="q" type="search" placeholder="搜索商品名称、商家、关键词…（如 Plus / Claude / Windsurf / DeepSeek / 接码）">
     </div>
     <div class="cat-row" id="catChips">
-      <button class="lg-glass pressable chip on" data-cat="全部" type="button">全部</button>
-      <button class="lg-glass pressable chip" data-cat="ChatGPT" type="button">ChatGPT</button>
-      <button class="lg-glass pressable chip" data-cat="Claude" type="button">Claude</button>
-      <button class="lg-glass pressable chip" data-cat="Gemini" type="button">Gemini</button>
-      <button class="lg-glass pressable chip" data-cat="Grok" type="button">Grok</button>
-      <button class="lg-glass pressable chip" data-cat="AI工具" type="button">AI工具</button>
-      <button class="lg-glass pressable chip" data-cat="邮箱" type="button">邮箱</button>
-      <button class="lg-glass pressable chip" data-cat="接码" type="button">接码</button>
-      <button class="lg-glass pressable chip" data-cat="其他" type="button">其他</button>
+      <button class="lg-glass chip on" data-cat="全部" type="button">全部</button>
+      <button class="lg-glass chip" data-cat="ChatGPT" type="button">ChatGPT</button>
+      <button class="lg-glass chip" data-cat="Claude" type="button">Claude</button>
+      <button class="lg-glass chip" data-cat="Gemini" type="button">Gemini</button>
+      <button class="lg-glass chip" data-cat="Grok" type="button">Grok</button>
+      <button class="lg-glass chip" data-cat="AI工具" type="button">AI工具</button>
+      <button class="lg-glass chip" data-cat="邮箱" type="button">邮箱</button>
+      <button class="lg-glass chip" data-cat="接码" type="button">接码</button>
+      <button class="lg-glass chip" data-cat="其他" type="button">其他</button>
     </div>
     <div class="lg-glass lg-refract-target seg-wrap" id="platChips" role="tablist" aria-label="平台筛选">
       <div class="seg-lens" id="segLens"></div>
@@ -339,9 +387,8 @@ summary::-webkit-details-marker{display:none}
     <a class="dock-tab on" href="#member" data-sec="compare">对比</a>
     <a class="dock-tab" href="#channels" data-sec="channels">卡网</a>
     <a class="dock-tab" href="#transit" data-sec="api">API</a>
-    <a class="dock-tab" href="glass.html">玻璃</a>
   </nav>
-  <button class="lg-glass lg-refract-target pressable dock-orb" id="themeBtn" type="button" aria-label="切换亮暗主题">
+  <button class="lg-glass lg-refract-target dock-orb" id="themeBtn" type="button" aria-label="切换亮暗主题">
     <span id="themeIcon">☀️</span>
     <small id="themeLabel">浅色</small>
   </button>
@@ -745,7 +792,7 @@ function renderProducts(){
 qInput.addEventListener('input',renderProducts);
 document.querySelectorAll('#catChips .chip').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('#catChips .chip').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');curCat=b.dataset.cat;renderProducts();playOnce(chanEl,'is-filtering');
+  b.classList.add('on');curCat=b.dataset.cat;b.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});renderProducts();playOnce(chanEl,'is-filtering');
 }));
 segBtns.forEach(b=>b.addEventListener('click',()=>{
   segBtns.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-selected','false');});
@@ -768,12 +815,28 @@ chanEl.addEventListener('keydown',e=>{
 });
 
 /* 7. 底部导航与分段控件同步 + 触控扫光 + 页面/分区/筛选过渡 */const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');function playOnce(el,cls){if(!el||(reduceMotion&&reduceMotion.matches))return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}function cubicBezierY(t,x1,y1,x2,y2){if(t<=0)return 0;if(t>=1)return 1;let u=t;for(let i=0;i<6;i++){const x=3*(1-u)*(1-u)*u*x1+3*(1-u)*u*u*x2+u*u*u;const dx=3*(1-u)*(1-u)*x1+6*(1-u)*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(x-t)<1e-4||Math.abs(dx)<1e-5)break;u=Math.max(0,Math.min(1,u-(x-t)/dx));}return 3*(1-u)*(1-u)*u*y1+3*(1-u)*u*u*y2+u*u*u;}let scrollRaf=0,navLockUntil=0;const secCards={member:'memberCards',channels:'chanCards',transit:'transitCards'};function smoothScrollTo(targetY,dur=460){if(scrollRaf)cancelAnimationFrame(scrollRaf);const maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);const dest=Math.max(0,Math.min(maxY,targetY));if(reduceMotion&&reduceMotion.matches){window.scrollTo(0,dest);return;}const startY=window.scrollY,diff=dest-startY;if(Math.abs(diff)<2){window.scrollTo(0,dest);return;}const htmlEl=document.documentElement,prev=htmlEl.style.scrollBehavior;htmlEl.style.scrollBehavior='auto';const t0=performance.now();navLockUntil=t0+dur+80;const step=now=>{const p=Math.min(1,(now-t0)/dur);window.scrollTo(0,startY+diff*cubicBezierY(p,0.22,1,0.36,1));if(p<1)scrollRaf=requestAnimationFrame(step);else{scrollRaf=0;htmlEl.style.scrollBehavior=prev;}};scrollRaf=requestAnimationFrame(step);}const wrapEl=document.getElementById('top');let isLeaving=false,leaveTimer=0;function clearPageAnim(){isLeaving=false;if(leaveTimer){clearTimeout(leaveTimer);leaveTimer=0;}if(wrapEl)wrapEl.classList.remove('is-leaving');document.body.classList.remove('is-leaving-page');}if(wrapEl)wrapEl.addEventListener('animationend',e=>{if(e.target===wrapEl&&e.animationName==='lg-page-enter')wrapEl.classList.remove('is-entering');});document.addEventListener('animationend',e=>{if(e.animationName==='lg-sec-focus')e.target.classList.remove('sec-focus');else if(e.animationName==='lg-filter-in')e.target.classList.remove('is-filtering');});window.addEventListener('pageshow',e=>{clearPageAnim();if(e.persisted){if(wrapEl)playOnce(wrapEl,'is-entering');if(typeof syncPills==='function')syncPills();}});document.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const raw=link.getAttribute('href')||'';if(!raw||raw.startsWith('#')||link.target==='_blank'||link.hasAttribute('download'))return;let url;try{url=new URL(link.href,window.location.href);}catch{return;}if(url.origin!==window.location.origin||(reduceMotion&&reduceMotion.matches))return;e.preventDefault();if(isLeaving)return;isLeaving=true;if(wrapEl){wrapEl.classList.remove('is-entering');void wrapEl.offsetWidth;wrapEl.classList.add('is-leaving');}document.body.classList.add('is-leaving-page');leaveTimer=setTimeout(()=>{window.location.href=url.href;},240);});
+function moveDockLens(el,immediate){
+  if(!el)return;
+  if(immediate){
+    lens.classList.add('no-trans');
+    lens.style.left=el.offsetLeft+'px';
+    lens.style.width=el.offsetWidth+'px';
+    void lens.offsetWidth;
+    lens.classList.remove('no-trans');
+  }else{
+    lens.style.left=el.offsetLeft+'px';
+    lens.style.width=el.offsetWidth+'px';
+    playOnce(lens,'is-jelly');
+  }
+}
 function setActiveTab(el){
+  if(!el)return;
+  const changed=!el.classList.contains('on');
   tabs.forEach(t=>t.classList.toggle('on',t===el));
-  movePill(el,lensX,lensW,lens,false,v=>{lensActive=v;});
+  moveDockLens(el,!changed);
 }
 function syncPills(){
-  movePill(dock.querySelector('.dock-tab.on')||tabs[0],lensX,lensW,lens,true,v=>{lensActive=v;});
+  moveDockLens(dock.querySelector('.dock-tab.on')||tabs[0],true);
   movePill(segWrap.querySelector('.seg-btn.on')||segBtns[0],segX,segW,segLens,true,v=>{segActive=v;});
 }
 window.addEventListener('load',syncPills);
@@ -814,12 +877,30 @@ document.addEventListener('pointermove',e=>{
   }
 },{passive:true});
 
+let dockPressEl=null,dockBouncedOnUp=false;
 document.addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.dock-tab,.dock-orb');
+  if(d){
+    dockPressEl=d;
+    dockBouncedOnUp=false;
+    d.classList.remove('is-dock-bounce');
+    d.classList.add('is-dock-pressed');
+    if(d.classList.contains('lg-glass'))d.classList.add('is-pressed');
+    return;
+  }
   const p=e.target.closest('.pressable');
   if(p){pressEl=p;p.classList.add('is-pressed');triggerSpring(p,0.985);}
 },{passive:true});
 
 const releasePress=()=>{
+  if(dockPressEl){
+    const d=dockPressEl;
+    dockPressEl=null;
+    d.classList.remove('is-dock-pressed','is-pressed');
+    playOnce(d,'is-dock-bounce');
+    dockBouncedOnUp=true;
+    setTimeout(()=>{dockBouncedOnUp=false;},60);
+  }
   if(pressEl){
     pressEl.classList.remove('is-pressed');
     triggerSpring(pressEl,pressEl===hoverEl?1.02:1);
@@ -828,6 +909,14 @@ const releasePress=()=>{
 };
 document.addEventListener('pointerup',releasePress,{passive:true});
 document.addEventListener('pointercancel',releasePress,{passive:true});
+document.addEventListener('click',e=>{
+  const d=e.target.closest('.dock-tab,.dock-orb');
+  if(d&&!dockBouncedOnUp){playOnce(d,'is-dock-bounce');}
+});
+document.addEventListener('animationend',e=>{
+  if(e.animationName==='origin-dock-bounce')e.target.classList.remove('is-dock-bounce');
+  else if(e.animationName==='dock-lens-jelly')e.target.classList.remove('is-jelly');
+});
 
 renderProducts();
 })();
