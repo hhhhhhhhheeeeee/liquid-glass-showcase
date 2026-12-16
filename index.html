@@ -1,34 +1,40 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 价格雷达 · Liquid Glass</title>
+<title>AI 价格雷达</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;min-height:100vh;
-background:radial-gradient(900px 600px at 15% 0%,#7c3aed88,transparent),radial-gradient(800px 600px at 90% 20%,#0ea5e988,transparent),radial-gradient(700px 700px at 50% 100%,#ec489966,transparent),linear-gradient(160deg,#0b1026,#131a3a 55%,#0a2e3a);background-attachment:fixed}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937;background:#f6f7f9}
 .wrap{max-width:1060px;margin:0 auto;padding:28px 16px 110px}
-h1{font-size:34px;margin:8px 0 4px}h2{font-size:22px;margin:34px 0 6px}.sub{opacity:.82;font-size:14px;line-height:1.6}
-.glass{background:rgba(255,255,255,.13);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.38);border-radius:26px;box-shadow:0 12px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5)}
-.hero{padding:26px}.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
-.stat{padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
-.stat b{font-size:20px;display:block}.stat span{font-size:12px;opacity:.8}
+h1{font-size:30px;margin:8px 0 4px}h2{font-size:21px;margin:34px 0 6px}.sub{color:#6b7280;font-size:14px;line-height:1.6}
+.hero{padding:24px;background:#fff;border:1px solid #e5e7eb;border-radius:14px}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.stat{padding:12px 18px;border-radius:10px;background:#f3f4f6;border:1px solid #e5e7eb}
+.stat b{font-size:20px;display:block}.stat span{font-size:12px;color:#6b7280}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
-.card{padding:18px;border-radius:22px;background:rgba(255,255,255,.13);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.36);box-shadow:0 8px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.45)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{opacity:.78;font-size:13px;margin-top:8px;line-height:1.5}
-.tag{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);white-space:nowrap}
-.link{display:block;color:#fff;text-decoration:none;transition:transform .15s,background .15s}.link:hover{transform:translateY(-3px);background:rgba(255,255,255,.2)}.offers{display:flex;flex-direction:column;gap:7px;margin-top:12px}.offer{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;text-decoration:none;font-size:13px}.offer:hover{background:rgba(255,255,255,.3)}.offer b{color:#7dd3fc}.plat{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.22);white-space:nowrap}a.price{text-decoration:none}a.go{display:inline-block}.go{margin-top:12px;font-size:13px;font-weight:700;color:#7dd3fc}.price{font-size:20px;font-weight:800;color:#7dd3fc}.green{color:#6ee7b7}.blue{color:#7dd3fc}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}label{display:block;font-size:11px;opacity:.7;margin-bottom:3px}
+.card{padding:18px;border-radius:12px;background:#fff;border:1px solid #e5e7eb}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:#6b7280;font-size:13px;margin-top:8px;line-height:1.5}
+.tag{font-size:12px;padding:4px 10px;border-radius:999px;background:#f3f4f6;border:1px solid #e5e7eb;white-space:nowrap;color:#374151}
+.price{font-size:20px;font-weight:800;color:#2563eb}.green{color:#059669}.blue{color:#2563eb}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}label{display:block;font-size:11px;color:#9ca3af;margin-bottom:3px}
 .grid3 strong{font-size:15px}
-input{width:100%;padding:14px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-size:15px;outline:none;backdrop-filter:blur(14px)}
-input::placeholder{color:rgba(255,255,255,.65)}
+input{width:100%;padding:13px 16px;border-radius:10px;border:1px solid #d1d5db;background:#fff;color:#1f2937;font-size:15px;outline:none}
+input:focus{border-color:#2563eb}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
-.chip{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;font-size:13px}
-.chip.on{background:rgba(255,255,255,.85);color:#1e293b;font-weight:700}
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:6px;padding:8px;border-radius:999px;z-index:50}
-.dock a{color:#fff;text-decoration:none;font-size:13px;padding:9px 15px;border-radius:999px;white-space:nowrap}
-.dock a:hover{background:rgba(255,255,255,.25)}
-a.src{color:#7dd3fc}
-@media(max-width:640px){h1{font-size:27px}.grid3 strong{font-size:13px}.dock a{padding:8px 10px;font-size:12px}}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid #d1d5db;background:#fff;color:#374151;cursor:pointer;font-size:13px}
+.chip.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:6px;padding:8px;border-radius:999px;z-index:50;background:#fff;border:1px solid #e5e7eb;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.dock a{color:#374151;text-decoration:none;font-size:13px;padding:9px 15px;border-radius:999px;white-space:nowrap}
+.dock a:hover{background:#f3f4f6}
+a.src{color:#2563eb}
+.link{display:block;color:#1f2937;text-decoration:none}.link:hover{border-color:#2563eb}
+.go{margin-top:12px;font-size:13px;font-weight:700;color:#2563eb}
+.offers{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.offer{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:8px;background:#f9fafb;border:1px solid #e5e7eb;color:#1f2937;text-decoration:none;font-size:13px}
+.offer:hover{border-color:#2563eb}.offer b{color:#2563eb}
+.plat{font-size:11px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#2563eb;white-space:nowrap}
+a.price{text-decoration:none}a.go{display:inline-block}
+@media(max-width:640px){h1{font-size:25px}.grid3 strong{font-size:13px}.dock a{padding:8px 10px;font-size:12px}}
 </style></head><body><div class="wrap">
-<div class="hero glass"><div class="sub">LIQUID GLASS · AI PRICE RADAR</div>
+<div class="hero"><div class="sub">AI PRICE RADAR</div>
 <h1>💲 AI 价格雷达</h1>
 <div class="sub">ChatGPT、Claude、Gemini、Grok 怎么买更划算：官方地区价、卡网质保价、中转 API 倍率一页看全。数据快照抓取于 2026-12-17 00:5x，来源 <a class="src" href="https://priceai.cc/" target="_blank" rel="noopener">PriceAI</a>，价格随时变动，下单前请回原站核验；本站不卖货、不担保。</div>
 <div class="stats"><div class="stat"><b>¥109.48</b><span>ChatGPT Plus 卡网质保价起</span></div>
@@ -473,9 +479,9 @@ a.src{color:#7dd3fc}
 <div class="grid3"><div><label>输入 $/百万</label><strong class="green">$0.15</strong></div><div><label>输出 $/百万</label><strong class="blue">$0.6</strong></div><div><label>上下文</label><strong>1M</strong></div></div><div class="go">查看模型价格详情 →</div></a><a class="card link" href="https://priceai.cc/official-api/qwen4-max" target="_blank" rel="noopener"><div class="row"><b>Qwen4 Max</b><span class="tag">上下文 1M</span></div>
 <div class="grid3"><div><label>输入 $/百万</label><strong class="green">$1.5</strong></div><div><label>输出 $/百万</label><strong class="blue">$4.5</strong></div><div><label>上下文</label><strong>1M</strong></div></div><div class="go">查看模型价格详情 →</div></a></div>
 
-<div class="sub" style="margin-top:36px">数据来源：<a class="src" href="https://priceai.cc/" target="_blank" rel="noopener">priceai.cc</a>（2026-12-17 快照）· 液态玻璃材质 · <a class="src" href="glass.html">原控件展示</a></div>
+<div class="sub" style="margin-top:36px">数据来源：<a class="src" href="https://priceai.cc/" target="_blank" rel="noopener">priceai.cc</a>（2026-12-17 快照）· <a class="src" href="glass.html">原控件展示</a></div>
 </div>
-<nav class="dock glass"><a href="#member">会员</a><a href="#official">地区价</a><a href="#channels">卡网</a><a href="#transit">中转</a><a href="#api">官方API</a></nav>
+<nav class="dock"><a href="#member">会员</a><a href="#official">地区价</a><a href="#channels">卡网</a><a href="#transit">中转</a><a href="#api">官方API</a></nav>
 <script>
 var cur='全部';
 function apply(){var q=document.getElementById('q').value.trim().toLowerCase();
