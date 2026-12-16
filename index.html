@@ -5979,5 +5979,43 @@ void main() {
       bootstrap();
     })();
   </script>
+
+<!-- Turnstile 人机验证门 -->
+<div id="ts-gate" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(10,14,24,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px">
+  <div style="font-size:20px;font-weight:700">人机验证</div>
+  <div id="ts-msg" style="font-size:14px;opacity:.85">请完成验证后进入</div>
+  <div id="ts-widget"></div>
+</div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script>
+(function(){
+  var WORKER='https://turnstile-verify.heyi522870882.workers.dev';
+  var gate=document.getElementById('ts-gate');
+  var msg=document.getElementById('ts-msg');
+  function unlock(){ gate.style.display='none'; }
+  fetch(WORKER+'/check',{credentials:'include'}).then(function(r){return r.json()}).then(function(d){
+    if(d && d.success){ unlock(); } else { render(); }
+  }).catch(function(){ render(); });
+  function render(){
+    if(window.turnstile){ doRender(); }
+    else { var t=setInterval(function(){ if(window.turnstile){ clearInterval(t); doRender(); } },200); }
+  }
+  function doRender(){
+    turnstile.render('#ts-widget',{
+      sitekey:'0x4AAAAAAGysB8kAtoO_1uk4',
+      theme:'dark',
+      callback:function(token){
+        msg.textContent='验证中…';
+        fetch(WORKER+'/verify',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token})})
+        .then(function(r){return r.json()}).then(function(d){
+          if(d && d.success){ msg.textContent='验证通过 ✓'; setTimeout(unlock,350); }
+          else { msg.textContent='验证失败，请重试'; turnstile.reset(); }
+        }).catch(function(){ msg.textContent='网络错误，请刷新重试'; });
+      },
+      'error-callback':function(){ msg.textContent='验证组件加载失败，请刷新'; }
+    });
+  }
+})();
+</script>
 </body>
 </html>
