@@ -21,7 +21,7 @@ input:focus{border-color:#2563eb}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}
 .chip{padding:8px 16px;border-radius:999px;border:1px solid #d1d5db;background:#fff;color:#374151;cursor:pointer;font-size:13px}
 .chip.on{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:700}
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:6px;padding:8px;border-radius:999px;z-index:50;background:#fff;border:1px solid #e5e7eb;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:6px;padding:8px;border-radius:999px;z-index:50;background:#fff;border:1px solid #e5e7eb;box-shadow:0 4px 20px rgba(0,0,0,.08);max-width:94vw;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}.dock::-webkit-scrollbar{display:none}.dock a.on{background:#2563eb;color:#fff;font-weight:700}
 .dock a{color:#374151;text-decoration:none;font-size:13px;padding:9px 15px;border-radius:999px;white-space:nowrap}
 .dock a:hover{background:#f3f4f6}
 a.src{color:#2563eb}
@@ -33,7 +33,7 @@ a.src{color:#2563eb}
 .plat{font-size:11px;padding:2px 8px;border-radius:999px;background:#eff6ff;color:#2563eb;white-space:nowrap}
 a.price{text-decoration:none}a.go{display:inline-block}
 @media(max-width:640px){h1{font-size:25px}.grid3 strong{font-size:13px}.dock a{padding:8px 10px;font-size:12px}}
-</style></head><body><div class="wrap">
+</style></head><body><div class="wrap" id="top">
 <div class="hero"><div class="sub">AI PRICE RADAR</div>
 <h1>💲 AI 价格雷达</h1>
 <div class="sub">ChatGPT、Claude、Gemini、Grok 怎么买更划算：官方地区价、卡网质保价、中转 API 倍率一页看全。数据快照抓取于 2026-12-17 00:5x，来源 <a class="src" href="https://priceai.cc/" target="_blank" rel="noopener">PriceAI</a>，价格随时变动，下单前请回原站核验；本站不卖货、不担保。</div>
@@ -419,7 +419,7 @@ a.price{text-decoration:none}a.go{display:inline-block}
 
 <div class="sub" style="margin-top:36px">数据来源：<a class="src" href="https://priceai.cc/" target="_blank" rel="noopener">priceai.cc</a>（2026-12-17 快照）· <a class="src" href="glass.html">原控件展示</a></div>
 </div>
-<nav class="dock"><a href="#member">会员</a><a href="#official">地区价</a><a href="#channels">卡网</a><a href="#transit">中转</a><a href="#api">官方API</a></nav>
+<nav class="dock" id="dock"><a href="#top">首页</a><a href="#member">会员对比</a><a href="#official">官方地区价</a><a href="#channels">卡网订阅</a><a href="#transit">中转API</a><a href="#api">官方API</a><a href="glass.html">玻璃展示</a></nav>
 <script>
 var cur='全部';
 function apply(){var q=document.getElementById('q').value.trim().toLowerCase();
@@ -430,4 +430,13 @@ document.getElementById('q').addEventListener('input',apply);
 document.querySelectorAll('.chip').forEach(function(b){b.onclick=function(){
 document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('on')});
 b.classList.add('on');cur=b.dataset.cat;apply();};});
+var dock=document.getElementById('dock');
+dock.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(){
+dock.querySelectorAll('a').forEach(function(x){x.classList.remove('on')});
+a.classList.add('on');a.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});});});
+var secs=['top','member','official','channels','transit','api'];
+var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){
+dock.querySelectorAll('a').forEach(function(x){var on=x.getAttribute('href')==='#'+en.target.id;
+x.classList.toggle('on',on);if(on)x.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});});}});},{rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});
 </script></body></html>
