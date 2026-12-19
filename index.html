@@ -526,7 +526,7 @@
        ========================================================================== */
     .card-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
     }
 
@@ -538,6 +538,8 @@
     }
 
     .porcelain-card {
+      min-width: 0;
+      max-width: 100%;
       position: relative;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -566,6 +568,7 @@
       transform: scale(0.985);
     }
 
+    .card-top > div:first-child { min-width: 0; flex: 1 1 auto; }
     .card-top {
       display: flex;
       align-items: flex-start;
@@ -610,6 +613,8 @@
     }
 
     .tag {
+      max-width: 100%;
+      overflow-wrap: anywhere;
       display: inline-flex;
       align-items: center;
       padding: 3px 8px;
@@ -645,6 +650,7 @@
     }
 
     .quotes-list {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -652,6 +658,8 @@
     }
 
     .quote-row {
+      min-width: 0;
+      max-width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -762,7 +770,7 @@
 
     .compare-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
     }
 
