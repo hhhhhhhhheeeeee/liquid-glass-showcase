@@ -33,9 +33,9 @@
       --purple-soft: rgba(124, 58, 237, 0.12);
 
       /* Floating Liquid Glass Chrome Tokens */
-      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg: rgba(255, 255, 255, 0.24);
       --glass-bg-strong: rgba(255, 255, 255, 0.72);
-      --glass-lens-bg: rgba(255, 255, 255, 0.82);
+      --glass-lens-bg: rgba(255, 255, 255, 0.36);
       --glass-rim: linear-gradient(
         135deg,
         rgba(255, 255, 255, 0.96) 0%,
@@ -99,7 +99,7 @@
       --purple: #a78bfa;
       --purple-soft: rgba(167, 139, 250, 0.16);
 
-      --glass-bg: rgba(22, 28, 42, 0.56);
+      --glass-bg: rgba(18, 22, 32, 0.26);
       --glass-bg-strong: rgba(26, 33, 49, 0.72);
       --glass-lens-bg: rgba(255, 255, 255, 0.14);
       --glass-rim: linear-gradient(
@@ -190,12 +190,14 @@
     .liquid-glass {
       position: relative;
       background: var(--glass-bg);
-      -webkit-backdrop-filter: blur(24px) saturate(210%) brightness(1.06);
-      backdrop-filter: blur(24px) saturate(210%) brightness(1.06);
+      -webkit-backdrop-filter: blur(8px) saturate(165%) brightness(1.04);
+      backdrop-filter: blur(8px) saturate(165%) brightness(1.04);
       box-shadow: var(--glass-shadow);
       overflow: hidden;
       isolation: isolate;
     }
+
+    [data-theme="dark"] .liquid-glass { -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); }
 
     /* Razor-sharp 1px 135-degree Fresnel specular rim without double borders */
     .liquid-glass::before {
