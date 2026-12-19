@@ -6951,5 +6951,70 @@ if(host){
 .dock-tab svg,.dock-tab span{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.dock-lens.is-jelly{animation:none!important}}
 </style>
+
+<style id="promo-popup-css">
+#promoOverlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(15,23,42,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .25s ease}
+#promoOverlay.is-show{opacity:1}
+#promoCard{position:relative;width:min(340px,100%);box-sizing:border-box;border-radius:28px;padding:28px 22px 22px;text-align:center;color:#0f172a;background:rgba(255,255,255,calc(.55 + var(--lg-fill,0)));-webkit-backdrop-filter:blur(var(--lg-blur,8px)) saturate(var(--lg-sat,170%));backdrop-filter:blur(var(--lg-blur,8px)) saturate(var(--lg-sat,170%));box-shadow:inset 0 1.3px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.4),0 24px 60px rgba(15,23,42,.22),0 0 0 1px rgba(255,255,255,.5);transform:translate3d(0,14px,0) scale(.96);transition:transform .32s cubic-bezier(.2,1.4,.36,1)}
+#promoOverlay.is-show #promoCard{transform:none}
+#promoClose{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(15,23,42,.06);color:#475569;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#promoClose:active{background:rgba(15,23,42,.14)}
+#promoCard .promo-star{font-size:40px;line-height:1}
+#promoCard h2{margin:10px 0 6px;font-size:19px;font-weight:700}
+#promoCard p{margin:0 0 16px;font-size:13.5px;line-height:1.6;color:#475569}
+#promoStarBtn{display:block;padding:12px;border-radius:16px;background:#0f172a;color:#fff;font-size:15px;font-weight:600;text-decoration:none;box-shadow:0 10px 24px rgba(15,23,42,.25)}
+#promoStarBtn:active{transform:scale(.98)}
+#promoCard .promo-divider{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:#94a3b8;font-size:12px}
+#promoCard .promo-divider::before,#promoCard .promo-divider::after{content:"";flex:1;height:1px;background:rgba(15,23,42,.1)}
+#promoCopy{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px dashed rgba(15,23,42,.25);border-radius:16px;background:rgba(255,255,255,.55);color:#0f172a;font-size:14px;cursor:pointer}
+#promoCopy b{font-size:17px;letter-spacing:.5px}
+#promoCopy small{display:block;margin-top:3px;color:#64748b;font-size:12px}
+#promoToast{position:fixed;left:50%;bottom:110px;transform:translate3d(-50%,8px,0);z-index:10000;padding:9px 18px;border-radius:999px;background:rgba(15,23,42,.88);color:#fff;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+#promoToast.is-show{opacity:1;transform:translate3d(-50%,0,0)}
+@media(prefers-reduced-motion:reduce){#promoOverlay,#promoCard,#promoToast{transition:none}}
+</style>
+<div id="promoOverlay" role="dialog" aria-modal="true" aria-label="支持一下">
+  <div id="promoCard">
+    <button id="promoClose" aria-label="关闭">×</button>
+    <div class="promo-star">🌟</div>
+    <h2>喜欢这个价格雷达吗？</h2>
+    <p>去 GitHub 给项目点个 Star 支持一下，<br>或者请作者喝杯奶茶 🧋</p>
+    <a id="promoStarBtn" href="https://github.com/hhhhhhhhheeeeee/liquid-glass-showcase" target="_blank" rel="noopener">⭐ 去 GitHub 点 Star</a>
+    <div class="promo-divider">赞助</div>
+    <button id="promoCopy" type="button">微信 / 支付宝转账到<br><b>***REMOVED***</b><small>点这里复制号码</small></button>
+  </div>
+</div>
+<div id="promoToast">已复制 ✓</div>
+<script id="promo-popup-js">
+(function(){
+  var KEY="radar-promo-closed";
+  try{ if(sessionStorage.getItem(KEY)) { var o=document.getElementById("promoOverlay"); if(o) o.remove(); return; } }catch(e){}
+  var overlay=document.getElementById("promoOverlay");
+  var toast=document.getElementById("promoToast");
+  if(!overlay) return;
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ overlay.classList.add("is-show"); }); });
+  function close(){
+    try{ sessionStorage.setItem(KEY,"1"); }catch(e){}
+    overlay.classList.remove("is-show");
+    setTimeout(function(){ overlay.remove(); },280);
+  }
+  document.getElementById("promoClose").addEventListener("click",close);
+  overlay.addEventListener("click",function(e){ if(e.target===overlay) close(); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&document.body.contains(overlay)) close(); });
+  document.getElementById("promoCopy").addEventListener("click",function(){
+    var num="***REMOVED***";
+    function done(){ toast.classList.add("is-show"); setTimeout(function(){ toast.classList.remove("is-show"); },1600); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(num).then(done,function(){ fallback(); });
+    }else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=num; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      ta.remove(); done();
+    }
+  });
+})();
+</script>
 </body>
 </html>
