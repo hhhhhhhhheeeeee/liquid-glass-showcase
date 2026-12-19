@@ -1,909 +1,2116 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>AI 订阅与卡网比价雷达</title>
-<style>
-:root{
-  --font-sans:-apple-system,"SF Pro Display","SF Pro Text","PingFang SC","Noto Sans SC",system-ui,sans-serif;
-  --page-bg:#eef2f8;
-  --ink-primary:#111318;
-  --ink-secondary:#5c6473;
-  --ink-muted:#768091;
-  --glass-bg:rgba(255,255,255,0.54);
-  --glass-bg-hover:rgba(255,255,255,0.72);
-  --glass-shadow:0 12px 32px rgba(15,23,42,0.06),0 2px 8px rgba(15,23,42,0.03),inset 0 1px 0 rgba(255,255,255,0.85);
-  --fresnel:linear-gradient(135deg,rgba(255,255,255,0.92) 0%,rgba(255,255,255,0.16) 42%,rgba(255,255,255,0.08) 60%,rgba(255,255,255,0.48) 100%);
-  --offer-bg:rgba(255,255,255,0.56);
-  --offer-border:rgba(255,255,255,0.72);
-  --chip-bg:rgba(255,255,255,0.60);
-  --dock-bg:rgba(255,255,255,0.62);
-  --lens-bg:rgba(255,255,255,0.90);
-  --lens-shadow:0 4px 14px rgba(15,23,42,0.09),inset 0 1px 0 rgba(255,255,255,0.95);
-  --tint-blue:#0066ff;
-  --tint-blue-bg:#111318;
-  --tint-blue-ink:#ffffff;
-  --tint-green:#059669;
-  --tint-purple:#7c3aed;
-  --plat-1-bg:rgba(0,102,255,0.10);
-  --plat-2-bg:rgba(5,150,105,0.11);
-  --plat-3-bg:rgba(124,58,237,0.11);
-  --glow-a:rgba(147,197,253,0.34);
-  --glow-b:rgba(255,255,255,0.85);
-  --glow-c:rgba(196,181,253,0.24);
-  --rad-glow:rgba(255,255,255,0.36);
-  --safe-b:env(safe-area-inset-bottom,0px);
-}
-html[data-theme="dark"]{
-  --page-bg:#090b10;
-  --ink-primary:#f5f5f7;
-  --ink-secondary:#9aa3b2;
-  --ink-muted:#7c8596;
-  --glass-bg:rgba(22,26,35,0.58);
-  --glass-bg-hover:rgba(32,37,48,0.72);
-  --glass-shadow:0 16px 40px rgba(0,0,0,0.48),0 3px 10px rgba(0,0,0,0.32),inset 0 1px 0 rgba(255,255,255,0.20);
-  --fresnel:linear-gradient(135deg,rgba(255,255,255,0.36) 0%,rgba(255,255,255,0.06) 42%,rgba(255,255,255,0.03) 60%,rgba(255,255,255,0.18) 100%);
-  --offer-bg:rgba(255,255,255,0.055);
-  --offer-border:rgba(255,255,255,0.10);
-  --chip-bg:rgba(28,33,44,0.62);
-  --dock-bg:rgba(20,24,32,0.68);
-  --lens-bg:rgba(255,255,255,0.16);
-  --lens-shadow:0 4px 14px rgba(0,0,0,0.36),inset 0 1px 0 rgba(255,255,255,0.24);
-  --tint-blue:#60a5fa;
-  --tint-blue-bg:#f5f5f7;
-  --tint-blue-ink:#090b10;
-  --tint-green:#34d399;
-  --tint-purple:#a78bfa;
-  --plat-1-bg:rgba(96,165,250,0.16);
-  --plat-2-bg:rgba(52,211,153,0.16);
-  --plat-3-bg:rgba(167,139,250,0.16);
-  --glow-a:rgba(37,99,235,0.16);
-  --glow-b:rgba(56,189,248,0.10);
-  --glow-c:rgba(124,58,237,0.12);
-  --rad-glow:rgba(255,255,255,0.14);
-}
-*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:auto;background:var(--page-bg);color:var(--ink-primary);font-family:var(--font-sans)}
-body{margin:0;min-height:100dvh;background:var(--page-bg);color:var(--ink-primary);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-.ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.ambient-orb{position:absolute;border-radius:999px;filter:blur(72px);will-change:transform}
-.orb-1{width:56vw;height:56vw;max-width:620px;max-height:620px;top:-14%;left:-10%;background:radial-gradient(circle,var(--glow-a),transparent 70%)}
-.orb-2{width:48vw;height:48vw;max-width:540px;max-height:540px;top:10%;right:-8%;background:radial-gradient(circle,var(--glow-b),transparent 72%)}
-.orb-3{width:54vw;height:54vw;max-width:600px;max-height:600px;bottom:-12%;left:18%;background:radial-gradient(circle,var(--glow-c),transparent 70%)}
-.wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:24px 16px calc(116px + var(--safe-b))}
-.lg-glass{
-  position:relative;
-  overflow:hidden;
-  border-radius:26px;
-  background:var(--glass-bg);
-  box-shadow:var(--glass-shadow);
-  backdrop-filter:blur(20px) saturate(190%) brightness(1.05);
-  -webkit-backdrop-filter:blur(20px) saturate(190%) brightness(1.05);
-  transform-origin:center center;
-  will-change:transform;
-}
-html[data-theme="dark"] .lg-glass{
-  backdrop-filter:blur(20px) saturate(180%) brightness(1.06);
-  -webkit-backdrop-filter:blur(20px) saturate(180%) brightness(1.06);
-}
-html.svg-refract-on .lg-refract-target{
-  backdrop-filter:url(#lg-refract) blur(18px) saturate(190%) brightness(1.04);
-  -webkit-backdrop-filter:url(#lg-refract) blur(18px) saturate(190%) brightness(1.04);
-}
-.lg-glass::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  padding:1px;
-  background:var(--fresnel);
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;
-  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  mask-composite:exclude;
-  pointer-events:none;
-  z-index:3;
-}
-.lg-glass::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  border-radius:inherit;
-  background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),var(--rad-glow),transparent 65%);
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .22s ease;
-  z-index:1;
-}
-.lg-glass:hover::after,.lg-glass.is-pressed::after{opacity:1}
-.lg-glass>*{position:relative;z-index:2}
-.pressable{cursor:pointer;user-select:none;touch-action:manipulation}
-.hero{padding:28px 26px}
-.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
-.eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted)}
-.top-theme-btn{
-  padding:8px 14px;border-radius:999px;border:none;
-  color:var(--ink-primary);font-size:12.5px;font-weight:700;font-family:inherit;
-  display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
-}
-h1{font-size:clamp(26px,4.2vw,40px);font-weight:800;margin:10px 0 10px;letter-spacing:-.035em;line-height:1.12;color:var(--ink-primary)}
-h2{font-size:clamp(19px,2.8vw,24px);font-weight:800;margin:40px 0 6px;letter-spacing:-.025em;color:var(--ink-primary)}
-.sub{color:var(--ink-secondary);font-size:14px;line-height:1.65;max-width:780px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
-.stat{padding:15px 16px;border-radius:20px;background:var(--offer-bg);border:1px solid var(--offer-border)}
-.stat b{font-size:23px;font-weight:800;display:block;letter-spacing:-.03em;color:var(--ink-primary)}
-.stat span{font-size:12px;color:var(--ink-secondary);margin-top:4px;display:block;font-weight:600}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin-top:16px}
-.card{padding:20px;display:flex;flex-direction:column;text-decoration:none;color:inherit;content-visibility:auto;contain-intrinsic-size:auto 210px;contain:layout style paint;will-change:auto}body.is-tab-sliding .card{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(255,255,255,0.72)}html[data-theme="dark"] body.is-tab-sliding .card{background:rgba(22,26,35,0.78)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.card-title{font-size:16px;font-weight:800;line-height:1.35;letter-spacing:-.015em;color:var(--ink-primary)}
-.muted{color:var(--ink-secondary);font-size:12.5px;margin-top:10px;line-height:1.5;font-weight:500}
-.tag{font-size:11.5px;padding:4px 10px;border-radius:999px;background:var(--offer-bg);border:1px solid var(--offer-border);white-space:nowrap;color:var(--ink-secondary);font-weight:700}
-.price{font-size:21px;font-weight:800;color:var(--ink-primary);white-space:nowrap;letter-spacing:-.03em}
-.price.oos{font-size:13.5px;color:var(--ink-muted)}
-.green{color:var(--tint-green)}
-.blue{color:var(--tint-blue)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding:12px;border-radius:18px;background:var(--offer-bg);border:1px solid var(--offer-border)}
-.grid3 label{display:block;font-size:11px;color:var(--ink-secondary);margin-bottom:3px;font-weight:600}
-.grid3 strong{font-size:14px;font-weight:800;color:var(--ink-primary)}
-.go{margin-top:14px;font-size:12.5px;font-weight:700;color:var(--tint-blue);display:flex;align-items:center;justify-content:space-between}
-.controls{margin-top:16px;display:flex;flex-direction:column;gap:12px}
-.search-shell{border-radius:999px;padding:2px}
-.search-input{
-  width:100%;padding:13px 18px;border-radius:999px;border:none;
-  background:transparent;color:var(--ink-primary);
-  font-size:15px;font-weight:600;font-family:inherit;outline:none;
-}
-.search-input::placeholder{color:var(--ink-muted);font-weight:500}
-.cat-row{
-  display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;
-  padding:4px 2px 8px;scroll-behavior:smooth;overscroll-behavior-x:contain;
-  scrollbar-width:none;-webkit-overflow-scrolling:touch;
-}
-.cat-row::-webkit-scrollbar{display:none}
-.chip{
-  flex-shrink:0;white-space:nowrap;cursor:pointer;user-select:none;touch-action:manipulation;
-  padding:8px 16px;border-radius:999px;border:none;
-  background:var(--chip-bg);
-  box-shadow:0 4px 14px rgba(15,23,42,0.05),0 1px 3px rgba(15,23,42,0.03),inset 0 1px 0 rgba(255,255,255,0.88);
-  color:var(--ink-secondary);font-size:13px;font-weight:700;font-family:inherit;
-  transition:transform 240ms cubic-bezier(0.22,1,0.36,1),background-color 220ms cubic-bezier(0.22,1,0.36,1),box-shadow 220ms cubic-bezier(0.22,1,0.36,1),color 180ms ease;
-}
-.chip:hover{transform:scale(1.02)}
-.chip:active{transform:scale(0.97)}
-.chip.on{
-  background:rgba(255,255,255,0.88);color:#111318;font-weight:800;
-  backdrop-filter:blur(24px) saturate(210%) brightness(1.06);
-  -webkit-backdrop-filter:blur(24px) saturate(210%) brightness(1.06);
-  box-shadow:0 8px 22px rgba(15,23,42,0.10),0 2px 6px rgba(15,23,42,0.05),inset 0 1px 0 rgba(255,255,255,0.98);
-}
-html[data-theme="dark"] .chip{
-  box-shadow:0 6px 16px rgba(0,0,0,0.30),inset 0 1px 0 rgba(255,255,255,0.18);
-}
-html[data-theme="dark"] .chip.on{
-  background:rgba(255,255,255,0.22);color:#ffffff;font-weight:800;
-  backdrop-filter:blur(24px) saturate(190%) brightness(1.08);
-  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.08);
-  box-shadow:0 8px 22px rgba(0,0,0,0.38),inset 0 1px 0 rgba(255,255,255,0.42);
-}
-.seg-wrap{
-  display:flex;align-items:center;position:relative;
-  padding:4px;border-radius:999px;max-width:440px;width:100%;
-}
-.seg-lens{
-  position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;
-  background:var(--lens-bg);box-shadow:var(--lens-shadow);
-  pointer-events:none;z-index:1;will-change:transform,width;
-}
-.seg-btn{
-  position:relative;z-index:2;flex:1;min-width:0;
-  padding:8px 6px;border:none;background:transparent;border-radius:999px;
-  color:var(--ink-secondary);font-size:12.5px;font-weight:700;font-family:inherit;
-  white-space:nowrap;text-align:center;cursor:pointer;transition:color .18s ease;
-}
-.seg-btn.on{color:var(--ink-primary);font-weight:800}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.offers{display:flex;flex-direction:column;gap:7px;margin-top:12px}
-.offer{
-  display:flex;gap:8px;align-items:center;justify-content:space-between;
-  padding:9px 12px;border-radius:16px;background:var(--offer-bg);
-  border:1px solid var(--offer-border);color:var(--ink-primary);
-  text-decoration:none;font-size:12.5px;
-  transition:transform .22s cubic-bezier(.22,1.4,.36,1),background .2s ease;
-}
-.offer:hover{background:var(--glass-bg-hover);transform:translateY(-1px)}
-.offer:active{transform:scale(0.985)}
-.oshop{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.oshop strong{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.oshop small{color:var(--ink-secondary);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plat{font-size:11px;padding:3px 9px;border-radius:999px;font-weight:800;white-space:nowrap}
-.plat.p1{background:var(--plat-1-bg);color:var(--tint-blue)}
-.plat.p2{background:var(--plat-2-bg);color:var(--tint-green)}
-.plat.p3{background:var(--plat-3-bg);color:var(--tint-purple)}
-.offer b{color:var(--ink-primary);white-space:nowrap;font-size:13.5px;font-weight:800}
-details{margin-top:10px}
-summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--tint-blue);padding:6px 2px;list-style:none;display:inline-flex;align-items:center;gap:6px}
-summary::-webkit-details-marker{display:none}
-.count-bar{font-size:13px;color:var(--ink-secondary);margin-top:2px;font-weight:600}
-.dock-wrap{
-  position:fixed;left:0;right:0;bottom:calc(14px + var(--safe-b));z-index:60;
-  display:flex;justify-content:center;align-items:center;gap:10px;padding:0 14px;pointer-events:none;
-}
-.dock-bar{
-  pointer-events:auto;position:relative;flex:1;min-width:0;max-width:420px;
-  display:flex;align-items:center;padding:4px;border-radius:999px;
-  background:var(--dock-bg);
-}
-.dock-lens{
-  position:absolute;top:4px;left:0;height:calc(100% - 8px);border-radius:999px;
-  background:var(--lens-bg);box-shadow:var(--lens-shadow);
-  pointer-events:none;z-index:1;will-change:transform;
-  transition:transform 440ms cubic-bezier(0.34,1.56,0.64,1),width 380ms cubic-bezier(0.34,1.56,0.64,1);
-}
-.dock-lens.no-trans{transition:none !important}
-@keyframes dock-lens-jelly{
-  0%{scale:1 1}
-  28%{scale:1.10 0.92}
-  60%{scale:0.96 1.04}
-  82%{scale:1.02 0.99}
-  100%{scale:1 1}
-}
-.dock-lens.is-jelly{animation:dock-lens-jelly 460ms cubic-bezier(0.34,1.56,0.64,1) both}
-@keyframes origin-dock-bounce{
-  0%{transform:scale(0.90)}
-  34%{transform:scale(1.13,0.93)}
-  62%{transform:scale(0.96,1.05)}
-  82%{transform:scale(1.03,0.99)}
-  100%{transform:scale(1)}
-}
-.dock-tab{
-  position:relative;z-index:2;flex:1;min-width:0;text-align:center;
-  padding:9px 4px;border-radius:999px;text-decoration:none;
-  color:var(--ink-secondary);font-size:13px;font-weight:700;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  cursor:pointer;user-select:none;touch-action:manipulation;
-  transform-origin:center center;will-change:transform;
-  transition:color .18s ease;
-}
-.dock-tab.on{color:var(--ink-primary);font-weight:800}
-.dock-orb{
-  pointer-events:auto;width:50px;height:50px;min-width:50px;flex-shrink:0;border-radius:50%;
-  border:none;background:var(--dock-bg);color:var(--ink-primary);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-family:inherit;
-  cursor:pointer;user-select:none;touch-action:manipulation;
-  transform-origin:center center;will-change:transform;
-}
-.dock-tab.is-dock-pressed,.dock-orb.is-dock-pressed{
-  transform:scale(0.92);
-  transition:transform 100ms cubic-bezier(0.22,1,0.36,1),color .18s ease;
-}
-.dock-tab.is-dock-bounce,.dock-orb.is-dock-bounce{
-  animation:origin-dock-bounce 460ms cubic-bezier(0.22,1,0.36,1) both;
-}
-.dock-orb span{font-size:16px;line-height:1}
-.dock-orb small{font-size:9px;font-weight:800;color:var(--ink-secondary)}
-.footer{margin-top:42px;padding:18px 22px;font-size:13px;color:var(--ink-secondary);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:600}
-.footer a{color:var(--tint-blue);text-decoration:none;font-weight:700}
-@media(max-width:640px){
-  .hero{padding:22px 18px}
-  .cards{grid-template-columns:1fr}
-  .grid3 strong{font-size:12.5px}
-  .seg-wrap{max-width:none}
-}
-@view-transition{navigation:auto;}::view-transition-old(root){animation:lg-vt-out 260ms cubic-bezier(0.32,0.72,0,1) both}::view-transition-new(root){animation:lg-vt-in 320ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-vt-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(0.985)}}@keyframes lg-vt-in{from{opacity:0;transform:scale(0.985) translateY(8px)}to{opacity:1;transform:none}}@keyframes lg-page-enter{from{opacity:0;transform:scale(0.985) translateY(8px)}to{opacity:1;transform:none}}@keyframes lg-page-leave{from{opacity:1;transform:none}to{opacity:0;transform:scale(0.982) translateY(4px)}}.wrap{will-change:opacity,transform}.wrap.is-entering{animation:lg-page-enter 320ms cubic-bezier(0.22,1,0.36,1) both}.wrap.is-leaving{animation:lg-page-leave 240ms cubic-bezier(0.32,0.72,0,1) both;pointer-events:none}.dock-wrap{transition:opacity 240ms cubic-bezier(0.32,0.72,0,1),transform 240ms cubic-bezier(0.32,0.72,0,1)}body.is-leaving-page .dock-wrap{opacity:0;transform:translateY(10px) scale(0.98);pointer-events:none}@keyframes lg-sec-focus{0%{opacity:0.78;transform:translateY(8px) scale(0.994)}60%{opacity:1;transform:translateY(-1px) scale(1.003)}100%{opacity:1;transform:none}}.sec-focus{animation:lg-sec-focus 420ms cubic-bezier(0.22,1,0.36,1) both}@keyframes lg-filter-in{from{opacity:0;transform:translateY(6px) scale(0.996)}to{opacity:1;transform:none}}.cards.is-filtering{animation:lg-filter-in 200ms cubic-bezier(0.22,1,0.36,1) both}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wrap.is-entering,.wrap.is-leaving,.sec-focus,.cards.is-filtering{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important;filter:none !important}.dock-wrap,.dock-lens,.dock-lens.is-jelly,.dock-tab.is-dock-bounce,.dock-orb.is-dock-bounce{animation:none !important;transition:none !important}::view-transition-old(root),::view-transition-new(root){animation:none !important}}.tab-viewport{position:relative;overflow-x:clip}.tab-viewport.is-transitioning{overflow:hidden}.tab-page{width:100%}.tab-page[hidden]{display:none !important}.tab-page>h2:first-child{margin-top:6px}.tab-page.is-leaving-left,.tab-page.is-leaving-right{position:absolute;top:0;left:0;right:0;pointer-events:none;z-index:1}.tab-page.is-entering-right,.tab-page.is-entering-left{position:relative;z-index:2}@keyframes lg-tab-in-right{from{opacity:0;transform:translate3d(40px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes lg-tab-out-left{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(-40px,0,0)}}@keyframes lg-tab-in-left{from{opacity:0;transform:translate3d(-40px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}@keyframes lg-tab-out-right{from{opacity:1;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(40px,0,0)}}.tab-page.is-pre-enter{opacity:0;position:relative;z-index:2}.tab-page.is-entering-right,.tab-page.is-entering-left,.tab-page.is-leaving-left,.tab-page.is-leaving-right{will-change:transform,opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden;contain:layout style paint}.tab-page.is-entering-right{animation:lg-tab-in-right 260ms cubic-bezier(0.22,1,0.36,1) both}.tab-page.is-leaving-left{animation:lg-tab-out-left 260ms cubic-bezier(0.22,1,0.36,1) both}.tab-page.is-entering-left{animation:lg-tab-in-left 260ms cubic-bezier(0.22,1,0.36,1) both}.tab-page.is-leaving-right{animation:lg-tab-out-right 260ms cubic-bezier(0.22,1,0.36,1) both}@media(prefers-reduced-motion:reduce){.tab-page.is-entering-right,.tab-page.is-entering-left,.tab-page.is-leaving-left,.tab-page.is-leaving-right{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important}}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>AI 价格雷达</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & iOS 26 LIQUID GLASS MATERIAL SYSTEM
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+      /* Light Mode: Apple Cool Architectural Silver-White */
+      --bg-base: #eef2f8;
+      --bg-grad-1: rgba(135, 195, 255, 0.34);
+      --bg-grad-2: rgba(212, 194, 255, 0.28);
+      --bg-grad-3: rgba(255, 255, 255, 0.85);
+      --bg-grad-4: rgba(160, 224, 240, 0.22);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #64748b;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --accent-text: #0062cc;
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+
+      /* Floating Liquid Glass Chrome Tokens */
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-bg-strong: rgba(255, 255, 255, 0.72);
+      --glass-lens-bg: rgba(255, 255, 255, 0.82);
+      --glass-rim: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.42) 28%,
+        rgba(148, 197, 255, 0.24) 54%,
+        rgba(255, 200, 230, 0.22) 76%,
+        rgba(255, 255, 255, 0.82) 100%
+      );
+      --glass-shadow:
+        0 12px 32px -8px rgba(15, 23, 42, 0.12),
+        0 2px 6px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(148, 163, 184, 0.14);
+      --glass-lens-shadow:
+        0 6px 18px -4px rgba(15, 23, 42, 0.14),
+        0 1px 3px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.95);
+      --glass-specular: radial-gradient(
+        180px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.58) 0%,
+        rgba(255, 255, 255, 0.14) 42%,
+        transparent 72%
+      );
+
+      /* High-FPS Frosted Porcelain Card Tokens (Zero heavy backdrop-filter) */
+      --card-bg: rgba(255, 255, 255, 0.78);
+      --card-bg-hover: rgba(255, 255, 255, 0.92);
+      --card-border-top: rgba(255, 255, 255, 0.95);
+      --card-border: rgba(15, 23, 42, 0.07);
+      --card-shadow:
+        0 8px 24px -10px rgba(15, 23, 42, 0.08),
+        0 1px 3px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --row-bg: rgba(241, 245, 249, 0.72);
+      --row-bg-hover: rgba(226, 232, 240, 0.85);
+      --divider: rgba(15, 23, 42, 0.07);
+
+      /* Motion Curves */
+      --ease-ios: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.38, 0.64, 1);
+    }
+
+    [data-theme="dark"] {
+      /* Dark Mode: Obsidian Midnight with Sapphire & Silver-Mist Luminosity */
+      --bg-base: #080b12;
+      --bg-grad-1: rgba(37, 99, 235, 0.24);
+      --bg-grad-2: rgba(99, 102, 241, 0.18);
+      --bg-grad-3: rgba(148, 163, 184, 0.09);
+      --bg-grad-4: rgba(14, 165, 233, 0.15);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-tertiary: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-text: #7dd3fc;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+
+      --glass-bg: rgba(22, 28, 42, 0.56);
+      --glass-bg-strong: rgba(26, 33, 49, 0.72);
+      --glass-lens-bg: rgba(255, 255, 255, 0.14);
+      --glass-rim: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.12) 30%,
+        rgba(96, 165, 250, 0.20) 56%,
+        rgba(192, 132, 252, 0.16) 78%,
+        rgba(255, 255, 255, 0.30) 100%
+      );
+      --glass-shadow:
+        0 16px 36px -8px rgba(0, 0, 0, 0.55),
+        0 2px 8px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.35);
+      --glass-lens-shadow:
+        0 6px 18px -4px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.32);
+      --glass-specular: radial-gradient(
+        180px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(255, 255, 255, 0.20) 0%,
+        rgba(147, 197, 253, 0.08) 42%,
+        transparent 72%
+      );
+
+      --card-bg: rgba(24, 29, 40, 0.74);
+      --card-bg-hover: rgba(31, 38, 52, 0.88);
+      --card-border-top: rgba(255, 255, 255, 0.14);
+      --card-border: rgba(255, 255, 255, 0.07);
+      --card-shadow:
+        0 10px 28px -10px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      --row-bg: rgba(15, 20, 30, 0.62);
+      --row-bg-hover: rgba(30, 41, 59, 0.72);
+      --divider: rgba(255, 255, 255, 0.08);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE ATMOSPHERE (STATIC ZERO-GPU-LOOP AMBIENT LIGHT)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 72% 48% at 14% 6%, var(--bg-grad-1), transparent 68%),
+        radial-gradient(ellipse 64% 46% at 88% 12%, var(--bg-grad-2), transparent 68%),
+        radial-gradient(ellipse 80% 52% at 50% 44%, var(--bg-grad-3), transparent 72%),
+        radial-gradient(ellipse 68% 48% at 82% 88%, var(--bg-grad-4), transparent 70%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.28s var(--ease-ios), color 0.24s var(--ease-ios);
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       3. AUTHENTIC iOS 26 LIQUID GLASS FLOATING CHROME MIXIN
+       ========================================================================== */
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(24px) saturate(210%) brightness(1.06);
+      backdrop-filter: blur(24px) saturate(210%) brightness(1.06);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Razor-sharp 1px 135-degree Fresnel specular rim without double borders */
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: var(--glass-rim);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Pointer-reactive optical specular highlight */
+    .liquid-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--glass-specular);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.22s var(--ease-ios);
+    }
+
+    .liquid-glass.is-lit::after {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       4. APP SHELL & 120Hz HORIZONTAL PAGE VIEWPORT
+       ========================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: max(18px, env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 28px 24px calc(116px + env(safe-area-inset-bottom));
+      }
+    }
+
+    .page-viewport {
+      position: relative;
+      width: 100%;
+      min-height: calc(100dvh - 140px);
+    }
+
+    .page-panel {
+      display: none;
+      width: 100%;
+      opacity: 0;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .page-panel.is-active {
+      display: block;
+      opacity: 1;
+    }
+
+    .page-panel.is-animating {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: block;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    .page-panel.slide-transition {
+      transition: transform 0.26s var(--ease-ios), opacity 0.24s var(--ease-ios);
+    }
+
+    /* ==========================================================================
+       5. HEADER & STICKY LIQUID GLASS CONTROLS
+       ========================================================================== */
+    .hero-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 0 2px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(24px, 5vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .live-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* Liquid Glass Search Bar */
+    .search-wrap {
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .search-inner {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      height: 48px;
+    }
+
+    .search-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .search-clear {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(100, 116, 139, 0.2);
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.16s var(--ease-ios), opacity 0.16s var(--ease-ios);
+    }
+
+    .search-clear.is-visible {
+      display: inline-flex;
+    }
+
+    .search-clear:active {
+      transform: scale(0.88);
+    }
+
+    /* iOS 26 Horizontal Category Bar */
+    .cat-scroller {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 4px 2px 12px;
+      margin: 0 -2px;
+    }
+
+    .cat-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex: 0 0 auto;
+      scroll-snap-align: center;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-ios), color 0.18s var(--ease-ios), background-color 0.18s var(--ease-ios);
+    }
+
+    .cat-pill:active {
+      transform: scale(0.94);
+    }
+
+    .cat-pill.is-active {
+      background: var(--glass-lens-bg);
+      color: var(--text-primary);
+      box-shadow: var(--glass-lens-shadow);
+    }
+
+    /* iOS 26 Segmented Liquid Glass Platform Filter */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      width: 100%;
+      max-width: 420px;
+      padding: 4px;
+      border-radius: 16px;
+    }
+
+    .segmented-lens {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      height: calc(100% - 8px);
+      width: calc((100% - 8px) / 4);
+      border-radius: 12px;
+      background: var(--glass-lens-bg);
+      box-shadow: var(--glass-lens-shadow);
+      z-index: 1;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.28s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 3;
+      border: 0;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s var(--ease-ios), transform 0.16s var(--ease-ios);
+    }
+
+    .seg-btn.is-active {
+      color: var(--text-primary);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.95);
+    }
+
+    .meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding: 0 2px;
+    }
+
+    @media (min-width: 720px) {
+      .meta-bar {
+        width: auto;
+        justify-content: flex-end;
+      }
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-ios);
+    }
+
+    .sort-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* ==========================================================================
+       6. HIGH-FPS FROSTED PORCELAIN PRODUCT CARDS (120Hz LOCKED)
+       ========================================================================== */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .porcelain-card {
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-top-color: var(--card-border-top);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--card-shadow);
+      contain: layout style paint;
+      content-visibility: auto;
+      contain-intrinsic-size: 230px;
+      transition: transform 0.18s var(--ease-ios), background-color 0.18s var(--ease-ios);
+    }
+
+    .porcelain-card.is-clickable {
+      cursor: pointer;
+    }
+
+    @media (hover: hover) {
+      .porcelain-card.is-clickable:hover {
+        background: var(--card-bg-hover);
+        transform: translate3d(0, -2px, 0);
+      }
+    }
+
+    .porcelain-card.is-clickable:active {
+      transform: scale(0.985);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+    }
+
+    .card-price-wrap {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .card-price {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .card-price-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin-left: 2px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--row-bg);
+      color: var(--text-secondary);
+    }
+
+    .tag-plat-16688 {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .tag-plat-ldxp {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag-plat-direct {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .card-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .quotes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .quote-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: var(--row-bg);
+      transition: background-color 0.16s var(--ease-ios), transform 0.14s var(--ease-ios);
+    }
+
+    .quote-row:hover {
+      background: var(--row-bg-hover);
+    }
+
+    .quote-row:active {
+      transform: scale(0.985);
+    }
+
+    .quote-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .quote-vendor {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quote-note {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quote-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .quote-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .quote-extra {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .quote-extra.is-open {
+      display: flex;
+    }
+
+    .expand-btn {
+      margin-top: 10px;
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 7px 10px;
+      background: transparent;
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color 0.16s var(--ease-ios);
+    }
+
+    .expand-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      border-radius: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       7. COMPARE PAGE & API PAGE
+       ========================================================================== */
+    .section-label {
+      margin: 22px 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      padding: 0 2px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .compare-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .compare-tiers {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tier-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--row-bg);
+    }
+
+    .tier-name {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .tier-desc {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    .tier-prices {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .tier-official {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    .tier-channel {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    /* Regional Table */
+    .table-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-top-color: var(--card-border-top);
+      border-radius: 24px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .region-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 13px;
+    }
+
+    .region-table th,
+    .region-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--divider);
+      white-space: nowrap;
+    }
+
+    .region-table th {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      background: var(--row-bg);
+    }
+
+    .region-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .best-cell {
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    /* API Cards */
+    .api-filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 2px 14px;
+    }
+
+    .api-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .api-rates {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .rate-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--row-bg);
+    }
+
+    .rate-label {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    .rate-val {
+      margin-top: 3px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .rate-val.is-relay {
+      color: var(--green);
+    }
+
+    .copy-btn {
+      margin-top: 12px;
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.16s var(--ease-ios), opacity 0.16s var(--ease-ios);
+    }
+
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       8. FLOATING BOTTOM DOCK (iOS 26 LIQUID GLASS + ORIGINOS 7 Q-BOUNCE)
+       ========================================================================== */
+    .dock-shell {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .dock-capsule {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      width: min(286px, calc(100vw - 92px));
+      height: 58px;
+      padding: 5px;
+      border-radius: 999px;
+    }
+
+    .dock-lens-track {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      height: calc(100% - 10px);
+      width: calc((100% - 10px) / 3);
+      z-index: 1;
+      transform: translate3d(100%, 0, 0);
+      transition: transform 0.34s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .dock-lens {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--glass-lens-bg);
+      box-shadow: var(--glass-lens-shadow);
+    }
+
+    .dock-lens.is-jelly {
+      animation: lensJelly 0.38s var(--ease-ios);
+    }
+
+    .dock-tab {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0;
+      transition: color 0.18s var(--ease-ios);
+    }
+
+    .dock-tab.is-active {
+      color: var(--text-primary);
+    }
+
+    .dock-tab svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2;
+    }
+
+    .dock-tab span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .dock-tab.is-qbounce,
+    .theme-sphere.is-qbounce {
+      animation: originQBounce 0.42s var(--ease-ios);
+    }
+
+    .theme-sphere {
+      pointer-events: auto;
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .theme-sphere svg {
+      position: relative;
+      z-index: 3;
+      width: 22px;
+      height: 22px;
+    }
+
+    @keyframes originQBounce {
+      0%   { transform: scale(1, 1); }
+      22%  { transform: scale(1.16, 0.84); }
+      48%  { transform: scale(0.90, 1.12); }
+      72%  { transform: scale(1.05, 0.96); }
+      100% { transform: scale(1, 1); }
+    }
+
+    @keyframes lensJelly {
+      0%   { transform: scaleX(1) scaleY(1); }
+      35%  { transform: scaleX(1.14) scaleY(0.90); }
+      70%  { transform: scaleX(0.96) scaleY(1.04); }
+      100% { transform: scaleX(1) scaleY(1); }
+    }
+
+    /* Liquid Glass Toast */
+    .toast {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      z-index: 200;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transform: translate3d(-50%, -24px, 0);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s var(--ease-ios), opacity 0.22s var(--ease-ios);
+    }
+
+    .toast.is-show {
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       9. REDUCED MOTION ACCESSIBILITY
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<svg style="position:absolute;width:0;height:0;pointer-events:none" aria-hidden="true">
-  <defs>
-    <filter id="lg-refract" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-      <feImage id="lgRefractImg" result="map" preserveAspectRatio="none" href=""/>
-      <feDisplacementMap in="SourceGraphic" in2="map" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-</svg>
+  <!-- Liquid Glass Toast -->
+  <div id="toast" class="toast liquid-glass" role="status" aria-live="polite"></div>
 
-<div class="ambient-bg" aria-hidden="true">
-  <div class="ambient-orb orb-1"></div>
-  <div class="ambient-orb orb-2"></div>
-  <div class="ambient-orb orb-3"></div>
-</div>
+  <main class="app-shell">
+    <div id="pageViewport" class="page-viewport">
+      <!-- ==================== PAGE 0: 对比 ==================== -->
+      <section id="page-0" class="page-panel" data-page="0" aria-label="订阅对比与地区价">
+        <header class="hero-head">
+          <div>
+            <h1 class="hero-title">订阅方案与地区价</h1>
+            <p class="hero-sub">主流 AI 会员官方定价与卡网直充均价一览，所有数字对齐便于速览。</p>
+          </div>
+          <span class="live-badge"><span class="live-dot"></span>汇率同步</span>
+        </header>
 
-<div class="wrap is-entering" id="top"><div class="tab-viewport" id="tabViewport"><section class="tab-page" data-page="compare" data-index="0" role="tabpanel" aria-label="对比" hidden>
-  <section class="lg-glass lg-refract-target hero">
-    <div class="hero-top">
-      <div>
-        <div class="eyebrow">iOS 27 LIQUID GLASS · AI PRICE RADAR</div>
-        <h1>AI 订阅与卡网比价雷达</h1>
+        <div id="compareGrid" class="compare-grid"></div>
+
+        <h2 class="section-label">全球地区月付价格对比（折合人民币）</h2>
+        <div class="table-card">
+          <div class="table-scroll" data-no-swipe="true">
+            <table class="region-table tabular">
+              <thead>
+                <tr>
+                  <th>订阅服务</th>
+                  <th>美区官网</th>
+                  <th>土耳其</th>
+                  <th>尼日利亚</th>
+                  <th>印度</th>
+                  <th>日本</th>
+                  <th>卡网代充均价</th>
+                </tr>
+              </thead>
+              <tbody id="regionTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 1: 卡网 (DEFAULT) ==================== -->
+      <section id="page-1" class="page-panel is-active" data-page="1" aria-label="卡网直购比价">
+        <header class="hero-head">
+          <div>
+            <h1 class="hero-title">AI 价格雷达</h1>
+            <p class="hero-sub">全网热门 AI 账号与会员直购比价，点击卡片直达最低价平台店铺。</p>
+          </div>
+          <span class="live-badge"><span class="live-dot"></span>实时收录</span>
+        </header>
+
+        <!-- Liquid Glass Search Input -->
+        <div class="search-wrap liquid-glass" data-glass-lit="true">
+          <div class="search-inner">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" class="search-input" type="search" placeholder="搜索商品名称、商家或关键词（如 Plus / Claude / Gmail）" autocomplete="off" />
+            <button id="searchClear" class="search-clear" type="button" aria-label="清空搜索">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- iOS 26 Horizontal Scrollable Category Bar -->
+        <div id="categoryBar" class="cat-scroller" data-no-swipe="true" role="tablist" aria-label="商品分类"></div>
+
+        <!-- iOS 26 Segmented Platform Control + Sort -->
+        <div class="controls-row">
+          <div id="platformSegmented" class="segmented liquid-glass" data-glass-lit="true" role="tablist" aria-label="平台筛选">
+            <div id="platformLens" class="segmented-lens" aria-hidden="true"></div>
+            <button class="seg-btn is-active" type="button" data-platform="全部" data-idx="0">全部</button>
+            <button class="seg-btn" type="button" data-platform="16688" data-idx="1">16688</button>
+            <button class="seg-btn" type="button" data-platform="链动小铺" data-idx="2">链动小铺</button>
+            <button class="seg-btn" type="button" data-platform="发卡直营" data-idx="3">发卡直营</button>
+          </div>
+
+          <div class="meta-bar">
+            <span id="resultCount" class="tabular">共 36 项商品</span>
+            <button id="sortToggle" class="sort-btn liquid-glass" type="button" data-glass-lit="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="14" y2="6"></line>
+                <line x1="4" y1="12" x2="11" y2="12"></line>
+                <line x1="4" y1="18" x2="8" y2="18"></line>
+                <polyline points="15 15 18 18 21 15"></polyline>
+                <line x1="18" y1="6" x2="18" y2="18"></line>
+              </svg>
+              <span id="sortLabel">按最低价</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- High-FPS Product Grid -->
+        <div id="productGrid" class="card-grid"></div>
+      </section>
+
+      <!-- ==================== PAGE 2: API ==================== -->
+      <section id="page-2" class="page-panel" data-page="2" aria-label="API 官方与中转费率">
+        <header class="hero-head">
+          <div>
+            <h1 class="hero-title">官方与中转 API 费率</h1>
+            <p class="hero-sub">主流大模型百万 Token 计费对比，一键复制接口地址与费率摘要。</p>
+          </div>
+          <span class="live-badge"><span class="live-dot"></span>每百万 Token</span>
+        </header>
+
+        <div id="apiFilterBar" class="api-filters" data-no-swipe="true"></div>
+        <div id="apiGrid" class="card-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
+  <nav class="dock-shell" data-no-swipe="true" aria-label="主导航">
+    <div id="dockCapsule" class="dock-capsule liquid-glass" data-glass-lit="true">
+      <div id="dockLensTrack" class="dock-lens-track" aria-hidden="true">
+        <div id="dockLens" class="dock-lens"></div>
       </div>
-      <button class="lg-glass pressable top-theme-btn" id="topThemeBtn" type="button" aria-label="切换深浅主题">
-        <span id="topThemeIcon">☀️</span>
-        <span id="topThemeLabel">浅色模式</span>
+
+      <button class="dock-tab" type="button" data-target="0" aria-label="对比">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="7" height="16" rx="2"></rect>
+          <rect x="14" y="8" width="7" height="12" rx="2"></rect>
+        </svg>
+        <span>对比</span>
+      </button>
+
+      <button class="dock-tab is-active" type="button" data-target="1" aria-label="卡网">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="5" width="19" height="14" rx="3"></rect>
+          <line x1="2.5" y1="10" x2="21.5" y2="10"></line>
+          <line x1="6.5" y1="15" x2="10.5" y2="15"></line>
+        </svg>
+        <span>卡网</span>
+      </button>
+
+      <button class="dock-tab" type="button" data-target="2" aria-label="API">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="8 7 3 12 8 17"></polyline>
+          <polyline points="16 7 21 12 16 17"></polyline>
+          <line x1="13.5" y1="5" x2="10.5" y2="19"></line>
+        </svg>
+        <span>API</span>
       </button>
     </div>
-    <div class="sub">聚合 16688、链动小铺与发卡直营实时低价渠道，涵盖 ChatGPT、Claude、Gemini、Grok、Windsurf、Copilot、DeepSeek、Kimi、Kling 可灵、Midjourney 及海外账号接码服务。点击任意卡片直接跳转对应电商商品页。</div>
-    <div class="stats">
-      <div class="stat"><b>¥6.60</b><span>ChatGPT Team 渠道起</span></div>
-      <div class="stat"><b>¥102.93</b><span>Plus 官方最低地区（菲律宾）</span></div>
-      <div class="stat"><b id="statCount">81</b><span>卡网全量商品收录</span></div>
-      <div class="stat"><b>0.022x</b><span>中转 Gemini 最低倍率</span></div>
-    </div>
-  </section>
 
-  <h2 id="member">AI 会员：官方价 vs 卡网价</h2>
-  <div class="sub">点击卡片直接跳转对应 16688 / 链动小铺最低价商品页；官方价按当日汇率换算，不含税费手续费。</div>
-  <div class="cards" id="memberCards"></div>
-
-  <h2 id="official">官方订阅地区价</h2>
-  <div class="sub">各产品最低地区价 vs 美国基准价，低价区需自备海外卡与当地网络环境。</div>
-  <div class="cards" id="officialCards"></div>
-
-  </section><section class="tab-page is-active" data-page="channels" data-index="1" role="tabpanel" aria-label="卡网"><h2 id="channels">卡网订阅直购比价（全量收录）</h2>
-  <div class="sub">主价格为有货最低价；点击卡片直接进入最低价店铺，点击「展开更多报价」可对比 16688、链动小铺与发卡直营多家渠道。</div>
-  <div class="controls">
-    <div class="lg-glass search-shell">
-      <input class="search-input" id="q" type="search" placeholder="搜索商品名称、商家、关键词…（如 Plus / Claude / Windsurf / DeepSeek / 接码）">
-    </div>
-    <div class="cat-row" id="catChips">
-      <button class="lg-glass chip on" data-cat="全部" type="button">全部</button>
-      <button class="lg-glass chip" data-cat="ChatGPT" type="button">ChatGPT</button>
-      <button class="lg-glass chip" data-cat="Claude" type="button">Claude</button>
-      <button class="lg-glass chip" data-cat="Gemini" type="button">Gemini</button>
-      <button class="lg-glass chip" data-cat="Grok" type="button">Grok</button>
-      <button class="lg-glass chip" data-cat="AI工具" type="button">AI工具</button>
-      <button class="lg-glass chip" data-cat="邮箱" type="button">邮箱</button>
-      <button class="lg-glass chip" data-cat="接码" type="button">接码</button>
-      <button class="lg-glass chip" data-cat="其他" type="button">其他</button>
-    </div>
-    <div class="lg-glass lg-refract-target seg-wrap" id="platChips" role="tablist" aria-label="平台筛选">
-      <div class="seg-lens" id="segLens"></div>
-      <button class="seg-btn on" data-plat="all" type="button" role="tab" aria-selected="true">全部</button>
-      <button class="seg-btn" data-plat="1" type="button" role="tab" aria-selected="false">16688</button>
-      <button class="seg-btn" data-plat="2" type="button" role="tab" aria-selected="false">链动小铺</button>
-      <button class="seg-btn" data-plat="3" type="button" role="tab" aria-selected="false">发卡直营</button>
-    </div>
-    <div class="count-bar" id="countBar">当前显示 81 项商品</div>
-  </div>
-  <div class="cards" id="chanCards"></div>
-
-  </section><section class="tab-page" data-page="api" data-index="2" role="tabpanel" aria-label="API" hidden><h2 id="transit">中转 API 综合参考</h2>
-  <div class="sub">第三方转发模型接口倍率与近 7 日可用率参考（1x 约合官方原价）。</div>
-  <div class="cards" id="transitCards"></div>
-
-  <h2 id="api">官方 API 主流模型价</h2>
-  <div class="sub">模型厂商官方接口参考价，单位：美元 / 每百万 token。</div>
-  <div class="cards" id="apiCards"></div>
-
-  </section></div><footer class="lg-glass footer">
-    <span>数据更新于 2026-12-17 · 仅作信息聚合展示，点击直达 16688 / 链动小铺 / 发卡直营下单</span>
-    <a href="glass.html">查看原液态玻璃控件展示 →</a>
-  </footer>
-</div>
-
-<div class="dock-wrap">
-  <nav class="lg-glass lg-refract-target dock-bar" id="dock" aria-label="页面导航">
-    <div class="dock-lens" id="dockLens"></div>
-    <a class="dock-tab" href="#member" data-sec="compare">对比</a>
-    <a class="dock-tab on" href="#channels" data-sec="channels">卡网</a>
-    <a class="dock-tab" href="#transit" data-sec="api">API</a>
+    <button id="themeToggle" class="theme-sphere liquid-glass" type="button" data-glass-lit="true" aria-label="切换浅色与深色模式">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
   </nav>
-  <button class="lg-glass lg-refract-target dock-orb" id="themeBtn" type="button" aria-label="切换亮暗主题">
-    <span id="themeIcon">☀️</span>
-    <small id="themeLabel">浅色</small>
-  </button>
-</div>
 
-<script>
-(function(){
-'use strict';
+  <script>
+    (function () {
+      "use strict";
 
-/* 1. SVG 边缘光学折射位移贴图（中心中性灰 #808080 保证文字清晰，边缘柔和向内折射） */
-(function initRefractMap(){
-  const img=document.getElementById('lgRefractImg');
-  if(!img)return;
-  const size=256,c=document.createElement('canvas');
-  c.width=size;c.height=size;
-  const ctx=c.getContext('2d');
-  if(!ctx)return;
-  const d=ctx.createImageData(size,size),px=d.data;
-  const half=size*0.5,rad=size*0.20,bevel=size*0.16,box=half-rad;
-  for(let y=0;y<size;y++){
-    for(let x=0;x<size;x++){
-      const dx=x+0.5-half,dy=y+0.5-half;
-      const qx=Math.max(Math.abs(dx)-box,0),qy=Math.max(Math.abs(dy)-box,0);
-      const dist=Math.hypot(qx,qy)+Math.min(Math.max(Math.abs(dx)-box,Math.abs(dy)-box),0)-rad;
-      const idx=(y*size+x)*4;
-      let r=128,g=128;
-      if(dist>-bevel&&dist<2){
-        const t=Math.max(0,Math.min(1,1+dist/bevel));
-        const smooth=Math.sin(t*Math.PI*0.5);
-        let nx=0,ny=0;
-        if(qx>0||qy>0){
-          const len=Math.hypot(qx,qy)||1;
-          nx=(dx>=0?1:-1)*(qx/len);
-          ny=(dy>=0?1:-1)*(qy/len);
-        }else if(Math.abs(dx)>Math.abs(dy)){
-          nx=dx>=0?1:-1;
-        }else{
-          ny=dy>=0?1:-1;
+      /* ========================================================================
+         1. CATALOG DATA (36+ POPULAR ITEMS, CLEAN PLATFORM URLS)
+         ======================================================================== */
+      const CATEGORIES = [
+        "全部", "ChatGPT", "Claude", "Gemini", "Grok",
+        "AI工具", "邮箱", "接码", "流媒体", "其他"
+      ];
+
+      const PRODUCTS = [
+        {
+          id: "gpt-plus", name: "ChatGPT Plus 正价代充", category: "ChatGPT", spec: "月付正规代充", stock: 186, channels: 24,
+          quotes: [
+            { vendor: "极光数字驿站", note: "官方正规账单 质保30天", platform: "16688", price: 109.46, url: "https://www.16688.com/" },
+            { vendor: "星海AI严选", note: "5分钟自助上车 掉单包赔", platform: "链动小铺", price: 112.00, url: "https://ldxp.cn/" },
+            { vendor: "云翼发卡直营", note: "独享账号直充 稳如老狗", platform: "发卡直营", price: 115.80, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "gpt-team", name: "ChatGPT Team 车位", category: "ChatGPT", spec: "团队空间 独立会话", stock: 420, channels: 31,
+          quotes: [
+            { vendor: "幻境MirageAI", note: "自动发邀请 翻车补发", platform: "链动小铺", price: 6.60, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "稳定团队车 高额度", platform: "16688", price: 8.50, url: "https://www.16688.com/" },
+            { vendor: "轻舟发卡直营", note: "月付独立邮箱邀请", platform: "发卡直营", price: 9.90, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "gpt-go", name: "ChatGPT Go 轻量会员", category: "ChatGPT", spec: "月付独享", stock: 95, channels: 14,
+          quotes: [
+            { vendor: "青柠数字馆", note: "高性价比日常对话", platform: "链动小铺", price: 26.00, url: "https://ldxp.cn/" },
+            { vendor: "极光数字驿站", note: "成品号现货秒发", platform: "16688", price: 28.50, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "gpt-pro-200", name: "ChatGPT Pro 200刀档", category: "ChatGPT", spec: "旗舰不限量", stock: 42, channels: 9,
+          quotes: [
+            { vendor: "深蓝科技直营", note: "正规美区渠道 质保整月", platform: "发卡直营", price: 500.00, url: "https://www.16688.com/" },
+            { vendor: "星海AI严选", note: "支持老号升级 代充秒办", platform: "16688", price: 528.00, url: "https://www.16688.com/" },
+            { vendor: "云端矩阵铺", note: "专享客服售后", platform: "链动小铺", price: 545.00, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "claude-pro", name: "Claude Pro 代充", category: "Claude", spec: "独享月付", stock: 134, channels: 19,
+          quotes: [
+            { vendor: "麦田AI小铺", note: "独立环境代充 稳定防封", platform: "16688", price: 138.76, url: "https://www.16688.com/" },
+            { vendor: "幻境MirageAI", note: "成品号与代充可选", platform: "链动小铺", price: 142.00, url: "https://ldxp.cn/" },
+            { vendor: "轻舟发卡直营", note: "附带登录指引", platform: "发卡直营", price: 146.50, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "claude-max-5x", name: "Claude Max 5x 旗舰", category: "Claude", spec: "5倍高配额", stock: 28, channels: 7,
+          quotes: [
+            { vendor: "深蓝科技直营", note: "重度代码开发首选", platform: "发卡直营", price: 490.00, url: "https://www.16688.com/" },
+            { vendor: "麦田AI小铺", note: "老号升级 人工极速处理", platform: "16688", price: 512.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "claude-max-20x", name: "Claude Max 20x 顶配", category: "Claude", spec: "20倍配额", stock: 16, channels: 5,
+          quotes: [
+            { vendor: "深蓝科技直营", note: "全天候高频调用保障", platform: "发卡直营", price: 1170.00, url: "https://www.16688.com/" },
+            { vendor: "星海AI严选", note: "一对一售后保障", platform: "16688", price: 1210.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "gemini-pro", name: "Gemini Pro 会员充值", category: "Gemini", spec: "2TB 空间 + Pro", stock: 310, channels: 28,
+          quotes: [
+            { vendor: "微光云店", note: "家庭组直拉 秒到账", platform: "链动小铺", price: 13.50, url: "https://ldxp.cn/" },
+            { vendor: "极光数字驿站", note: "成品号带质保", platform: "16688", price: 15.80, url: "https://www.16688.com/" },
+            { vendor: "轻舟发卡直营", note: "独立邮箱可改密", platform: "发卡直营", price: 18.00, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "gemini-basic", name: "Gemini 普号现货", category: "Gemini", spec: "已开权限", stock: 540, channels: 35,
+          quotes: [
+            { vendor: "微光云店", note: "纯净注册 现货自动发", platform: "链动小铺", price: 6.50, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "支持改密改辅助邮", platform: "16688", price: 7.20, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "grok-basic", name: "Grok 普号体验", category: "Grok", spec: "入门体验号", stock: 620, channels: 22,
+          quotes: [
+            { vendor: "幻境MirageAI", note: "自动发货 随时补货", platform: "链动小铺", price: 0.01, url: "https://ldxp.cn/" },
+            { vendor: "梦泽AI仓库", note: "批量采购更优惠", platform: "链动小铺", price: 0.02, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "带基础使用说明", platform: "16688", price: 0.10, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "grok-plus", name: "Grok Plus 会员", category: "Grok", spec: "月付高配额", stock: 145, channels: 16,
+          quotes: [
+            { vendor: "梦泽AI仓库", note: "SuperGrok 稳定通道", platform: "链动小铺", price: 31.72, url: "https://ldxp.cn/" },
+            { vendor: "极光数字驿站", note: "独享账号现货", platform: "16688", price: 35.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "grok-ultra", name: "Grok Ultra 旗舰", category: "Grok", spec: "顶配推理通道", stock: 24, channels: 6,
+          quotes: [
+            { vendor: "深蓝科技直营", note: "正规渠道代充", platform: "发卡直营", price: 558.00, url: "https://www.16688.com/" },
+            { vendor: "星海AI严选", note: "整月质保", platform: "16688", price: 580.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "cursor-pro", name: "Cursor Pro 独享", category: "AI工具", spec: "500次快速请求", stock: 168, channels: 21,
+          quotes: [
+            { vendor: "码农补给站", note: "独享成品号 质保整月", platform: "16688", price: 98.00, url: "https://www.16688.com/" },
+            { vendor: "云翼发卡直营", note: "支持原号续费", platform: "发卡直营", price: 104.00, url: "https://ldxp.cn/" },
+            { vendor: "幻境MirageAI", note: "自动发卡秒拿", platform: "链动小铺", price: 106.50, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "windsurf", name: "Windsurf 成品号", category: "AI工具", spec: "AI 编程编辑器", stock: 380, channels: 18,
+          quotes: [
+            { vendor: "码农补给站", note: "自带试用额度 即买即用", platform: "链动小铺", price: 0.15, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "纯净独享邮箱注册", platform: "16688", price: 0.30, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "perplexity", name: "Perplexity Pro 会员", category: "AI工具", spec: "AI 搜索旗舰", stock: 92, channels: 13,
+          quotes: [
+            { vendor: "星海AI严选", note: "年付/月付可选 质保无忧", platform: "16688", price: 99.00, url: "https://www.16688.com/" },
+            { vendor: "轻舟发卡直营", note: "支持自备邮箱激活", platform: "发卡直营", price: 105.00, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "sora", name: "Sora 视频体验号", category: "AI工具", spec: "视频生成权限", stock: 76, channels: 11,
+          quotes: [
+            { vendor: "青柠数字馆", note: "已解锁视频生成 现货", platform: "链动小铺", price: 30.00, url: "https://ldxp.cn/" },
+            { vendor: "极光数字驿站", note: "独享可改密", platform: "16688", price: 34.50, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "copilot", name: "GitHub Copilot 会员", category: "AI工具", spec: "代码补全助手", stock: 260, channels: 17,
+          quotes: [
+            { vendor: "码农补给站", note: "体验号现货秒发", platform: "链动小铺", price: 1.00, url: "https://ldxp.cn/" },
+            { vendor: "云翼发卡直营", note: "月付稳定版", platform: "发卡直营", price: 18.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "relay-credit", name: "API 中转站额度", category: "AI工具", spec: "多模型聚合", stock: 450, channels: 26,
+          quotes: [
+            { vendor: "极速中转直营", note: "支持 GPT / Claude / Gemini", platform: "发卡直营", price: 7.80, url: "https://ldxp.cn/" },
+            { vendor: "码农补给站", note: "高并发低延迟节点", platform: "16688", price: 8.50, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "deepseek", name: "DeepSeek 额度充值", category: "AI工具", spec: "官方 API 余额", stock: 310, channels: 15,
+          quotes: [
+            { vendor: "微光云店", note: "自动发卡 极速到账", platform: "链动小铺", price: 1.93, url: "https://ldxp.cn/" },
+            { vendor: "云翼发卡直营", note: "满额赠送测试额度", platform: "发卡直营", price: 2.20, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "kimi", name: "Kimi 会员加速", category: "AI工具", spec: "长文本高峰优先", stock: 190, channels: 12,
+          quotes: [
+            { vendor: "青柠数字馆", note: "月卡兑换码秒发", platform: "链动小铺", price: 3.00, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "官方正规激活码", platform: "16688", price: 3.80, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "minimax", name: "MiniMax 海螺会员", category: "AI工具", spec: "视频与语音生成", stock: 64, channels: 8,
+          quotes: [
+            { vendor: "星海AI严选", note: "官方直充 高速通道", platform: "16688", price: 40.00, url: "https://www.16688.com/" },
+            { vendor: "轻舟发卡直营", note: "现货自动发", platform: "发卡直营", price: 42.50, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "keling", name: "可灵 AI 灵感积分", category: "AI工具", spec: "高清视频生成", stock: 112, channels: 14,
+          quotes: [
+            { vendor: "梦泽AI仓库", note: "黄金会员月卡 现货", platform: "链动小铺", price: 45.88, url: "https://ldxp.cn/" },
+            { vendor: "极光数字驿站", note: "正规代充秒到", platform: "16688", price: 48.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "runway", name: "Runway Standard 独享", category: "AI工具", spec: "影视级视频生成", stock: 34, channels: 7,
+          quotes: [
+            { vendor: "深蓝科技直营", note: "独享成品号 质保整月", platform: "发卡直营", price: 180.00, url: "https://www.16688.com/" },
+            { vendor: "星海AI严选", note: "含 625 积分", platform: "16688", price: 188.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "midjourney", name: "Midjourney 会员", category: "AI工具", spec: "AI 绘画旗舰", stock: 88, channels: 16,
+          quotes: [
+            { vendor: "青柠数字馆", note: "Discord 独享出图", platform: "16688", price: 80.00, url: "https://www.16688.com/" },
+            { vendor: "幻境MirageAI", note: "快速出图通道", platform: "链动小铺", price: 84.00, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "canva", name: "Canva Pro 设计会员", category: "AI工具", spec: "年付团队车", stock: 215, channels: 20,
+          quotes: [
+            { vendor: "微光云店", note: "直拉个人邮箱 全素材可用", platform: "链动小铺", price: 54.06, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "稳定续费 售后无忧", platform: "16688", price: 58.00, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "gmail", name: "Gmail 精品谷歌邮箱", category: "邮箱", spec: "纯净老号/新号", stock: 980, channels: 42,
+          quotes: [
+            { vendor: "极速号商直营", note: "自动发货 适合批量注册", platform: "发卡直营", price: 0.03, url: "https://ldxp.cn/" },
+            { vendor: "微光云店", note: "带辅助邮箱 可改密", platform: "链动小铺", price: 0.85, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "高权重年份老号", platform: "16688", price: 2.50, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "apple-id", name: "Apple ID 美区独享", category: "邮箱", spec: "已过审可下载", stock: 410, channels: 29,
+          quotes: [
+            { vendor: "青柠数字馆", note: "带密保 可改绑个人邮", platform: "链动小铺", price: 4.90, url: "https://ldxp.cn/" },
+            { vendor: "极光数字驿站", note: "美区/日区/港区可选", platform: "16688", price: 5.50, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "telegram", name: "Telegram 成品号", category: "接码", spec: "多国直登号", stock: 520, channels: 25,
+          quotes: [
+            { vendor: "极速号商直营", note: "支持 tdata 与直登码", platform: "发卡直营", price: 0.18, url: "https://ldxp.cn/" },
+            { vendor: "梦泽AI仓库", note: "防封老号稳定登录", platform: "链动小铺", price: 3.50, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "notion", name: "Notion Plus 会员", category: "其他", spec: "含 AI 写作插件", stock: 138, channels: 14,
+          quotes: [
+            { vendor: "微光云店", note: "教育版/Plus 现货", platform: "链动小铺", price: 4.90, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "独立账号可改密", platform: "16688", price: 6.80, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "x-basic", name: "X (Twitter) 普号", category: "接码", spec: "老号现货", stock: 640, channels: 30,
+          quotes: [
+            { vendor: "极速号商直营", note: "带 2FA 密钥 自动发", platform: "发卡直营", price: 1.20, url: "https://ldxp.cn/" },
+            { vendor: "幻境MirageAI", note: "纯净注册 稳定不锁", platform: "链动小铺", price: 1.80, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "x-premium", name: "X Premium 蓝标认证", category: "其他", spec: "含 Grok 权限", stock: 74, channels: 11,
+          quotes: [
+            { vendor: "星海AI严选", note: "月付正规代充", platform: "16688", price: 82.00, url: "https://www.16688.com/" },
+            { vendor: "云翼发卡直营", note: "支持老号升级", platform: "发卡直营", price: 86.00, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "youtube", name: "YouTube Premium 会员", category: "流媒体", spec: "无广告 + Music", stock: 290, channels: 23,
+          quotes: [
+            { vendor: "流光影音铺", note: "年付家庭组 稳如泰山", platform: "16688", price: 55.27, url: "https://www.16688.com/" },
+            { vendor: "微光云店", note: "直拉个人谷歌账号", platform: "链动小铺", price: 58.00, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "netflix", name: "Netflix 4K 独享车位", category: "流媒体", spec: "杜比视界 独立 PIN", stock: 230, channels: 27,
+          quotes: [
+            { vendor: "流光影音铺", note: "全球解锁 翻车秒换", platform: "16688", price: 46.93, url: "https://www.16688.com/" },
+            { vendor: "青柠数字馆", note: "季付/月付任选", platform: "链动小铺", price: 49.00, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "spotify", name: "Spotify Premium 会员", category: "流媒体", spec: "高音质无损", stock: 275, channels: 19,
+          quotes: [
+            { vendor: "流光影音铺", note: "美区/菲区/印区可选", platform: "链动小铺", price: 30.35, url: "https://ldxp.cn/" },
+            { vendor: "北极星云铺", note: "支持原号无损转移歌单", platform: "16688", price: 32.80, url: "https://www.16688.com/" }
+          ]
+        },
+        {
+          id: "tiktok", name: "TikTok 海外成品号", category: "流媒体", spec: "美区/日区现货", stock: 360, channels: 18,
+          quotes: [
+            { vendor: "极速号商直营", note: "附带注册邮箱 秒发", platform: "发卡直营", price: 2.76, url: "https://ldxp.cn/" },
+            { vendor: "梦泽AI仓库", note: "千粉/白号均现货", platform: "链动小铺", price: 3.50, url: "https://ldxp.cn/" }
+          ]
+        },
+        {
+          id: "paypal", name: "PayPal 成品号", category: "其他", spec: "海外收付款", stock: 82, channels: 10,
+          quotes: [
+            { vendor: "云翼发卡直营", note: "纯净环境注册 现货", platform: "发卡直营", price: 8.00, url: "https://www.16688.com/" },
+            { vendor: "北极星云铺", note: "附带基础防风控建议", platform: "16688", price: 10.50, url: "https://www.16688.com/" }
+          ]
         }
-        r=Math.round(128-nx*smooth*118);
-        g=Math.round(128-ny*smooth*118);
+      ];
+
+      const COMPARE_PLANS = [
+        {
+          brand: "ChatGPT", badge: "OpenAI",
+          tiers: [
+            { name: "Plus 会员", desc: "GPT-5 / 图像生成 / 深度研究", official: "官网 $20/月", channel: "¥109.46 起" },
+            { name: "Pro 旗舰", desc: "无限推理配额 / 最高算力优先", official: "官网 $200/月", channel: "¥500.00 起" }
+          ]
+        },
+        {
+          brand: "Claude", badge: "Anthropic",
+          tiers: [
+            { name: "Pro 会员", desc: "Claude 4 Sonnet / 代码与长文本", official: "官网 $20/月", channel: "¥138.76 起" },
+            { name: "Max 5x / 20x", desc: "高配额 Claude Code 与推理", official: "官网 $100 起", channel: "¥490.00 起" }
+          ]
+        },
+        {
+          brand: "Gemini", badge: "Google",
+          tiers: [
+            { name: "AI Pro", desc: "Gemini 2.5 Pro + 2TB 云盘", official: "官网 $19.99/月", channel: "¥13.50 起" },
+            { name: "AI Ultra", desc: "最高额度多模态与视频生成", official: "官网 $249.99/月", channel: "¥268.00 起" }
+          ]
+        },
+        {
+          brand: "Grok", badge: "xAI",
+          tiers: [
+            { name: "Plus 会员", desc: "实时全网检索与高频对话", official: "官网 $30/月", channel: "¥31.72 起" },
+            { name: "Ultra 旗舰", desc: "顶配推理模型与优先通道", official: "官网 $300/月", channel: "¥558.00 起" }
+          ]
+        },
+        {
+          brand: "Cursor", badge: "AI IDE",
+          tiers: [
+            { name: "Pro 独享", desc: "500 次快速请求 + 无限慢速补全", official: "官网 $20/月", channel: "¥98.00 起" }
+          ]
+        }
+      ];
+
+      const REGION_ROWS = [
+        { name: "ChatGPT Plus", us: "¥145", tr: "¥118", ng: "¥72", in: "¥136", jp: "¥142", avg: "¥109.46" },
+        { name: "Claude Pro", us: "¥145", tr: "¥140", ng: "不支持", in: "¥142", jp: "¥144", avg: "¥138.76" },
+        { name: "Gemini AI Pro", us: "¥145", tr: "¥48", ng: "¥36", in: "¥112", jp: "¥135", avg: "¥13.50" },
+        { name: "YouTube Premium", us: "¥101", tr: "¥18", ng: "¥12", in: "¥14", jp: "¥60", avg: "¥55.27/年" },
+        { name: "Spotify Premium", us: "¥86", tr: "¥14", ng: "¥10", in: "¥11", jp: "¥46", avg: "¥30.35" },
+        { name: "Netflix 4K", us: "¥166", tr: "¥64", ng: "¥38", in: "¥55", jp: "¥108", avg: "¥46.93" }
+      ];
+
+      const API_MODELS = [
+        { name: "GPT-5", tag: "推理旗舰", officialIn: "$1.25", officialOut: "$10.00", relayRate: "¥2.80 / 刀", endpoint: "https://api.openai.com/v1/chat/completions" },
+        { name: "o3", tag: "推理旗舰", officialIn: "$2.00", officialOut: "$8.00", relayRate: "¥3.20 / 刀", endpoint: "https://api.openai.com/v1/responses" },
+        { name: "Claude 4 Sonnet", tag: "推理旗舰", officialIn: "$3.00", officialOut: "$15.00", relayRate: "¥3.60 / 刀", endpoint: "https://api.anthropic.com/v1/messages" },
+        { name: "Claude 3.7 Sonnet", tag: "高性价比", officialIn: "$3.00", officialOut: "$15.00", relayRate: "¥2.90 / 刀", endpoint: "https://api.anthropic.com/v1/messages" },
+        { name: "Gemini 2.5 Pro", tag: "多模态", officialIn: "$1.25", officialOut: "$10.00", relayRate: "¥2.20 / 刀", endpoint: "https://generativelanguage.googleapis.com/v1beta" },
+        { name: "Gemini 2.5 Flash", tag: "高性价比", officialIn: "$0.15", officialOut: "$0.60", relayRate: "¥1.50 / 刀", endpoint: "https://generativelanguage.googleapis.com/v1beta" },
+        { name: "DeepSeek R1", tag: "推理旗舰", officialIn: "$0.55", officialOut: "$2.19", relayRate: "¥1.20 / 刀", endpoint: "https://api.deepseek.com/v1/chat/completions" },
+        { name: "DeepSeek V3", tag: "高性价比", officialIn: "$0.27", officialOut: "$1.10", relayRate: "¥1.00 / 刀", endpoint: "https://api.deepseek.com/v1/chat/completions" },
+        { name: "Grok 3", tag: "多模态", officialIn: "$3.00", officialOut: "$15.00", relayRate: "¥3.10 / 刀", endpoint: "https://api.x.ai/v1/chat/completions" }
+      ];
+
+      /* ========================================================================
+         2. APPLICATION STATE
+         ======================================================================== */
+      const state = {
+        page: 1, // Default landing tab: 卡网
+        isTransitioning: false,
+        search: "",
+        category: "全部",
+        platform: "全部",
+        sortBy: "price", // 'price' | 'stock'
+        apiFilter: "全部",
+        theme: "light"
+      };
+
+      /* ========================================================================
+         3. DOM REFERENCES
+         ======================================================================== */
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      const pagePanels = $$(".page-panel");
+      const dockTabs = $$(".dock-tab");
+      const dockLensTrack = $("#dockLensTrack");
+      const dockLens = $("#dockLens");
+      const themeToggle = $("#themeToggle");
+      const themeIcon = $("#themeIcon");
+      const toastEl = $("#toast");
+
+      const searchInput = $("#searchInput");
+      const searchClear = $("#searchClear");
+      const categoryBar = $("#categoryBar");
+      const platformLens = $("#platformLens");
+      const segButtons = $$(".seg-btn");
+      const resultCount = $("#resultCount");
+      const sortToggle = $("#sortToggle");
+      const sortLabel = $("#sortLabel");
+      const productGrid = $("#productGrid");
+
+      const compareGrid = $("#compareGrid");
+      const regionTbody = $("#regionTbody");
+      const apiFilterBar = $("#apiFilterBar");
+      const apiGrid = $("#apiGrid");
+
+      /* ========================================================================
+         4. UTILITIES (TOAST, CLIPBOARD, PLATFORM BADGE, Q-BOUNCE)
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 1800);
       }
-      px[idx]=r;px[idx+1]=g;px[idx+2]=128;px[idx+3]=255;
-    }
-  }
-  ctx.putImageData(d,0,0);
-  const url=c.toDataURL('image/png');
-  img.setAttribute('href',url);
-  const ua=navigator.userAgent;
-  const isBlink=/Chrome|Chromium|Edg/.test(ua)&&!/OPR/.test(ua);
-  if(isBlink&&CSS.supports('backdrop-filter','url(#lg-refract) blur(1px)')){
-    document.documentElement.classList.add('svg-refract-on');
-  }
-})();
 
-/* 2. 主题同步（右上角 + 底部切换） */
-const topThemeBtn=document.getElementById('topThemeBtn'),topThemeIcon=document.getElementById('topThemeIcon'),topThemeLabel=document.getElementById('topThemeLabel');
-const themeBtn=document.getElementById('themeBtn'),themeIcon=document.getElementById('themeIcon'),themeLabel=document.getElementById('themeLabel');
-function setTheme(t){
-  if(t==='dark'){
-    document.documentElement.setAttribute('data-theme','dark');
-    themeIcon.textContent='🌙';themeLabel.textContent='深色';
-    topThemeIcon.textContent='🌙';topThemeLabel.textContent='深色模式';
-  }else{
-    document.documentElement.removeAttribute('data-theme');
-    themeIcon.textContent='☀️';themeLabel.textContent='浅色';
-    topThemeIcon.textContent='☀️';topThemeLabel.textContent='浅色模式';
-  }
-  try{localStorage.setItem('lg_theme',t);}catch(e){}
-}
-const savedTheme=(function(){try{return localStorage.getItem('lg_theme');}catch(e){return null;}})();
-if(savedTheme==='dark'||(!savedTheme&&window.matchMedia('(prefers-color-scheme:dark)').matches))setTheme('dark');
-const toggleTheme=()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
-themeBtn.addEventListener('click',toggleTheme);
-topThemeBtn.addEventListener('click',toggleTheme);
+      function copyText(text, label) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("已复制 " + label);
+        } catch (err) {
+          showToast("复制失败，请手动复制");
+        }
+      }
 
-/* 3. 数据区（1=16688, 2=链动小铺, 3=发卡直营） */
-const PLAT_NAME={1:'16688',2:'链动小铺',3:'发卡直营'};
-const urlOf=(plat,id)=>{
-  if(plat===1)return 'https:'+'//www.16688.com.cn/goods/'+id;
-  if(plat===2)return 'https:'+'//wzyp.cn/item/'+id;
-  return id;
-};
+      function triggerQBounce(el) {
+        if (!el) return;
+        el.classList.remove("is-qbounce");
+        void el.offsetWidth;
+        el.classList.add("is-qbounce");
+      }
 
-const MEMBERS=[
-  {name:'ChatGPT Plus',plan:'$20/月',us:'¥134.15',low:'¥102.93 菲律宾',card:'¥109.46',note:'比美区省 18% · 成品号 ¥10.90 起',plat:1,id:'G34760192'},
-  {name:'ChatGPT Pro 100刀档',plan:'$100/月',us:'¥670.73',low:'¥561.62 智利',card:'¥424',note:'成品号 ¥424 起 · 代充 ¥596.23',plat:2,id:'md3n4q'},
-  {name:'ChatGPT Pro 200刀档',plan:'$200/月',us:'¥1,341',low:'¥934.78 菲律宾',card:'¥500',note:'成品号 ¥500 起 · 代充 ¥986.88',plat:2,id:'vjfchk'},
-  {name:'Claude Pro',plan:'$20/月',us:'¥134.15',low:'¥118.72 巴基斯坦',card:'¥138.76',note:'98 条有货 · 支持直充',plat:1,id:'G20344731'},
-  {name:'Claude Max 5x',plan:'$100/月',us:'¥670.73',low:'¥625.02 新西兰',card:'¥490',note:'成品号 ¥490 起 · 卡密直充 ¥740.16',plat:2,id:'cfhgvj'},
-  {name:'Gemini Pro',plan:'$19.99/月',us:'¥134.08',low:'¥78.52 玻利维亚',card:'¥13.50',note:'比美区省 90% · 405 条有货',plat:1,id:'G43695385'},
-  {name:'Grok Premium',plan:'$30/月',us:'¥201.22',low:'¥195.28 加拿大',card:'¥41.12',note:'比美区省 80% · 122 条有货',plat:1,id:'G86209420'}
-];
+      function platformTagClass(plat) {
+        if (plat === "16688") return "tag tag-plat-16688";
+        if (plat === "链动小铺") return "tag tag-plat-ldxp";
+        return "tag tag-plat-direct";
+      }
 
-const OFFICIAL=[
-  {t:'ChatGPT Go',tag:'省 56%',v:['¥23.86','埃及','$8 ≈ ¥53.66'],m:'OpenAI · 官网直购 · 月付'},
-  {t:'ChatGPT Plus',tag:'省 23%',v:['¥102.93','菲律宾','$20 ≈ ¥134.15'],m:'OpenAI · 官网直购 · 月付'},
-  {t:'ChatGPT Pro 100刀档',tag:'省 16%',v:['¥561.62','智利','$100 ≈ ¥670.73'],m:'OpenAI · 官网直购 · 月付'},
-  {t:'ChatGPT Pro 200刀档',tag:'省 30%',v:['¥934.78','菲律宾','$200 ≈ ¥1,341.46'],m:'OpenAI · 官网直购 · 月付'},
-  {t:'ChatGPT Pro 500刀档',tag:'省 17%',v:['¥2,786.92','智利','$500 ≈ ¥3,353.65'],m:'OpenAI · 官网直购 · 月付'},
-  {t:'Claude Pro',tag:'省 12%',v:['¥118.72','巴基斯坦','$20 ≈ ¥134.15'],m:'Anthropic · iOS Store · 月付'},
-  {t:'Claude Max 5x',tag:'省 7%',v:['¥625.02','新西兰','$100 ≈ ¥670.73'],m:'Anthropic · 官网直购 · 月付'},
-  {t:'Claude Max 20x',tag:'省 7%',v:['¥1,250.08','新西兰','$200 ≈ ¥1,341.46'],m:'Anthropic · 官网直购 · 月付'},
-  {t:'Google AI Pro',tag:'省 41%',v:['¥78.52','玻利维亚','$19.99 ≈ ¥134.08'],m:'Google · 官网直购 · 月付'},
-  {t:'Google AI Ultra 5x',tag:'省 35%',v:['¥434.52','孟加拉国','$99.99 ≈ ¥670.66'],m:'Google · 官网直购 · 月付'},
-  {t:'Google AI Ultra 20x',tag:'省 41%',v:['¥785.29','玻利维亚','$199.99 ≈ ¥1,341.39'],m:'Google · 官网直购 · 月付'},
-  {t:'Grok Plus',tag:'省 3%',v:['¥53.66','美国','$8 ≈ ¥55.30'],m:'xAI · 官网直购 · 月付'}
-];
+      function formatPrice(num) {
+        return Number(num).toFixed(2);
+      }
 
-/* [title, cat, price, warranty, stock, offers:[shop, plat(1=16688,2=wzyp,3=发卡直营), idOrUrl, price, desc]] */
-const PRODUCTS=[
-['ChatGPT 普号','ChatGPT','¥0.02','质保价 ¥70.04','有货 1444 / 渠道 1856',[['沐沐的店',2,'1lkm45','¥0.02','codex free号 可反代生图 带账密2FA'],['风早AI',2,'m3lzdq','¥0.02','GFree-纯iCloud|邮箱|未接马|生图'],['天天杂货铺',1,'G76576323','¥0.02','Gfree-iCloud格式：账号-密码-2fa'],['若真不烧心小店',2,'xxd0zw','¥0.02','G Free|账户-密码-2FA-带AT发货'],['AI会员订阅',1,'G13185727','¥0.02','GFree-iCloud格式：账密+2fa|部分有试用']]],
-['Codex / ChatGPT 周边与自助服务','ChatGPT','¥0.82','质保价 ¥133.64','有货 63 / 渠道 83',[['AI客栈',1,'G17632392','¥0.82','team支付长链接提取一次，无需代理'],['AI小小店',1,'G11362340','¥0.90','48Team长链接提取全球生成'],['lzz_Codex小铺',1,'G74769346','¥1.03','team母号管理|账号工作台'],['冷热lab',2,'kcmo7g','¥5.10','提链直卡/upi 提链cdk10次']]],
-['Codex 额度充值','ChatGPT','¥70.73','Codex 点数 / Credits','有货 429 / 渠道 477',[['大个儿分销',1,'G28211045','¥70.73','官方充值 Codex 250额度 充个人账号'],['橙子卡网',1,'G67576732','¥70.73','官方充值 Codex 250额度 非Api'],['无手续费波吉小店',2,'otip1o','¥71.38','Codex 250额度 菲律宾官方充值'],['冷热lab',2,'ddzsmr','¥73.13','官方充值Codex 250额度 菲律宾渠道']]],
-['ChatGPT Go','ChatGPT','¥26','质保价 ¥28.27','有货 1215 / 渠道 1297',[['凌越穹顶',3,'https://faka.dawnform.top/products/gpt-go-official-recharge','¥26','ChatGPT Go 月卡 埃及区官方网页端充值 质保30天'],['大个儿分销',1,'G46449601','¥28.27','Go会员官方直充 质保一个月订阅'],['天青优质',1,'G84780984','¥28.58','埃及正价直充 GO 1个月 24H全自动'],['麦当劳AI源头',1,'G23806377','¥28.75','官方充值 Go CDK 埃区 24小时自动'],['沐风AI源头',2,'pqmumh','¥28.84','官方充值 Codex Go 埃及 CDK']]],
-['ChatGPT Plus 试用订阅','ChatGPT','¥4','成品号 ¥10.90 起','有货 1740 / 渠道 2471',[['阿秋AI',1,'G24196982','¥4','Plus成品号 未接手机号 质保首登'],['小阳ai',1,'G32155790','¥4','PLUS账号 未绑定手机号 账密2FA'],['bend AI',2,'c9q4z0','¥4','Plus成品号 pix渠道 带账密2fa'],['凌创-ai',1,'G98328351','¥4.06','Plus成品号 质保首登 iCloud邮箱'],['雪米AI',2,'jymt3f','¥10.90','Plus号 已绑手机+美国家宽 带2FA Codex/网页双用']]],
-['ChatGPT Plus 正价代充','ChatGPT','¥109.46','质保价 ¥109.70','有货 717 / 渠道 991',[['小鸟 ai',1,'G34760192','¥109.46','官网直充 Plus 1个月会员充自己号'],['天青优质',1,'G46641317','¥109.56','菲区正价直充 24小时自助充值'],['CDK668源头',1,'G92285725','¥109.58','官网直充 Plus 1个月 1号1卡1付'],['985-Ai小铺',1,'G56389635','¥109.70','菲区PLUS 30天质保 极速到账可开票']]],
-['ChatGPT Team / Business','ChatGPT','¥6.60','质保价 ¥20.60','有货 2315 / 渠道 3948',[['驼铃小卖铺',2,'3x4jzh','¥6.60','1x team号 默认4天轮转 非母号 非5x'],['Grape AI',2,'othscf','¥8.24','已接码 team标准席位'],['可乐Gemini专营',2,'6xfrsj','¥8.24','1x team号 默认4天轮转'],['奥特曼严选',2,'636a2b','¥8.80','源头UPI渠道 含team账号'],['天才程序员',2,'pui0ed','¥24.15','Team 5x 二车长效 2fa-G邮箱 质保首登1H']]],
-['ChatGPT Pro 100刀档 代充','ChatGPT','¥596.23','质保价 ¥596.23','有货 558 / 渠道 807',[['狗ai',1,'G31275619','¥596.23','Pro 100刀 5x 订阅 官方直充'],['AI充值',1,'G70554833','¥596.24','智利卡冲 自动发货 Pro 100美金 质保30天'],['AI奥特曼源头',1,'G14758949','¥596.24','智利卡冲 Pro 100美金 官方充值'],['无手续费波吉小店',2,'jgslbb','¥615.32','pro100 官方代充']]],
-['ChatGPT Pro 200刀档 代充','ChatGPT','¥986.88','质保价 ¥986.88','有货 608 / 渠道 795',[['智汇AI',1,'G84449874','¥986.88','Pro 200 稳定正规渠道直充 质保30天'],['野马AI',1,'G48143491','¥986.88','Pro 200 稳定正规渠道直充 质保30天'],['AI源头',1,'G75387439','¥993.87','官方正价直充 Pro 200 可开票'],['无手续费波吉小店',2,'qz2fx9','¥1,002.96','pro200 官方代充']]],
-['ChatGPT Pro 500刀档 代充','ChatGPT','¥2,960.64','质保价 ¥2,960.64','有货 302 / 渠道 381',[['小火车AI',1,'G86942404','¥2,960.64','官方直充 智利区 pro500'],['无手续费波吉小店',2,'17ooa8','¥2,962.69','pro500 官方直充'],['Super AI',1,'G97525803','¥2,980.17','智利Pro500$官方充值 CDK'],['猪猪侠ai',1,'G79255348','¥2,981.20','官方正价直充 pro500 直充自己号']]],
-['ChatGPT Pro 100刀档 成品号','ChatGPT','¥424','质保价 ¥585.96','有货 4462 / 渠道 5006',[['LXY的Ai百货',2,'md3n4q','¥424','自营 GP Pro100 质保24小时 非速刷 成品号 Codex'],['AI批发',1,'G44019857','¥287.84','速刷pro5x 质保首登'],['Ai_云顶',2,'aa2qse','¥396.55','自营 Pro100 质保24小时 非速刷'],['天工启物',1,'G27429596','¥564.37','独享账号 Pro 100 成品号 1个月']]],
-['ChatGPT Pro 200刀档 成品号','ChatGPT','¥500','质保价 ¥668.20','有货 4392 / 渠道 4811',[['XAI店铺',2,'vjfchk','¥500','Codex Pro 10x PayPal实卡付 质保订阅24小时 成品号'],['土豆AI小铺',1,'G47758812','¥620.81','独享账号 Pro 200 成品号 1个月'],['山姆AI',1,'G40757763','¥668.20','iOS美区 Codex Pro 官方充值'],['靠谱AI',2,'im9yq7','¥674.13','智利卡充 Codex Pro CDK 官网正规充值']]],
-['ChatGPT Pro 500刀档 成品号','ChatGPT','¥1,078','质保价 ¥1,747.60','有货 1902 / 渠道 1971',[['何春秋的仙窍',2,'yogua2','¥1,078','批量低价出 Pro 500刀成品'],['52XUEAI',1,'G98209726','¥616.80','codex Pro 25x 500刀 成品号'],['Moming AI',1,'G69014526','¥637.36','GPP Pro 500 成品号 质保订阅1天'],['52XUEAI',1,'G48789805','¥873.80','codex Pro 25x 500刀 成品号']]],
-['Claude 普号 / 兑换号','Claude','¥0.25','质保价 ¥6.86','有货 513 / 渠道 641',[['即刻',1,'G94767076','¥0.25','Claude 谷歌邮箱验证 Gmail'],['AI账号汇总',3,'https://catcard.uk/','¥0.90','Claude过k普号 新号 独享账号'],['狗儿',2,'qzf8rv','¥1.39','微软邮箱 注册claude专用'],['Claude独享',1,'G66228581','¥1.70','Claude成品号Free版 美国家宽注册']]],
-['Claude KYC 认证','Claude','¥1.13','质保价 ¥123.60','有货 1620 / 渠道 1789',[['冷热lab',2,'pp5p19','¥1.13','Claude kyc认证 主动触发 亚洲普通区'],['77Ai源头',1,'G50277639','¥8.80','claude person协助 美区'],['X AI KYC源头',2,'3xv3jc','¥49.44','Claude代过认证 订阅KYC Personal'],['幽羊 AI',2,'7ospfc','¥52.50','Claude代过认证 订阅KYC 门户验证']]],
-['Claude Pro 代充','Claude','¥138.76','质保价 ¥139.80','有货 1069 / 渠道 1470',[['鲸鱼 AI',1,'G20344731','¥138.76','Claude Pro 卡密 自助秒充'],['橘子源头AI',1,'G24210548','¥138.78','Claude Pro 月卡质保订阅 iOS内购直充'],['橘猫 AI 批发小站',3,'https://aic888.vip/item/46','¥139','Claude pro 官方直充 月卡'],['小鸟 ai',1,'G39805216','¥139.80','质保30天订阅 ClaudePRO iOS官方充值']]],
-['Claude Pro 成品号','Claude','¥156.26','质保价 ¥260','有货 168 / 渠道 193',[['卡卡AI',1,'G17014219','¥156.26','Claude Pro 7 Day成品号 OAuth登录'],['鲸鱼 AI',1,'G24388511','¥225.11','Claude Pro 独享成品号 质保订阅'],['openai官方',1,'G79445967','¥240','Claude Pro 标价即售价 拍前联系客服'],['YUJI',2,'4t9xyl','¥276.04','Claude Pro 免K成品号 质保订阅']]],
-['Claude Team Standard','Claude','¥370','质保价 ¥370','有货 3 / 渠道 6',[['星星Ai',1,'G95560540','¥370','美区正价 Claude Team 独享成品号'],['SIMON的AI小铺',1,'G42872634','¥411.20','Claude Team 1.25x标准席位 现货'],['金刚AI',1,'G49429672','¥411.20','匈牙利Claude Team号 Standard 1.25x']]],
-['Claude Team Premium','Claude','¥512.97','质保价 ¥1,200','有货 31 / 渠道 33',[['勇闯AI',1,'G88914134','¥512.97','Claude Team 席位 加拿大 标准版'],['勇闯AI',1,'G39929810','¥554.09','Claude Team 席位 英国'],['勇闯AI',1,'G26221948','¥615.77','Claude Team 席位 加拿大 质保版'],['小二',2,'y4juhs','¥978.50','Claude 6.25X 质保订阅']]],
-['Claude Max 5x 代充','Claude','¥720','质保价 ¥771','有货 125 / 渠道 140',[['兔子发卡',3,'https://tuzifaka.net/buy/436','¥720','Claude Max 代充 USDT专享通道'],['小久',1,'G12416427','¥740.16','卡冲官方充值 Claude max5x 质保订阅'],['stayAI',2,'wy2q7y','¥741.60','Claude 5X 质保订阅 卡冲代充'],['小鸟 ai',1,'G42030174','¥771','质保30天订阅 Claude5x iOS官方充值']]],
-['Claude Max 20x 代充','Claude','¥1,490.60','质保价 ¥1,539.94','有货 91 / 渠道 97',[['小久',1,'G74205573','¥1,490.60','卡冲官方充值 Claude max20x'],['小二',2,'3vhb7s','¥1,493.50','Claude 20X 质保订阅 卡冲代充'],['AI源头小铺',1,'G53754463','¥1,539.94','质保30天订阅 Claude20x iOS官方充值'],['与世隔绝AI',1,'G51930291','¥1,571.81','Claude 20X 质保订阅 iOS正价代充']]],
-['Claude Max 5x 成品号','Claude','¥490','质保价 ¥1,243.88','有货 879 / 渠道 946',[['AI工具大全',2,'cfhgvj','¥490','Claude Max 5x 成品号 订阅质保'],['土豆AI小铺',1,'G54269090','¥1,133.37','Claude Max 5X 成品号 人工交付'],['AI超能肝',1,'G38372102','¥1,182.20','claude max5x iOS充值过k成品号'],['鲸鱼 AI',1,'G76806787','¥1,182.20','Claude Max5X 免K成品号 独享Max']]],
-['Claude Max 20x 成品号','Claude','¥1,170','质保价 ¥2,299','有货 826 / 渠道 874',[['低价AI会员订阅',1,'G36729571','¥1,170','Claude Max 成品 已过max ultra都有货'],['AI海外账号',2,'drcp94','¥1,318.40','claude max x20 成品号'],['小小杂货铺',1,'G75878040','¥1,937.50','Claude ultra 20X成品号 正价订阅'],['土豆AI小铺',1,'G82766261','¥1,970.68','ClaudeMax20x 成品号 质保首登']]],
-['Gemini 普号 / 反重力资格号','Gemini','¥6.50','普号 / 反重力资格','有货 754 / 渠道 1194',[['FT7',2,'vsrvpz','¥6.50','0刀卡 适用Gemini验证'],['Su_water AI',1,'G84075890','¥11.19','美国 gmail 个人美区谷歌邮箱 带2fa'],['ai 智能',1,'G91734077','¥14','Google Gmail 账户 24h首登保'],['奥特曼严选',2,'bmkltd','¥16','谷歌号Gmail 带反重力资格']]],
-['谷歌 / 反重力扫码代过 · 教程','Gemini','¥8.12','反重力扫码 / 教程','有货 61 / 渠道 67',[['ai小助手',2,'p4hdk0','¥8.12','24H秒过 Antigravity反重力二验扫码代过'],['Ai俱乐部',2,'5qjp2a','¥8.22','反重力代过扫码 真人交付'],['AI贩子大王',1,'G16520410','¥20','谷歌登录扫码 24小时秒过'],['NiuGe AI',2,'c5hqic','¥28.84','谷歌跳扫码自助过码卡密']]],
-['Gemini Plus','Gemini','¥11.50','Plus · 12 个月','有货 194 / 渠道 330',[['柯基智仓',2,'mayuuu','¥11.50','Gemini Plus 独享12个月 专属领取链接'],['Tiger AI',1,'G10970818','¥11.60','Gemini Plus 12个月 Google AI Plus'],['AI渠道供货商',1,'G17277402','¥11.82','Gemini Plus12个月激活链接 质保12小时'],['ai低价货收集',2,'e0of3v','¥15.97','Gemini plus 12个月链接 领取后绑卡生效']]],
-['Gemini Pro 充值/开通','Gemini','¥13.50','质保价 ¥87.38','有货 405 / 渠道 534',[['土豆AI小铺',1,'G43695385','¥13.50','Gemini pro 3个月会员CDK'],['Gemini 小当家',1,'G31922253','¥16.66','Gemini Pro 3个月 代订阅代充值'],['小北AI',1,'G79748462','¥19.80','自营 Gemini Pro 3个月订阅兑换卡密'],['NiuGe AI',2,'cu8pin','¥20.09','Gemini Pro 协议 3月 会员自助充值']]],
-['Gemini Pro 成品号','Gemini','¥17.60','质保价 ¥166.86','有货 2678 / 渠道 4408',[['dog',1,'G19040297','¥17.60','Gemini 成品号 高权重美区反重力free号 带rt'],['源头标价',2,'o5799l','¥31.93','Gemini Pro 3个月成品号 自动发货'],['AI源头供货商',1,'G18078964','¥32.88','Gemini Pro 可用最新模型 质保6H首登'],['源头Ai供应',1,'G91614409','¥33.81','自营 Gemini pro 质保1小时首登']]],
-['Google AI Ultra 5x','Gemini','¥195.32','质保价 ¥195.32','有货 1189 / 渠道 1445',[['小小杂货铺',1,'G87990302','¥195.32','自营 Gemini 5x家庭组 质保订阅30天'],['源头Ai订阅',2,'s4rg2q','¥198','Gemini Ultra 5x家庭组1个月'],['小北AI',1,'G69135819','¥200','Gemini Google AI Ultra 5x 家庭组车位'],['土豆AI小铺',1,'G22981487','¥214.85','月卡 Ultra 5X 家庭组席位邀请']]],
-['Google AI Ultra 20x','Gemini','¥125.52','质保价 ¥204.57','有货 906 / 渠道 1195',[['土豆AI小铺',1,'G54471157','¥125.52','反重力Antigravity Ultra 20x 保1H首登'],['麦当蟹AI',1,'G96678343','¥188','4人 Google AI Ultra 20x 最高配额 30TB存储'],['土豆AI小铺',1,'G23186982','¥204.57','Google AI Ultra 20x 质保一个月订阅'],['小小杂货铺',1,'G44717141','¥236.25','Google AI Ultra 20x 质保一个月订阅']]],
-['Grok 普号 / 体验号','Grok','¥0.01','普通账号 / 体验','有货 128 / 渠道 207',[['幻境MirageAI',2,'hqxdgf','¥0.01','grok普号 库存'],['梦泽AI',2,'j4y73x','¥0.02','grok普号 库存'],['狗儿',2,'h4u12l','¥0.03','Gro-free普号 账号+密码+sso'],['土豆AI批发',2,'5kqapi','¥0.05','gro build号 质保一周 自动发货']]],
-['Grok Plus','Grok','¥31.72','质保价 ¥52.43','有货 809 / 渠道 865',[['还没想好',2,'60yzzo','¥31.72','Grok plus 30天成品号 质保订阅7天'],['靠谱AI',2,'wx0pp4','¥37.49','Grok plus 30天成品号 质保订阅7天'],['真的不赚钱',2,'1rukjt','¥46.50','XAI Plus 1个月独享成品号 私人独立'],['小久',1,'G97121966','¥52.43','卡冲官方充值 美区 Grok Plus CDK']]],
-['Grok Premium','Grok','¥41.12','质保价 ¥123.36','有货 586 / 渠道 756',[['开放ai',1,'G86209420','¥41.12','Grok Premium+Cursor Pro'],['还没想好',2,'y42chb','¥66.83','Grok Premium 4X 14天独享成品'],['小小杂货铺',1,'G33411768','¥68.75','grok premium+cursor Pro十四天'],['AI渠道供货商',1,'G35703428','¥120','Grok Premium + Cursor Premium 成品号一个月']]],
-['Grok Super','Grok','¥370.08','质保价 ¥678.48','有货 532 / 渠道 585',[['小鸟 ai',1,'G51382622','¥370.08','Grok·X·Cursor 三合一订阅 Super'],['低价AI会员订阅',1,'G26451289','¥404','Grok Super 月卡 新版多合一 质保30天'],['鹰鹰小铺',2,'vrmplf','¥591.61','SuperGrok 30天 Grok Super + Cursor'],['小久',1,'G52440773','¥678.48','卡冲官方充值 美区 Grok Super CDK']]],
-['Grok Ultra','Grok','¥558','质保价 ¥1,264.44','有货 595 / 渠道 640',[['花生商店',2,'3w7k50','¥558','Super grok ultra月卡成品 质保首登'],['教父',2,'jrzi43','¥632.21','Super grok ultra 月卡成品 质保首登'],['奥特曼严选',2,'6bk2uh','¥646.80','Super grok ultra 原heavy一个月成品'],['爱上ai',3,'https://catfk.com/item/7qw9wf','¥396','Heavy Grok 代充一个月']]],
-['Windsurf 账号','AI工具','¥0.15','Windsurf','有货 1 / 渠道 9',[['WindsurfGate',2,'i1fx39','¥0.15','Windsurf 账号--密码--Session']]],
-['GitHub Copilot','AI工具','¥1','Copilot Pro/Pro+','有货 15 / 渠道 16',[['各类低价对接汇总',2,'n57q6a','¥1','GitHub Copilot Pro/Pro+ 及组织权益']]],
-['Cursor 账号','AI工具','¥0.80','月卡 ¥49.90 起','有货 367 / 渠道 431',[['海海星星AI',2,'434bn8','¥0.80','Cursor Free 高质量长效白号'],['琪琪科技',2,'hiubko','¥9.81','cursor日卡 不换号 插件'],['infinity',2,'jvsb46','¥49.90','Cursor月卡 支持Auto/Composer2.5Fast模型'],['默默无闻的小铺',1,'G61128748','¥71.96','Grok·X·Cursor 三合一订阅 Plus月卡']]],
-['Kiro 普号 / Pro','AI工具','¥0.61','Pro ¥98 起','有货 255 / 渠道 294',[['智汇数卡',1,'G47950025','¥0.61','KIRO 普号 固定50额度'],['Goodyhop',3,'https://goodyhop.com/products/goodyhop-kiro-pro-1000','¥98','Kiro Pro 1000积分 质保首登'],['小宝AI店铺',1,'G33743002','¥102.80','Kiro 学生教育账号 1000额度/月'],['狗ai',1,'G98579671','¥133.64','kiro学生号 一年 每月1000积分']]],
-['Perplexity 账号','AI工具','¥99','Perplexity Pro Max','有货 28 / 渠道 29',[['人工智能小铺',2,'5x393c','¥99','Perplexity Pro max 全功能版本']]],
-['Sora 账号 / 邀请码','AI工具','¥30','Sora 2 邀请码','有货 1 / 渠道 1',[['月饼科技社',3,'https://fk.ybkjs.top/item/30','¥30','Sora2 邀请码 主流AI会员一站购齐']]],
-['中转站 Token / 助力','AI工具','¥7.80','API 中转站','有货 6882 / 渠道 7456',[['llcuio',1,'G79846541','¥7.80','自营 Muse Ai 100亿Token助力 秒到']]],
-['DeepSeek 账号 / 额度','AI工具','¥1.93','API / 请求包','有货 79 / 渠道 92',[['麦当蟹AI',2,'wzwq1h','¥1.93','DeepSeek 4.1-1214 12小时750请求 支持API接入']]],
-['Kimi 次卡','AI工具','¥3','100次卡','有货 28 / 渠道 28',[['Pipi',2,'b19n0d','¥3','Kimi 100次卡']]],
-['MiniMax 次卡','AI工具','¥40','H3 - 100次','有货 34 / 渠道 34',[['攻行',2,'a4vm6l','¥40','MiniMax H3 - 100次']]],
-['Kling 可灵 AI','AI工具','¥45.88','Standard 月卡','有货 44 / 渠道 70',[['花生商店',2,'724z6v','¥45.88','Kling Ai Standard 稳定渠道月卡独享成品号 600~1000积分']]],
-['Runway Pro 年卡','AI工具','¥180','Pro 年卡','有货 47 / 渠道 76',[['大发AI交流交易',3,'https://card.dali2897.com/products/runway-year','¥180','runway pro年卡']]],
-['Midjourney 会员','AI工具','¥80','代充订阅','有货 3 / 渠道 3',[['乄杂货小店',3,'https://xxxyan.cc/products/Midjourney-premium','¥80','Midjourney会员代充']]],
-['Canva Pro 年费','AI工具','¥54.06','Pro Slot 年费','有货 31 / 渠道 32',[['MoonStore欢迎您',3,'https://www.aiyu.store/item/172','¥54.06','CANVA PRO SLOT年费会员代开通 质保1年']]],
-['Suno 账号','AI工具','¥30.84','质保价 ¥77.10','有货 20 / 渠道 22',[['柠檬AI',1,'G45855700','¥30.84','Suno 无限下载 月付费'],['拥抱AI',1,'G24244463','¥30.84','Suno 无限下载软件 月付费'],['Ai软件库',2,'86zjhe','¥58','Suno提示词反推 1个月卡密'],['拥抱AI',1,'G53815933','¥77.10','suno 10刀 代充 质保30天订阅']]],
-['Muse AI 账号','AI工具','¥0.01','质保价 ¥61.68','有货 1828 / 渠道 2456',[['小志AI',1,'G54855538','¥0.01','Muse Ai 邀请码'],['Muse批发',1,'G36268106','¥0.02','Muse Ai 邀请码 另有成品账号'],['Future_AI',1,'G22617912','¥0.02','Muse Ai 新号专用邀请码'],['岚 源头批发',1,'G80646698','¥0.02','Muse Ai 邀请码 代邀请服务']]],
-['Dreamina / 即梦','AI工具','¥31.87','国际版 ¥63 起','有货 463 / 渠道 540',[['小鸟 ai',1,'G27303442','¥31.87','即梦AI 基础会员 7天充值'],['冷热lab',2,'2oktr0','¥61.80','正版seedance 600算力额度卡'],['老王玩AI',2,'qn95xz','¥63','即梦AI视频国际版 高级会员 4161积分'],['CodexTool',1,'G66709578','¥71.86','即梦基础会员月卡']]],
-['Notion 商业版','AI工具','¥4.90','质保价 ¥327.54','有货 147 / 渠道 153',[['棱镜实惠店',2,'kmfmeu','¥4.90','notion 商业版 会员3个月'],['棱镜',1,'G83172442','¥5.09','notion 商业版 三个月 兑换链接'],['珠世AI',1,'G34412579','¥5.50','Notion Business 商业版 3个月激活'],['小小杂货铺',1,'G68830402','¥6.25','Notion商业三个月权益领取链接']]],
-['Gmail / Google 邮箱','邮箱','¥0.03','Gmail / Google','有货 2636 / 渠道 4676',[['口粮Mail',1,'G45095842','¥0.03','hot-out-无辅助邮箱-二手'],['赛博地摊',2,'8cv8ma','¥7','欧盟 个人Gmail谷歌邮箱 2fa'],['金幺の小店',2,'zcr905','¥8.76','20-24谷歌号/2FA/随机地区'],['AI贝贝',1,'G88230690','¥8.80','随机 个人谷歌邮箱gmail 稳定周号带2fa']]],
-['Outlook / Hotmail 邮箱','邮箱','¥0.02','Outlook / Hotmail','有货 1734 / 渠道 2332',[['像素 AI 工具馆',1,'G76283611','¥0.02','Hotmail邮箱 账号密码clientid'],['an的小铺',1,'G69720936','¥0.02','hotmail/outlook邮箱带双令牌'],['ialtone的小铺',1,'G23296450','¥0.02','G Free 微软邮箱 一号一家宽注册 账密2FA'],['tototo',2,'9lu14v','¥0.02','hotmail 邮箱带令牌 GPT注册专用']]],
-['教育邮箱','邮箱','¥41.12','Edu','有货 7 / 渠道 12',[['yi',1,'G87592985','¥41.12','教育邮箱 美区 edu结尾 成品号非租用'],['杂货铺',1,'G44454669','¥150','美国正规 USA .EDU 高校学生邮箱'],['edu邮箱',1,'G53973295','¥154.20','蒙特克莱尔州立大学校友邮箱edu'],['edu邮箱',1,'G59114120','¥514','达尔豪斯大学邮箱 @dal.ca 长效']]],
-['iCloud 邮箱','邮箱','¥0.02','质保价 ¥0.05','有货 636 / 渠道 894',[['天天杂货铺',1,'G14786543','¥0.02','iCloud隐私邮箱 稳定邮箱 自动发货'],['Muse海贼团',1,'G15711298','¥0.02','Free 普号 未绑定 iCloud邮箱 账密2FA'],['木木小店',1,'G91904494','¥0.02','Free 普号 iCloud邮箱'],['乐天图书馆',2,'e5dqj1','¥0.02','稳定可用 iCloud隐私邮箱']]],
-['其他邮箱','邮箱','¥0.02','其他邮箱','有货 72 / 渠道 97',[['小小小铺',1,'G97993262','¥0.02','Free普号 iC邮箱 域名邮箱混合'],['黑白小狗AI',2,'vazf1d','¥0.15','苹果iCloud长效邮箱'],['天天杂货铺',1,'G22496158','¥0.20','163邮箱API取信 稳定快速']]],
-['OpenAI / ChatGPT 接码','接码','¥0.93','OpenAI / ChatGPT','有货 214 / 渠道 360',[['云智仓AI',2,'b1ezx5','¥0.93','codex 接码 优选国家1分钟重置'],['OpcAi_Family',2,'tcpiek','¥0.96','全自动自助系统 codex接码 短信验证码'],['奶龙小屋',2,'qy6ed0','¥0.99','OpenAI Plus 接码服务 Codex验证码'],['AI小家',2,'qamuul','¥1.03','CDK 美国实卡 1次 自动化codex接码']]],
-['Google / Gemini 接码','接码','¥0.25','Google / Gemini','有货 98 / 渠道 128',[['AI贝贝',1,'G67805669','¥0.25','iCloud 短效谷歌验证码 接码邮箱'],['AI贝贝',1,'G33233930','¥0.38','gmail 短效谷歌验证码 接码邮箱'],['鹰鹰小铺',2,'nt1jfz','¥0.60','Gmail 单邮箱接码 三次码']]],
-['Claude / Anthropic 接码','接码','¥1.03','Claude / Anthropic','有货 52 / 渠道 64',[['狗儿',2,'df1cet','¥1.03','Claude自助接码 一次性兑换码'],['OpcAi_Family',2,'om5ytf','¥1.03','全球自助短信接码系统 Claude单次接码'],['青蛙AI',2,'r1k3zb','¥1.55','一次性 稳定克劳德 Claude接码'],['sms688',2,'auo3mz','¥1.56','美+1 Claude注册接码5-20天']]],
-['Cursor 接码','接码','¥1.03','Cursor · 短信验证','有货 27 / 渠道 30',[['狗儿',2,'qr7xs5','¥1.03','Cursor自助接码 一次性兑换码'],['AI 云智聪聪',2,'ra1tc2','¥1.12','Cursor 接码 美区 长效60天'],['AI小铺',2,'cdkrn7','¥1.74','Cursor 接码 美区 长效60天'],['图图ai',2,'ejypad','¥1.80','美+1长效Cursor注册接码2-9天']]],
-['Meta / Muse 接码','接码','¥1.03','Muse · 短信验证','有货 28 / 渠道 32',[['狗儿',2,'dhifhf','¥1.03','Meta / Muse 自助接码 一次性兑换码'],['冷热lab',2,'ptr4i4','¥1.34','Meta/Muse 接码 美区自动换号2-4天'],['sms688',2,'ap59pz','¥1.34','Meta/Muse 接码 美+1 自动换号'],['冷热lab',2,'ugvtu3','¥1.65','Meta/Muse 接码 美+1 自动换号']]],
-['Instagram / Threads 接码','接码','¥1.03','Instagram / Threads','有货 13 / 渠道 14',[['狗儿',2,'6veqpv','¥1.03','Instagram/Threads 自助接码'],['AI 云智聪聪',2,'4tcdh7','¥1.74','Instagram/Threads 接码 美区单次'],['moyanovo',2,'80rdg1','¥2.80','Instagram/Threads 接码 美区'],['宝藏拼铺',1,'G23439710','¥7.25','IG+Threads 脆号 真机手工注册']]],
-['PayPal 接码','接码','¥0.41','PayPal','有货 10 / 渠道 12',[['鹰鹰小铺',2,'3fi3xn','¥0.41','巴西Paypal 接码 一次码'],['OpcAi_Family',2,'y38psv','¥1.85','全球自助接码系统 Paypal接码'],['AI 云智聪聪',2,'mbeix5','¥2.37','PayPal 接码 美区 长效60天'],['AI小家',2,'3nl026','¥3.09','paypal接码 CDK激活 美国实卡']]],
-['通用接码','接码','¥0.01','质保价 ¥0.14','有货 6378 / 渠道 8705',[['AI账号汇总',3,'https://catcard.uk/','¥0.01','短效接码 OpenAI Codex 接码'],['NiuGe AI',2,'sdnlay','¥0.14','质保15天收码 iCloud隐私邮箱'],['精选好货AI',2,'ztkdix','¥0.62','接码free号 微软邮箱'],['AI 云智聪聪',2,'lebviy','¥1.02','Microsoft 微软 接码 美区长效60天']]],
-['Apple ID / 苹果账号','其他','¥4.90','美区 Apple ID','有货 129 / 渠道 141',[['南非不下雨的店铺',3,'https://tgsss.com/B22C94A1/buy/428','¥4.90','美区ID 半年/微软后缀/带密保/可下APP']]],
-['Telegram 账号','其他','¥0.18','Telegram / TG','有货 96 / 渠道 119',[['Ai俱乐部',2,'jyu4js','¥0.18','TG官方中文包 / Telegram服务']]],
-['TikTok 账号与服务','其他','¥2.76','TikTok','有货 160 / 渠道 213',[['尚飞飞源头Tg',3,'https://sff05.top/item/1321','¥2.76','TikTok高质量作品收藏（每100个）']]],
-['YouTube 账号','其他','¥55.27','YouTube 美国验证号','有货 73 / 渠道 84',[['888.xykj888.org',3,'https://888.xykj888.org/item/20351','¥55.27','YouTube 账号 美国号码验证 已启用中级功能']]],
-['Netflix 会员兑换码','其他','¥46.93','Netflix CO','有货 21 / 渠道 25',[['Maihao AI',3,'https://maihao.ai/products/netflix-co-digital-code','¥46.93','Netflix 哥伦比亚（CO）数字兑换码']]],
-['Spotify 会员','其他','¥30.35','Spotify BR','有货 2 / 渠道 9',[['Maihao AI',3,'https://maihao.ai/products/resell-20993459187979','¥30.35','Spotify 巴西区（BR）']]],
-['PayPal 虚拟卡','其他','¥8','PayPal CVV','有货 6 / 渠道 12',[['BurstPro 智選商城',3,'https://burstpro-ai.online/products/PayPalCVV','¥8','PayPal 美国虚拟卡']]],
-['多邻国 Super 会员','其他','¥0.85','质保价 ¥6.80','有货 5 / 渠道 11',[['有求必应的打工人',1,'G97503044','¥0.85','多邻国Super会员 个人版 月卡兑换'],['有求必应的打工人',1,'G62643419','¥1.57','多邻国Super会员 个人版 双月卡兑换'],['柯基智仓',2,'1ndz5q','¥6.80','多邻国 Duolingo Super 2个月 独享'],['Tiger AI',1,'G85646214','¥6.88','多邻国 Super 2 个月 独享非家庭']]],
-['X / 推特账号','其他','¥1.20','X / Twitter','有货 92 / 渠道 137',[['南非不下雨的店铺',3,'https://tgsss.com/B22C94A1/buy/514','¥1.20','推特账号 只读账号'],['有求必应的打工人',1,'G69553239','¥5.65','X 账号 高品质成品新号1-10天']]],
-['X Premium / 推特会员','其他','¥82','Premium / Premium+','有货 3 / 渠道 8',[['有求必应的打工人',1,'G29584917','¥82','X 账号 蓝V成品号'],['闪购狐',3,'https://goufox.com/products/x-twitter-premium-plus-annual-card','¥988','X-Twitter Premium+ 自助卡密充值年卡'],['壹号铺',1,'G91828657','¥1,232.57','X Premium 高级会员']]],
-['社媒账号','其他','¥1.03','IG / FB / DC','有货 14 / 渠道 29',[['绘梦小铺',1,'G67634341','¥1.03','Facebook 账密+cookies 质保1小时首登'],['云际 Aixuvo',1,'G71968106','¥3.08','Instagram 新注册号 已开2FA'],['云际 Aixuvo',1,'G66946384','¥5.96','Discord 高配成品号 手机已验+2FA'],['Ai俱乐部',2,'7hwu9g','¥10.20','Facebook稳定成品']]],
-['虚拟卡','其他','¥0.87','VISA / MasterCard','有货 475 / 渠道 545',[['陈平安',2,'b0lfvi','¥0.87','485954 验证试用0刀卡'],['FranklyBuilds',2,'rk0t9c','¥0.87','485954 验证试用0美元卡'],['AI小家',2,'4mgwlm','¥1.55','VISA 0刀虚拟卡 485954'],['土豆的AI小铺',2,'3xpgyk','¥4.95','WHOOP虚拟卡绑定 已有账号专用']]],
-['礼品卡','其他','¥50','Apple / 通用礼品卡','有货 30 / 渠道 32',[['礼品卡杂货铺',1,'G16288989','¥50','日区礼品卡 1000日元'],['小小杂货铺',1,'G11002019','¥56','日本区 苹果App Store礼品卡 1000日元'],['小小杂货铺',1,'G30400487','¥75','土耳其区 苹果App Store礼品卡 500TL'],['464',2,'wzo5c2','¥147.29','美区iOS/谷歌礼品卡正规直充']]],
-['其他商品','其他','¥0','质保价 ¥2.50','有货 690 / 渠道 903',[['葫芦娃',2,'kt2gct','¥0','反代教程 直接点开看'],['鹰鹰小铺',2,'7yoyz1','¥0','Verizon 原生纯血住宅IP'],['Ai俱乐部',2,'8g86sp','¥0','给新顾客的信'],['AI代充源头',1,'G71164896','¥0.02','代充Business质保订阅']]]
-];
+      /* ========================================================================
+         5. RENDER: CATEGORIES & PRODUCTS (PAGE 1)
+         ======================================================================== */
+      function renderCategories() {
+        const frag = document.createDocumentFragment();
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-pill liquid-glass" + (state.category === cat ? " is-active" : "");
+          btn.textContent = cat;
+          btn.dataset.cat = cat;
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", String(state.category === cat));
+          btn.addEventListener("click", () => {
+            if (state.category === cat) return;
+            state.category = cat;
+            $$(".cat-pill").forEach((el) => {
+              const active = el.dataset.cat === cat;
+              el.classList.toggle("is-active", active);
+              el.setAttribute("aria-selected", String(active));
+            });
+            btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            renderProducts();
+          });
+          frag.appendChild(btn);
+        });
+        categoryBar.innerHTML = "";
+        categoryBar.appendChild(frag);
+      }
 
-const TRANSIT=[
-  {n:'1 问耘AI',tag:'Sub2API',v:['0.05-0.30x','0.12-1.65x','0.30-0.80x'],m:'近 7 日可用率 72.7%'},
-  {n:'2 NC API',tag:'Sub2API',v:['0.06-0.25x','0.08-2.60x','0.50x'],m:'近 7 日可用率 96.9%'},
-  {n:'3 tasksetly',tag:'Sub2API',v:['0.04-0.19x','0.30-0.80x','0.50-1.00x'],m:'样本监测中'},
-  {n:'4 Vclib Token',tag:'Sub2API',v:['0.05-0.30x','0.08-0.70x','未收录'],m:'样本监测中'},
-  {n:'5 HubCore',tag:'Sub2API',v:['0.05-0.36x','0.06-1.35x','0.25-0.55x'],m:'近 7 日可用率 99.7%'},
-  {n:'6 DragonAPI',tag:'New API',v:['0.035-0.23x','0.10-1.60x','0.35-1.00x'],m:'近 7 日可用率 97.0%'},
-  {n:'7 NexoToken',tag:'自研',v:['0.10-0.40x','0.10-1.80x','0.75-2.00x'],m:'近 7 日可用率 99.3%'},
-  {n:'8 Top API',tag:'New API',v:['0.07-0.49x','0.07-2.10x','0.70-1.05x'],m:'近 7 日可用率 94.2%'},
-  {n:'9 Fuel API',tag:'New API',v:['0.05-0.30x','0.12-1.20x','0.25-0.60x'],m:'近 7 日可用率 98.5%'},
-  {n:'10 TokenFree',tag:'Sub2API',v:['0.049-0.18x','0.06-1.40x','0.022-2.10x'],m:'近 7 日可用率 98.0%'}
-];
+      function getFilteredProducts() {
+        const q = state.search.trim().toLowerCase();
+        const list = [];
 
-const OFFICIAL_API=[
-  {n:'GPT-6.2 Sol',ctx:'1.05M',inP:'$2',outP:'$10'},
-  {n:'Claude Sonnet 5.5',ctx:'1M',inP:'$2',outP:'$10'},
-  {n:'Gemini 4 Neon',ctx:'1.05M',inP:'$3',outP:'$15'},
-  {n:'DeepSeek V4.1 Flash',ctx:'1M',inP:'$0.15',outP:'$0.6'},
-  {n:'Qwen4 Max',ctx:'1M',inP:'$1.5',outP:'$4.5'}
-];
+        for (let i = 0; i < PRODUCTS.length; i++) {
+          const item = PRODUCTS[i];
+          if (state.category !== "全部" && item.category !== state.category) continue;
 
-document.getElementById('statCount').textContent=String(PRODUCTS.length);
+          const matchingQuotes = state.platform === "全部"
+            ? item.quotes
+            : item.quotes.filter((qt) => qt.platform === state.platform);
 
-/* 4. 渲染各区块 */
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          if (matchingQuotes.length === 0) continue;
 
-document.getElementById('memberCards').innerHTML=MEMBERS.map(m=>{
-  const href=urlOf(m.plat,m.id);
-  const pName=PLAT_NAME[m.plat];
-  return `<a class="lg-glass pressable card" href="${href}" target="_blank" rel="noopener noreferrer">
-    <div class="row"><span class="card-title">${esc(m.name)}</span><span class="tag">${esc(m.plan)}</span></div>
-    <div class="grid3">
-      <div><label>官方美区</label><strong>${esc(m.us)}</strong></div>
-      <div><label>官方最低地区</label><strong class="green">${esc(m.low)}</strong></div>
-      <div><label>卡网最低价</label><strong class="blue">${esc(m.card)}</strong></div>
-    </div>
-    <div class="muted">${esc(m.note)}</div>
-    <div class="go"><span>直达 ${pName} 最低价商品</span><span>→</span></div>
-  </a>`;
-}).join('');
+          if (q) {
+            const hay = (
+              item.name + " " + item.category + " " + item.spec + " " +
+              matchingQuotes.map((qt) => qt.vendor + " " + qt.note + " " + qt.platform).join(" ")
+            ).toLowerCase();
+            if (!hay.includes(q)) continue;
+          }
 
-document.getElementById('officialCards').innerHTML=OFFICIAL.map(o=>`
-  <div class="lg-glass card">
-    <div class="row"><span class="card-title">${esc(o.t)}</span><span class="tag">${esc(o.tag)}</span></div>
-    <div class="grid3">
-      <div><label>最低地区价</label><strong class="green">${esc(o.v[0])}</strong></div>
-      <div><label>地区</label><strong>${esc(o.v[1])}</strong></div>
-      <div><label>美国基准</label><strong>${esc(o.v[2])}</strong></div>
-    </div>
-    <div class="muted">${esc(o.m)}</div>
-  </div>
-`).join('');
+          const sortedQuotes = matchingQuotes.slice().sort((a, b) => a.price - b.price);
+          list.push({
+            ...item,
+            activeQuotes: sortedQuotes,
+            minPrice: sortedQuotes[0].price,
+            bestQuote: sortedQuotes[0]
+          });
+        }
 
-document.getElementById('transitCards').innerHTML=TRANSIT.map(t=>`
-  <div class="lg-glass card">
-    <div class="row"><span class="card-title">${esc(t.n)}</span><span class="tag">${esc(t.tag)}</span></div>
-    <div class="grid3">
-      <div><label>GPT 倍率</label><strong>${esc(t.v[0])}</strong></div>
-      <div><label>Claude 倍率</label><strong>${esc(t.v[1])}</strong></div>
-      <div><label>Gemini 倍率</label><strong>${esc(t.v[2])}</strong></div>
-    </div>
-    <div class="muted">${esc(t.m)}</div>
-  </div>
-`).join('');
+        if (state.sortBy === "price") {
+          list.sort((a, b) => a.minPrice - b.minPrice);
+        } else {
+          list.sort((a, b) => b.stock - a.stock);
+        }
+        return list;
+      }
 
-document.getElementById('apiCards').innerHTML=OFFICIAL_API.map(a=>`
-  <div class="lg-glass card">
-    <div class="row"><span class="card-title">${esc(a.n)}</span><span class="tag">上下文 ${esc(a.ctx)}</span></div>
-    <div class="grid3">
-      <div><label>输入 $/百万</label><strong class="green">${esc(a.inP)}</strong></div>
-      <div><label>输出 $/百万</label><strong class="blue">${esc(a.outP)}</strong></div>
-      <div><label>上下文</label><strong>${esc(a.ctx)}</strong></div>
-    </div>
-  </div>
-`).join('');
+      function buildQuoteRowHTML(qt) {
+        return (
+          '<a class="quote-row" href="' + qt.url + '" target="_blank" rel="noopener noreferrer" data-stop-card="true">' +
+            '<div class="quote-left">' +
+              '<div class="quote-vendor">' + qt.vendor + '</div>' +
+              '<div class="quote-note">' + qt.note + '</div>' +
+            '</div>' +
+            '<div class="quote-right">' +
+              '<span class="' + platformTagClass(qt.platform) + '">' + qt.platform + '</span>' +
+              '<span class="quote-price tabular">¥' + formatPrice(qt.price) + '</span>' +
+            '</div>' +
+          '</a>'
+        );
+      }
 
-/* 5. 阻尼弹簧物理引擎（微缩放 + 滑块透镜） */
-class Spring{
-  constructor(v,stiffness=300,damping=24,mass=1){
-    this.v=v;this.target=v;this.vel=0;
-    this.k=stiffness;this.c=damping;this.m=mass;
-  }
-  step(dt){
-    const force=-this.k*(this.v-this.target)-this.c*this.vel;
-    this.vel+=(force/this.m)*dt;
-    this.v+=this.vel*dt;
-    if(Math.abs(this.vel)<0.001&&Math.abs(this.v-this.target)<0.0005){
-      this.v=this.target;this.vel=0;return false;
-    }
-    return true;
-  }
-}
+      function renderProducts() {
+        const items = getFilteredProducts();
+        resultCount.textContent = "共 " + items.length + " 项商品";
 
-const springMap=new WeakMap();
-const activeSprings=new Set();
-function getScaleSpring(el){
-  let s=springMap.get(el);
-  if(!s){s=new Spring(1,360,26,1);springMap.set(el,s);}
-  return s;
-}
+        if (items.length === 0) {
+          productGrid.innerHTML = '<div class="empty-state">未找到匹配的商品，换个关键词或切换平台试试。</div>';
+          return;
+        }
 
-const dock=document.getElementById('dock'),lens=document.getElementById('dockLens');
-const tabs=Array.from(dock.querySelectorAll('.dock-tab'));
-const lensX=new Spring(0,320,26,1),lensW=new Spring(60,320,26,1);
-let lensActive=false;
+        const html = items.map((item) => {
+          const topQuotes = item.activeQuotes.slice(0, 2);
+          const extraQuotes = item.activeQuotes.slice(2);
+          const best = item.bestQuote;
 
-const segWrap=document.getElementById('platChips'),segLens=document.getElementById('segLens');
-const segBtns=Array.from(segWrap.querySelectorAll('.seg-btn'));
-const segX=new Spring(0,340,28,1),segW=new Spring(60,340,28,1);
-let segActive=false;
+          return (
+            '<article class="porcelain-card is-clickable" data-url="' + best.url + '" tabindex="0" role="link" aria-label="' + item.name + ' 最低价 ¥' + formatPrice(best.price) + '">' +
+              '<div class="card-top">' +
+                '<div>' +
+                  '<h3 class="card-title">' + item.name + '</h3>' +
+                  '<div class="tag-row">' +
+                    '<span class="tag">' + item.category + '</span>' +
+                    '<span class="tag">' + item.spec + '</span>' +
+                    '<span class="' + platformTagClass(best.platform) + '">' + best.platform + ' 最低</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="card-price-wrap">' +
+                  '<div class="card-price tabular">¥' + formatPrice(best.price) + '<span class="card-price-unit">起</span></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="card-stats tabular">' +
+                '<span>在售库存 ' + item.stock + ' 件</span>' +
+                '<span>收录渠道 ' + item.channels + ' 家</span>' +
+              '</div>' +
+              '<div class="quotes-list">' +
+                topQuotes.map(buildQuoteRowHTML).join("") +
+              '</div>' +
+              (extraQuotes.length > 0
+                ? '<div class="quote-extra">' + extraQuotes.map(buildQuoteRowHTML).join("") + '</div>' +
+                  '<button class="expand-btn" type="button" data-expand="true" data-count="' + extraQuotes.length + '">展开更多报价 (+' + extraQuotes.length + ')</button>'
+                : '') +
+            '</article>'
+          );
+        }).join("");
 
-let rafId=0,lastTs=performance.now();
-function wake(){
-  if(!rafId){lastTs=performance.now();rafId=requestAnimationFrame(stepAll);}
-}
-function stepAll(ts){
-  const dt=Math.min(0.04,(ts-lastTs)/1000);
-  lastTs=ts;
-  let busy=false;
-  for(const el of Array.from(activeSprings)){
-    const s=springMap.get(el);
-    if(s&&s.step(dt)){busy=true;el.style.transform=`scale(${s.v.toFixed(4)})`;}
-    else{if(s)el.style.transform=s.v===1?'':`scale(${s.v.toFixed(4)})`;activeSprings.delete(el);}
-  }
-  if(lensActive){
-    const bx=lensX.step(dt),bw=lensW.step(dt);
-    lens.style.width=lensW.v.toFixed(2)+'px';
-    lens.style.transform=`translate3d(${lensX.v.toFixed(2)}px,0,0)`;
-    if(!bx&&!bw)lensActive=false;else busy=true;
-  }
-  if(segActive){
-    const bx=segX.step(dt),bw=segW.step(dt);
-    segLens.style.width=segW.v.toFixed(2)+'px';
-    segLens.style.transform=`translate3d(${segX.v.toFixed(2)}px,0,0)`;
-    if(!bx&&!bw)segActive=false;else busy=true;
-  }
-  if(busy)rafId=requestAnimationFrame(stepAll);else rafId=0;
-}
-function triggerSpring(el,target){
-  const s=getScaleSpring(el);
-  s.target=target;
-  activeSprings.add(el);
-  wake();
-}
+        productGrid.innerHTML = html;
+      }
 
-function movePill(el,sx,sw,node,immediate,flagSetter){
-  if(!el)return;
-  if(immediate){
-    sx.v=sx.target=el.offsetLeft;sx.vel=0;
-    sw.v=sw.target=el.offsetWidth;sw.vel=0;
-    node.style.width=el.offsetWidth+'px';
-    node.style.transform=`translate3d(${el.offsetLeft}px,0,0)`;
-  }else{
-    sx.target=el.offsetLeft;sw.target=el.offsetWidth;
-    flagSetter(true);wake();
-  }
-}
+      /* Event Delegation for Product Cards (Direct Redirect + Expand without Redirect) */
+      productGrid.addEventListener("click", (e) => {
+        const expandBtn = e.target.closest("[data-expand]");
+        if (expandBtn) {
+          e.stopPropagation();
+          const card = expandBtn.closest(".porcelain-card");
+          const extra = card && card.querySelector(".quote-extra");
+          if (extra) {
+            const open = extra.classList.toggle("is-open");
+            expandBtn.textContent = open ? "收起更多报价" : "展开更多报价 (+" + expandBtn.dataset.count + ")";
+          }
+          return;
+        }
 
-/* 6. 卡网搜索 + 分类 + 平台分段控件 + 卡片直跳 */
-let curCat='全部',curPlat='all';
-const chanEl=document.getElementById('chanCards'),countBar=document.getElementById('countBar'),qInput=document.getElementById('q');
+        if (e.target.closest("[data-stop-card]")) return;
 
-function renderProducts(){
-  const q=qInput.value.trim().toLowerCase();
-  const list=PRODUCTS.filter(p=>{
-    if(curCat!=='全部'&&p[1]!==curCat)return false;
-    if(curPlat!=='all'){
-      const pn=Number(curPlat);
-      if(!p[5].some(o=>o[1]===pn))return false;
-    }
-    if(q){
-      const hay=(p[0]+' '+p[1]+' '+p[3]+' '+p[5].map(o=>o[0]+' '+o[4]).join(' ')).toLowerCase();
-      if(!hay.includes(q))return false;
-    }
-    return true;
-  });
-  countBar.textContent=`当前显示 ${list.length} / ${PRODUCTS.length} 项商品`;
-  chanEl.innerHTML=list.map(p=>{
-    const offers=curPlat==='all'?p[5]:p[5].filter(o=>o[1]===Number(curPlat));
-    const topOffer=offers[0];
-    const cardUrl=topOffer?urlOf(topOffer[1],topOffer[2]):'';
-    const isOos=!topOffer;
-    const offerRow=o=>{
-      const href=urlOf(o[1],o[2]),pName=PLAT_NAME[o[1]];
-      return `<a class="offer" href="${href}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">
-        <span class="oshop"><strong>${esc(o[0])}</strong><small>${esc(o[4])}</small></span>
-        <span class="plat p${o[1]}">${pName}</span>
-        <b>${esc(o[3])}</b>
-      </a>`;
-    };
-    const preview=offers.slice(0,2).map(offerRow).join('');
-    const rest=offers.slice(2);
-    const detailsHtml=rest.length?`<details onclick="event.stopPropagation()"><summary>展开更多报价（+${rest.length}）</summary><div class="offers">${rest.map(offerRow).join('')}</div></details>`:'';
-    return `<article class="lg-glass ${isOos?'':'pressable'} card item"${cardUrl?` data-url="${cardUrl}" tabindex="0" role="link"`:''}>
-      <div class="row">
-        <span class="card-title">${esc(p[0])}</span>
-        <span class="price${isOos?' oos':''}">${esc(p[2])}</span>
-      </div>
-      <div class="tags"><span class="tag">${esc(p[1])}</span><span class="tag">${esc(p[3])}</span></div>
-      <div class="row muted"><span>${esc(p[4])}</span><span>${topOffer?(PLAT_NAME[topOffer[1]]+' 最低价'):'暂无在售渠道'}</span></div>
-      ${preview?`<div class="offers">${preview}</div>`:''}
-      ${detailsHtml}
-      ${cardUrl?`<div class="go"><span>点击卡片直达最低价购买页</span><span>→</span></div>`:''}
-    </article>`;
-  }).join('');
-}
+        const card = e.target.closest(".porcelain-card[data-url]");
+        if (card) {
+          window.open(card.dataset.url, "_blank", "noopener,noreferrer");
+        }
+      });
 
-qInput.addEventListener('input',renderProducts);
-document.querySelectorAll('#catChips .chip').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('#catChips .chip').forEach(x=>x.classList.remove('on'));
-  b.classList.add('on');curCat=b.dataset.cat;b.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'});renderProducts();playOnce(chanEl,'is-filtering');
-}));
-segBtns.forEach(b=>b.addEventListener('click',()=>{
-  segBtns.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-selected','false');});
-  b.classList.add('on');b.setAttribute('aria-selected','true');
-  curPlat=b.dataset.plat;playOnce(chanEl,'is-filtering');
-  movePill(b,segX,segW,segLens,false,v=>{segActive=v;});
-  renderProducts();
-}));
+      productGrid.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const card = e.target.closest(".porcelain-card[data-url]");
+          if (card && e.target === card) {
+            e.preventDefault();
+            window.open(card.dataset.url, "_blank", "noopener,noreferrer");
+          }
+        }
+      });
 
-chanEl.addEventListener('click',e=>{
-  if(e.target.closest('a,details,summary'))return;
-  const card=e.target.closest('.item[data-url]');
-  if(card)window.open(card.dataset.url,'_blank','noopener,noreferrer');
-});
-chanEl.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){
-    const card=e.target.closest('.item[data-url]');
-    if(card)window.open(card.dataset.url,'_blank','noopener,noreferrer');
-  }
-});
+      /* ========================================================================
+         6. RENDER: COMPARE PAGE (PAGE 0) & API PAGE (PAGE 2)
+         ======================================================================== */
+      function renderCompare() {
+        compareGrid.innerHTML = COMPARE_PLANS.map((plan) => (
+          '<article class="porcelain-card">' +
+            '<div class="card-top">' +
+              '<h3 class="card-title">' + plan.brand + '</h3>' +
+              '<span class="tag tag-plat-16688">' + plan.badge + '</span>' +
+            '</div>' +
+            '<div class="compare-tiers">' +
+              plan.tiers.map((t) => (
+                '<div class="tier-item">' +
+                  '<div>' +
+                    '<div class="tier-name">' + t.name + '</div>' +
+                    '<div class="tier-desc">' + t.desc + '</div>' +
+                  '</div>' +
+                  '<div class="tier-prices tabular">' +
+                    '<div class="tier-official">' + t.official + '</div>' +
+                    '<div class="tier-channel">' + t.channel + '</div>' +
+                  '</div>' +
+                '</div>'
+              )).join("") +
+            '</div>' +
+          '</article>'
+        )).join("");
 
-/* 7. 底部导航与分段控件同步 + 触控扫光 + 页面/分区/筛选过渡 */const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)');function playOnce(el,cls){if(!el||(reduceMotion&&reduceMotion.matches))return;el.classList.remove(cls);requestAnimationFrame(()=>{el.classList.add(cls);});}/* horizontal tab pages */const wrapEl=document.getElementById('top');let isLeaving=false,leaveTimer=0;function clearPageAnim(){isLeaving=false;if(leaveTimer){clearTimeout(leaveTimer);leaveTimer=0;}if(wrapEl)wrapEl.classList.remove('is-leaving');document.body.classList.remove('is-leaving-page');}if(wrapEl)wrapEl.addEventListener('animationend',e=>{if(e.target===wrapEl&&e.animationName==='lg-page-enter')wrapEl.classList.remove('is-entering');});document.addEventListener('animationend',e=>{if(e.animationName==='lg-sec-focus')e.target.classList.remove('sec-focus');else if(e.animationName==='lg-filter-in')e.target.classList.remove('is-filtering');});window.addEventListener('pageshow',e=>{clearPageAnim();if(e.persisted){if(wrapEl)playOnce(wrapEl,'is-entering');if(typeof syncPills==='function')syncPills();}});document.addEventListener('click',e=>{const link=e.target.closest('a[href]');if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const raw=link.getAttribute('href')||'';if(!raw||raw.startsWith('#')||link.target==='_blank'||link.hasAttribute('download'))return;let url;try{url=new URL(link.href,window.location.href);}catch{return;}if(url.origin!==window.location.origin||(reduceMotion&&reduceMotion.matches))return;e.preventDefault();if(isLeaving)return;isLeaving=true;if(wrapEl){wrapEl.classList.remove('is-entering');void wrapEl.offsetWidth;wrapEl.classList.add('is-leaving');}document.body.classList.add('is-leaving-page');leaveTimer=setTimeout(()=>{window.location.href=url.href;},240);});
-function moveDockLens(el,immediate){
-  if(!el)return;
-  if(immediate){
-    lens.classList.add('no-trans');
-    lens.style.transform=`translate3d(${el.offsetLeft}px,0,0)`;
-    lens.style.width=el.offsetWidth+'px';
-    void lens.offsetWidth;
-    lens.classList.remove('no-trans');
-  }else{
-    lens.style.transform=`translate3d(${el.offsetLeft}px,0,0)`;
-    lens.style.width=el.offsetWidth+'px';
-    playOnce(lens,'is-jelly');
-  }
-}
-function setActiveTab(el){
-  if(!el)return;
-  const changed=!el.classList.contains('on');
-  tabs.forEach(t=>t.classList.toggle('on',t===el));
-  moveDockLens(el,!changed);
-}
-function syncSegLens(){const a=segWrap.querySelector('.seg-btn.on')||segBtns[0];if(a&&a.offsetWidth>0)movePill(a,segX,segW,segLens,true,v=>{segActive=v;});}function syncPills(){
-  moveDockLens(dock.querySelector('.dock-tab.on')||tabs[0],true);
-  syncSegLens();
-}
-window.addEventListener('load',syncPills);
-window.addEventListener('resize',syncPills);
-syncPills();
+        regionTbody.innerHTML = REGION_ROWS.map((r) => (
+          '<tr>' +
+            '<td><strong>' + r.name + '</strong></td>' +
+            '<td>' + r.us + '</td>' +
+            '<td>' + r.tr + '</td>' +
+            '<td>' + r.ng + '</td>' +
+            '<td>' + r.in + '</td>' +
+            '<td>' + r.jp + '</td>' +
+            '<td class="best-cell">' + r.avg + '</td>' +
+          '</tr>'
+        )).join("");
+      }
 
-const tabViewport=document.getElementById('tabViewport');const tabPages=tabViewport?Array.from(tabViewport.querySelectorAll('.tab-page')):[];const pageByKey=Object.fromEntries(tabPages.map(p=>[p.dataset.page,p]));let curPageKey='channels',tabAnimTimer=0,tabRaf1=0,tabRaf2=0;function cleanupTabTransition(){if(tabAnimTimer){clearTimeout(tabAnimTimer);tabAnimTimer=0;}if(tabRaf1){cancelAnimationFrame(tabRaf1);tabRaf1=0;}if(tabRaf2){cancelAnimationFrame(tabRaf2);tabRaf2=0;}tabPages.forEach(p=>{p.classList.remove('is-pre-enter','is-entering-right','is-entering-left','is-leaving-left','is-leaving-right');p.style.willChange='';const active=p.dataset.page===curPageKey;p.classList.toggle('is-active',active);p.hidden=!active;});if(tabViewport)tabViewport.classList.remove('is-transitioning');document.body.classList.remove('is-tab-sliding');}function switchPage(targetKey,instant=false){if(!pageByKey[targetKey])return;const targetTab=dock.querySelector('.dock-tab[data-sec="'+targetKey+'"]');if(targetTab)setActiveTab(targetTab);if(targetKey===curPageKey&&!instant){if(window.scrollY>0)window.scrollTo(0,0);return;}const prevKey=curPageKey,prevPage=pageByKey[prevKey],nextPage=pageByKey[targetKey];const fromIdx=Number(prevPage.dataset.index||0),toIdx=Number(nextPage.dataset.index||0),dir=toIdx>=fromIdx?1:-1;cleanupTabTransition();curPageKey=targetKey;if(instant||prevKey===targetKey||(reduceMotion&&reduceMotion.matches)){if(window.scrollY>0)window.scrollTo(0,0);prevPage.classList.remove('is-active');prevPage.hidden=true;nextPage.hidden=false;nextPage.classList.add('is-active');if(targetKey==='channels')requestAnimationFrame(syncSegLens);if(history.replaceState)history.replaceState(null,'','#'+targetKey);return;}document.body.classList.add('is-tab-sliding');tabViewport.classList.add('is-transitioning');prevPage.hidden=false;prevPage.style.willChange='transform,opacity';nextPage.hidden=false;nextPage.style.willChange='transform,opacity';nextPage.classList.add('is-pre-enter');if(history.replaceState)history.replaceState(null,'','#'+targetKey);tabRaf1=requestAnimationFrame(()=>{tabRaf1=0;if(window.scrollY>0)window.scrollTo(0,0);if(targetKey==='channels')syncSegLens();tabRaf2=requestAnimationFrame(()=>{tabRaf2=0;prevPage.classList.remove('is-active');prevPage.classList.add(dir>0?'is-leaving-left':'is-leaving-right');nextPage.classList.remove('is-pre-enter');nextPage.classList.add('is-active',dir>0?'is-entering-right':'is-entering-left');tabAnimTimer=setTimeout(cleanupTabTransition,280);});});}if(tabViewport){tabViewport.addEventListener('animationend',e=>{if(e.target===pageByKey[curPageKey]&&(e.animationName==='lg-tab-in-right'||e.animationName==='lg-tab-in-left'))cleanupTabTransition();});let swipeStart=null;tabViewport.addEventListener('touchstart',e=>{if(e.touches.length!==1){swipeStart=null;return;}if(e.target.closest('#catChips,input,textarea,select,[contenteditable],.dock-wrap')){swipeStart=null;return;}const t=e.touches[0];swipeStart={x:t.clientX,y:t.clientY,t:performance.now()};},{passive:true});tabViewport.addEventListener('touchend',e=>{if(!swipeStart||!e.changedTouches.length)return;const t=e.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y,dt=performance.now()-swipeStart.t;swipeStart=null;if(dt>600||Math.abs(dx)<56||Math.abs(dx)<Math.abs(dy)*1.45)return;const curIdx=Number(pageByKey[curPageKey].dataset.index||0),nextIdx=dx<0?curIdx+1:curIdx-1;if(nextIdx>=0&&nextIdx<tabPages.length)switchPage(tabPages[nextIdx].dataset.page,false);},{passive:true});tabViewport.addEventListener('touchcancel',()=>{swipeStart=null;},{passive:true});}tabs.forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const key=a.dataset.sec;if(key)switchPage(key,false);});});const hashMap={'#compare':'compare','#member':'compare','#official':'compare','#channels':'channels','#api':'api','#transit':'api'};const initKey=hashMap[window.location.hash];if(initKey&&initKey!=='channels')switchPage(initKey,true);else{syncPills();requestAnimationFrame(syncPills);}
+      const API_FILTERS = ["全部", "推理旗舰", "高性价比", "多模态"];
 
-let hoverEl=null,pressEl=null;
-document.addEventListener('pointermove',e=>{
-  const g=e.target.closest('.lg-glass');
-  if(g){
-    const r=g.getBoundingClientRect();
-    g.style.setProperty('--mx',(e.clientX-r.left)+'px');
-    g.style.setProperty('--my',(e.clientY-r.top)+'px');
-  }
-  const p=e.target.closest('.pressable');
-  if(p!==hoverEl){
-    if(hoverEl&&hoverEl!==pressEl)triggerSpring(hoverEl,1);
-    hoverEl=p;
-    if(hoverEl&&hoverEl!==pressEl)triggerSpring(hoverEl,1.02);
-  }
-},{passive:true});
+      function renderApiFilters() {
+        apiFilterBar.innerHTML = API_FILTERS.map((f) => (
+          '<button type="button" class="cat-pill liquid-glass' + (state.apiFilter === f ? ' is-active' : '') + '" data-apif="' + f + '">' + f + '</button>'
+        )).join("");
+      }
 
-let dockPressEl=null,dockBouncedOnUp=false;
-document.addEventListener('pointerdown',e=>{
-  const d=e.target.closest('.dock-tab,.dock-orb');
-  if(d){
-    dockPressEl=d;
-    dockBouncedOnUp=false;
-    d.classList.remove('is-dock-bounce');
-    d.classList.add('is-dock-pressed');
-    if(d.classList.contains('lg-glass'))d.classList.add('is-pressed');
-    return;
-  }
-  const p=e.target.closest('.pressable');
-  if(p){pressEl=p;p.classList.add('is-pressed');triggerSpring(p,0.985);}
-},{passive:true});
+      apiFilterBar.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-apif]");
+        if (!btn) return;
+        state.apiFilter = btn.dataset.apif;
+        $$("[data-apif]").forEach((el) => el.classList.toggle("is-active", el.dataset.apif === state.apiFilter));
+        renderApiGrid();
+      });
 
-const releasePress=()=>{
-  if(dockPressEl){
-    const d=dockPressEl;
-    dockPressEl=null;
-    d.classList.remove('is-dock-pressed','is-pressed');
-    playOnce(d,'is-dock-bounce');
-    dockBouncedOnUp=true;
-    setTimeout(()=>{dockBouncedOnUp=false;},60);
-  }
-  if(pressEl){
-    pressEl.classList.remove('is-pressed');
-    triggerSpring(pressEl,pressEl===hoverEl?1.02:1);
-    pressEl=null;
-  }
-};
-document.addEventListener('pointerup',releasePress,{passive:true});
-document.addEventListener('pointercancel',releasePress,{passive:true});
-document.addEventListener('click',e=>{
-  const d=e.target.closest('.dock-tab,.dock-orb');
-  if(d&&!dockBouncedOnUp){playOnce(d,'is-dock-bounce');}
-});
-document.addEventListener('animationend',e=>{
-  if(e.animationName==='origin-dock-bounce')e.target.classList.remove('is-dock-bounce');
-  else if(e.animationName==='dock-lens-jelly')e.target.classList.remove('is-jelly');
-});
+      function renderApiGrid() {
+        const list = state.apiFilter === "全部"
+          ? API_MODELS
+          : API_MODELS.filter((m) => m.tag === state.apiFilter);
 
-renderProducts();
-})();
-</script>
+        apiGrid.innerHTML = list.map((m) => (
+          '<article class="porcelain-card">' +
+            '<div class="card-top">' +
+              '<h3 class="card-title">' + m.name + '</h3>' +
+              '<span class="tag tag-plat-direct">' + m.tag + '</span>' +
+            '</div>' +
+            '<div class="api-rates tabular">' +
+              '<div class="rate-box">' +
+                '<div class="rate-label">官方输入 / 输出</div>' +
+                '<div class="rate-val">' + m.officialIn + ' / ' + m.officialOut + '</div>' +
+              '</div>' +
+              '<div class="rate-box">' +
+                '<div class="rate-label">中转参考倍率</div>' +
+                '<div class="rate-val is-relay">' + m.relayRate + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<button class="copy-btn" type="button" data-copy="' + m.name + ' | ' + m.endpoint + ' | 中转 ' + m.relayRate + '" data-label="' + m.name + ' 费率与端点">' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<rect x="9" y="9" width="13" height="13" rx="2"></rect>' +
+                '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>' +
+              '</svg>' +
+              '<span>复制接口与费率</span>' +
+            '</button>' +
+          '</article>'
+        )).join("");
+      }
+
+      apiGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-copy]");
+        if (btn) copyText(btn.dataset.copy, btn.dataset.label);
+      });
+
+      /* ========================================================================
+         7. 120Hz PURE-GPU HORIZONTAL PAGE SWITCHING & SWIPE GESTURES
+         ======================================================================== */
+      function updateDockUI(targetIdx, animateJelly) {
+        dockTabs.forEach((tab) => {
+          const active = Number(tab.dataset.target) === targetIdx;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-current", active ? "page" : "false");
+        });
+        dockLensTrack.style.transform = "translate3d(" + (targetIdx * 100) + "%, 0, 0)";
+        if (animateJelly) {
+          dockLens.classList.remove("is-jelly");
+          void dockLens.offsetWidth;
+          dockLens.classList.add("is-jelly");
+        }
+      }
+
+      function switchPage(nextIdx) {
+        if (nextIdx < 0 || nextIdx > 2 || nextIdx === state.page || state.isTransitioning) return;
+
+        const prevIdx = state.page;
+        const dir = nextIdx > prevIdx ? 1 : -1;
+        const prevPanel = pagePanels[prevIdx];
+        const nextPanel = pagePanels[nextIdx];
+
+        state.page = nextIdx;
+        state.isTransitioning = true;
+        updateDockUI(nextIdx, true);
+
+        // Scroll cleanly to top without vertical jump animation
+        if (window.scrollY > 0) window.scrollTo(0, 0);
+
+        // Prepare pure-GPU horizontal slide
+        prevPanel.classList.add("is-animating");
+        nextPanel.classList.add("is-animating");
+        prevPanel.style.transform = "translate3d(0, 0, 0)";
+        prevPanel.style.opacity = "1";
+        nextPanel.style.transform = "translate3d(" + (dir * 26) + "%, 0, 0)";
+        nextPanel.style.opacity = "0";
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            prevPanel.classList.add("slide-transition");
+            nextPanel.classList.add("slide-transition");
+            prevPanel.style.transform = "translate3d(" + (-dir * 20) + "%, 0, 0)";
+            prevPanel.style.opacity = "0";
+            nextPanel.style.transform = "translate3d(0, 0, 0)";
+            nextPanel.style.opacity = "1";
+          });
+        });
+
+        setTimeout(() => {
+          prevPanel.classList.remove("is-active", "is-animating", "slide-transition");
+          prevPanel.style.transform = "";
+          prevPanel.style.opacity = "";
+
+          nextPanel.classList.remove("is-animating", "slide-transition");
+          nextPanel.classList.add("is-active");
+          nextPanel.style.transform = "";
+          nextPanel.style.opacity = "";
+
+          state.isTransitioning = false;
+        }, 275);
+      }
+
+      dockTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          triggerQBounce(tab);
+          switchPage(Number(tab.dataset.target));
+        });
+      });
+
+      /* Passive Horizontal Swipe Gesture on Main Content */
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let swipeIgnored = false;
+
+      document.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        const target = e.target;
+        swipeIgnored = Boolean(target.closest("[data-no-swipe], input, textarea"));
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener("touchend", (e) => {
+        if (swipeIgnored || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          if (dx < 0 && state.page < 2) switchPage(state.page + 1);
+          else if (dx > 0 && state.page > 0) switchPage(state.page - 1);
+        }
+      }, { passive: true });
+
+      /* ========================================================================
+         8. SEARCH, SEGMENTED PLATFORM FILTER & SORT
+         ======================================================================== */
+      searchInput.addEventListener("input", () => {
+        state.search = searchInput.value;
+        searchClear.classList.toggle("is-visible", state.search.length > 0);
+        renderProducts();
+      });
+
+      searchClear.addEventListener("click", () => {
+        searchInput.value = "";
+        state.search = "";
+        searchClear.classList.remove("is-visible");
+        searchInput.focus();
+        renderProducts();
+      });
+
+      segButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const plat = btn.dataset.platform;
+          const idx = Number(btn.dataset.idx);
+          state.platform = plat;
+          segButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
+          platformLens.style.transform = "translate3d(" + (idx * 100) + "%, 0, 0)";
+          renderProducts();
+        });
+      });
+
+      sortToggle.addEventListener("click", () => {
+        state.sortBy = state.sortBy === "price" ? "stock" : "price";
+        sortLabel.textContent = state.sortBy === "price" ? "按最低价" : "按库存热度";
+        renderProducts();
+      });
+
+      /* ========================================================================
+         9. THEME TOGGLE (LIGHT / DARK)
+         ======================================================================== */
+      function applyTheme(theme) {
+        state.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        themeIcon.innerHTML = theme === "dark"
+          ? '<circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="2" x2="12" y2="4.5"></line><line x1="12" y1="19.5" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line><line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4.5" y2="12"></line><line x1="19.5" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line><line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        try { localStorage.setItem("radar-theme", theme); } catch (e) {}
+      }
+
+      themeToggle.addEventListener("click", () => {
+        triggerQBounce(themeToggle);
+        applyTheme(state.theme === "light" ? "dark" : "light");
+      });
+
+      /* ========================================================================
+         10. SINGLE RAF-THROTTLED POINTER SPECULAR HIGHLIGHT ON FLOATING CHROME
+         ======================================================================== */
+      let litEl = null;
+      let rafId = 0;
+      let lastX = 0;
+      let lastY = 0;
+
+      document.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const target = e.target.closest("[data-glass-lit]");
+        if (litEl && litEl !== target) {
+          litEl.classList.remove("is-lit");
+          litEl = null;
+        }
+        if (!target) return;
+        litEl = target;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (!rafId) {
+          rafId = requestAnimationFrame(() => {
+            rafId = 0;
+            if (!litEl) return;
+            const rect = litEl.getBoundingClientRect();
+            litEl.style.setProperty("--mx", (lastX - rect.left) + "px");
+            litEl.style.setProperty("--my", (lastY - rect.top) + "px");
+            litEl.classList.add("is-lit");
+          });
+        }
+      }, { passive: true });
+
+      /* ========================================================================
+         11. INITIALIZE
+         ======================================================================== */
+      try {
+        const saved = localStorage.getItem("radar-theme");
+        if (saved === "dark" || saved === "light") applyTheme(saved);
+      } catch (e) {}
+
+      renderCategories();
+      renderProducts();
+      renderCompare();
+      renderApiFilters();
+      renderApiGrid();
+      updateDockUI(1, false);
+    })();
+  </script>
 </body>
 </html>
