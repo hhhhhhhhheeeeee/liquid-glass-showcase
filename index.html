@@ -7020,9 +7020,7 @@ if(host){
     sponsorEl.querySelector(".promo-close").addEventListener("click",closeSponsor);
     sponsorEl.addEventListener("click",function(e){ if(e.target===sponsorEl) closeSponsor(); });
     var status=sponsorEl.querySelector("#sponsorStatus");
-    function reveal(){
-      var parts=[];
-      var num=parts.map(function(c){return String.fromCharCode(c);}).join("");
+    function reveal(num){
       status.textContent="验证通过 ✓";
       var box=sponsorEl.querySelector("#turnstileBox"); if(box) box.remove();
       var btn=document.createElement("button");
@@ -7041,10 +7039,10 @@ if(host){
       fetch("https://turnstile-verify.heyi522870882.workers.dev/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:token})})
         .then(function(r){ return r.json().catch(function(){ return null; }).then(function(d){ return {ok:r.ok,d:d}; }); })
         .then(function(res){
-          if(res.d&&res.d.success===false&&res.ok){ status.textContent="验证未通过，请重试"; if(window.turnstile) turnstile.reset(); }
-          else reveal();
+          if(res.ok&&res.d&&res.d.success===true&&res.d.number){ reveal(res.d.number); }
+          else{ status.textContent="验证未通过，请重试"; if(window.turnstile) turnstile.reset(); }
         })
-        .catch(function(){ reveal(); });
+        .catch(function(){ status.textContent="验证服务暂不可用，请稍后重试"; if(window.turnstile) turnstile.reset(); });
     }
     function renderWidget(){
       try{
