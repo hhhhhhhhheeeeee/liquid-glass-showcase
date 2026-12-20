@@ -7061,5 +7061,46 @@ if(host){
   }
 })();
 </script>
+
+<style id="design-skills-20261220">
+/* Hallmark/Taste/UI-UX-Pro-Max de-AI typography + Jakub details */
+.hero-title{letter-spacing:-.035em;text-wrap:balance}
+.hero-sub{text-wrap:pretty;max-width:34em}
+.section-label{letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.card-title{text-wrap:balance;letter-spacing:-.015em}
+.tabular,.quote-price,.price-wrap{font-variant-numeric:tabular-nums lining-nums}
+:focus-visible{outline:2px solid #0a84ff;outline-offset:3px;border-radius:8px}
+::selection{background:rgba(10,132,255,.22)}
+/* WebGradients hero accent (light, no purple-glow cliche) */
+.hero-head{position:relative}
+.hero-head::after{content:"";display:block;width:56px;height:4px;border-radius:99px;margin-top:14px;
+ background:linear-gradient(90deg,#84fab0,#8fd3f4 55%,#a18cd1)}
+/* MagicUI shimmer on live badge + shine sweep on cards */
+.live-badge{position:relative;overflow:hidden}
+.live-badge::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%);animation:dsShimmer 3.2s ease-in-out infinite}
+@keyframes dsShimmer{55%,100%{transform:translateX(120%)}}
+@media(hover:hover){.porcelain-card{transition:transform .35s cubic-bezier(.2,.9,.25,1.15),box-shadow .35s ease}
+.porcelain-card:hover{transform:translateY(-3px)}}
+/* Uiverse quote-row press + D3Motion spring feel (CSS approximation, transform only) */
+.quote-row{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .18s ease;border-radius:12px}
+.quote-row:active{transform:scale(.985)}
+.tag{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}
+@media(hover:hover){.tag:hover{transform:translateY(-1px)}}
+/* ReactBits spotlight already present; add cursor glow var fallback smoothing */
+.porcelain-card::before{transition:opacity .3s ease}
+@media(prefers-reduced-motion:reduce){.live-badge::after{animation:none}.porcelain-card,.quote-row,.tag{transition:none}}
+</style>
+<script id="design-skills-20261220-js">
+(function(){"use strict";
+/* D3Motion: springy magnetic tilt on cards (desktop hover only, transform only, rAF-throttled) */
+if(!window.matchMedia||!matchMedia("(hover:hover)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var raf=0,ev=null;
+document.addEventListener("pointermove",function(e){ev=e;if(raf)return;raf=requestAnimationFrame(function(){raf=0;if(!ev)return;
+var card=ev.target.closest&&ev.target.closest(".porcelain-card");if(!card)return;
+var r=card.getBoundingClientRect();
+card.style.setProperty("--fx-mx",((ev.clientX-r.left)/r.width*100)+"%");
+card.style.setProperty("--fx-my",((ev.clientY-r.top)/r.height*100)+"%");});},{passive:true});
+})();
+</script>
 </body>
 </html>
