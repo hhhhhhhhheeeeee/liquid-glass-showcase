@@ -7000,5 +7000,67 @@ card.style.setProperty("--fx-mx",((ev.clientX-r.left)/r.width*100)+"%");
 card.style.setProperty("--fx-my",((ev.clientY-r.top)/r.height*100)+"%");});},{passive:true});
 })();
 </script>
+
+<script src="liquid-glass-engine.js" defer></script>
+<script>
+/* Liquid Glass UI (bilalgursen/liquid-glass, MIT) WebGL2 engine on the dock lens.
+   Fixed look preserved: blur 5 / saturate 165% / alpha 24% / radius pill; dispersion 0 (no chromatic). */
+(function(){
+"use strict";
+function init(){
+  if(!window.LiquidGlass||!window.LiquidGlass.getGlassEngine)return;
+  var capsule=document.getElementById("dockCapsule"),lensEl=document.getElementById("dockLens");
+  if(!capsule||!lensEl)return;
+  var engine=window.LiquidGlass.getGlassEngine(); if(!engine)return;
+  var canvas=document.createElement("canvas");
+  canvas.setAttribute("aria-hidden","true");
+  canvas.style.cssText="position:absolute;left:-18px;top:-34px;width:calc(100% + 36px);height:calc(100% + 68px);pointer-events:none;z-index:1";
+  capsule.appendChild(canvas);
+  var wakeUntil=performance.now()+1200,lastKey="";
+  var view={canvas:canvas,ctx:canvas.getContext("2d"),dirty:true,visible:true,
+    step:function(){return performance.now()<wakeUntil;},
+    lens:function(){
+      var c=capsule.getBoundingClientRect(),l=lensEl.getBoundingClientRect();
+      if(c.width<2||l.width<2)return null;
+      var lifted=capsule.classList.contains("is-lifted")?1:0;
+      var cx=l.left-c.left+l.width/2+18, cy=l.top-c.top+l.height/2+34;
+      var key=[cx,cy,l.width,l.height,lifted].map(function(v){return Math.round(v*2)}).join(",");
+      if(key!==lastKey){lastKey=key;wakeUntil=Math.max(wakeUntil,performance.now()+120);}
+      var unit=l.height/80;
+      return {left:-18,top:-34,width:c.width+36,height:c.height+68,unit:unit,
+        cx:cx,cy:cy,hx:l.width/2,hy:l.height/2,radius:999,bodyX:0,
+        bevel:33.6,shadow:0.10,shadowSoftness:20,shadowOffset:12,
+        strength:0.35+0.65*lifted,color:[1,1,1],surface:[0.94,0.97,0.96],edgeClear:0.4,
+        borderAlpha:1,borderWidth:1,
+        refraction:{paint:function(back){
+            var w=c.width+36,h=c.height+68;
+            var g=back.createLinearGradient(0,0,w,h);
+            g.addColorStop(0,"#e8f4f1");g.addColorStop(.55,"#f4f7f2");g.addColorStop(1,"#f7ead9");
+            back.fillStyle=g;back.fillRect(0,0,w,h);
+            var blobs=[[w*.18,h*.2,"rgba(45,180,160,.35)"],[w*.82,h*.15,"rgba(245,180,110,.32)"],[w*.55,h*.95,"rgba(90,190,220,.28)"]];
+            blobs.forEach(function(b){var r=back.createRadialGradient(b[0],b[1],0,b[0],b[1],w*.45);r.addColorStop(0,b[2]);r.addColorStop(1,"rgba(255,255,255,0)");back.fillStyle=r;back.fillRect(0,0,w,h);});
+            back.beginPath();back.roundRect(18,34,c.width,c.height,999);
+            back.fillStyle="rgba(255,255,255,.28)";back.fill();
+          },
+          refract:14,magnify:0.08,dispersion:0,blurCenter:1.2,blurEdge:2.6,frost:0.45,blur:5},
+        tune:{saturation:1.65,rim:1,fresnel:1},
+        cursorLight:true,pointerLight:true,
+        screenX:l.left+l.width/2,screenY:l.top+l.height/2};
+    },
+    drawn:function(){capsule.classList.add("webgl-glass");},
+    lost:function(){capsule.classList.remove("webgl-glass");canvas.remove();}
+  };
+  engine.add(view);
+  function wake(){view.dirty=true;wakeUntil=performance.now()+900;engine.wake();}
+  ["pointerdown","pointermove","pointerup","click"].forEach(function(t){capsule.addEventListener(t,wake,{passive:true});});
+  window.addEventListener("resize",wake,{passive:true});
+  var st;window.addEventListener("scroll",function(){clearTimeout(st);st=setTimeout(wake,80);},{passive:true});
+  wake();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,60);});
+else setTimeout(init,60);
+})();
+</script>
+<style>#dockCapsule.webgl-glass .dock-lens{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}#dockCapsule.webgl-glass .dock-lens::before{opacity:0!important}</style>
 </body>
 </html>
