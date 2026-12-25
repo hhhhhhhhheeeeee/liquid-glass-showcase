@@ -889,7 +889,9 @@
     .vb-dock{position:absolute;left:8px;right:8px;top:40px;height:58px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:5px;border-radius:29px;background:linear-gradient(180deg,rgba(255,255,255,.906),rgba(246,250,255,.784) 45%,rgba(38,98,255,.129));box-shadow:0 6px 14px rgba(18,20,26,.118),inset 0 0 0 1.37px rgba(255,255,255,.65);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}
     .vb-dock.is-dragging{cursor:grabbing}
     .vb-dock-pill{position:absolute;top:5px;left:0;height:48px;width:80px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(243,245,249,.933) 50%,rgba(234,239,247,.902));box-shadow:inset 0 0 0 1.55px rgba(255,255,255,.7),0 2px 6px rgba(18,20,26,.08);pointer-events:none;z-index:0;will-change:transform,width,height}
-    .vb-droplet{position:absolute;top:0;left:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:#2662ff;pointer-events:none;z-index:2;opacity:0;will-change:transform}
+    .vb-droplet{position:absolute;top:0;left:0;width:11.6px;height:11.6px;margin:-5.8px 0 0 -5.8px;border-radius:50%;background:#2662ff;pointer-events:none;z-index:3;opacity:0;will-change:transform,opacity}
+    .vb-trail,.vb-spark{position:absolute;top:0;left:0;border-radius:50%;pointer-events:none;opacity:0;will-change:transform,opacity}
+    .vb-trail{z-index:2}.vb-spark{z-index:4}
     .vb-dock .dock-tab{position:relative;z-index:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;height:100%;border:0;background:transparent;border-radius:999px;color:#6b7280;cursor:pointer;padding:0;font-size:13.8px;font-weight:700}
     .vb-dock .dock-tab svg{width:16.5px;height:16.5px;stroke-width:2.1;pointer-events:none}
     .vb-dock .dock-tab span{pointer-events:none}
@@ -6283,11 +6285,18 @@
         vbPill.style.width = pw + "px"; vbPill.style.height = ph + "px";
         vbPill.style.transform = "translate3d(" + (cx - pw/2) + "px," + ((48-ph)/2) + "px,0)";
       }
-      function vbDropletAt(x, y, color, scaleY) {
+      // 水滴尾迹8颗 + 落地飞溅5颗, 照抄 GlassUiKit onDraw 第5段
+      const vbTrail=[], vbSparks=[];
+      for (let j=0;j<8;j++){const d=document.createElement("div");d.className="vb-trail";d.setAttribute("aria-hidden","true");vbDock.appendChild(d);vbTrail.push(d);}
+      const VB_SPARK_DEF=[[-0.65,4.6,2.1],[0.85,4.2,2.4],[-0.25,3.8,1.7],[0.22,3.3,1.9],[-1.0,3.0,1.3]]; // [vx,vy,r] 源码 sparks
+      for (let j=0;j<5;j++){const d=document.createElement("div");d.className="vb-spark";d.setAttribute("aria-hidden","true");vbDock.appendChild(d);vbSparks.push(d);}
+      function vbBuzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(_){} }
+      function vbDropletAt(x, y, color, scaleY, scaleX) {
         vbDroplet.style.opacity = "1"; vbDroplet.style.background = color;
-        vbDroplet.style.boxShadow = "0 0 6px " + color;
-        vbDroplet.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(1," + (scaleY||1) + ")";
+        vbDroplet.style.boxShadow = "0 0 5.5px " + color;
+        vbDroplet.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + (scaleX||1) + "," + (scaleY||1) + ")";
       }
+      function vbHideFx(){ vbDroplet.style.opacity="0"; vbTrail.forEach(d=>d.style.opacity="0"); vbSparks.forEach(d=>d.style.opacity="0"); vbDock.style.transform=""; }
       function vbSetActive(idx) {
         dockTabs.forEach(tab => {
           const a = Number(tab.dataset.target) === idx;
@@ -6298,21 +6307,80 @@
       function vbAnimateTo(target, fromX, fromDrag) {
         cancelAnimationFrame(vbState.anim);
         const toX = vbCenters()[target];
-        const dur = fromDrag ? 200 : (target === vbState.selected ? 233 : 367);
+        const dur = fromDrag ? 200 : (target === vbState.selected ? 233 : 367); // 12/14/22 unit, unit=ms*0.06
         const arc = fromDrag ? 4 : (target === vbState.selected ? 18 : 32);
-        const fromY = fromDrag ? -10 : 12, toY = 12;
+        const fromY = fromDrag ? -10 : 12, toY = 12; // 落点: 胶囊顶下12px, 滑块上部 (sampleDroplet toY=dockTop+12)
+        const color = VB_COLORS[target];
+        // sampleDroplet 照抄: x 线性, y = lerp - 4*arc*u*(1-u)
+        const sample = (u) => { u=Math.max(0,Math.min(1,u)); return [fromX+(toX-fromX)*u, fromY+(toY-fromY)*u-4*arc*u*(1-u)]; };
         const t0 = performance.now();
+        const landDur = 16/0.06; // 落地飞溅 age<16 unit ≈267ms
+        const recoilDur = 32/0.06; // 底座回弹 age<32 unit ≈533ms
         const step = (now) => {
-          const u = Math.min(1, (now - t0) / dur);
+          const elapsed = now - t0;
+          const u = Math.min(1, elapsed / dur);
           const eased = -(Math.cos(Math.PI * Math.min(1, u / 0.92)) - 1) / 2;
           const cx = fromX + (toX - fromX) * eased;
           const travel = Math.abs(toX - fromX);
           const stretch = Math.sin(Math.PI * Math.min(1, u / 0.92)) * Math.min(1, travel / 40);
-          vbRender(cx, stretch, false);
-          const dx = fromX + (toX - fromX) * u;
-          const dy = fromY + (toY - fromY) * u - 4 * arc * u * (1 - u);
-          if (u < 1) { vbDropletAt(dx, dy, VB_COLORS[target], 1.18); vbState.anim = requestAnimationFrame(step); }
-          else { vbRender(toX, 0, false); vbDroplet.style.opacity = "0"; }
+          if (u < 1) {
+            vbRender(cx, stretch, false);
+            const pos = sample(u);
+            // 8颗尾迹: sample(nowUnit-j*0.45), r=max(.9,5.2-j*.54), alpha=205*(1-j/9.5)/255
+            for (let j=1;j<=8;j++){
+              const tail = sample(u - (j*0.45/0.06)/dur);
+              const tr = Math.max(0.9, 5.2 - j*0.54);
+              const d = vbTrail[j-1];
+              d.style.width = d.style.height = (tr*2)+"px";
+              d.style.margin = (-tr)+"px 0 0 "+(-tr)+"px";
+              d.style.background = color;
+              d.style.opacity = String((205*(1-j/9.5))/255);
+              d.style.transform = "translate3d("+tail[0]+"px,"+tail[1]+"px,0)";
+            }
+            // 速度纵向拉伸: vy=(pNext-pPrev)*5, st=min(1.48,1+|vy|/32), rx=5.8/sqrt(st), ry=5.8*st
+            const pNext = sample(u + (0.1/0.06)/dur), pPrev = sample(u - (0.1/0.06)/dur);
+            const vy = (pNext[1]-pPrev[1])*5;
+            const st = Math.min(1.48, 1 + Math.abs(vy)/32);
+            vbDropletAt(pos[0], pos[1], color, st, 1/Math.sqrt(st));
+            vbState.anim = requestAnimationFrame(step);
+            return;
+          }
+          // 落地: 水滴落到 (toX,12) 压扁扩散, 飞溅5颗, 底座下沉倾斜回弹 — 不凭空消失
+          vbRender(toX, 0, false);
+          vbTrail.forEach(d=>d.style.opacity="0");
+          const ageMs = elapsed - dur;
+          const age = ageMs * 0.06; // unit
+          if (age < 32) {
+            const recoil = Math.exp(-age/5.2) * Math.sin(0.374*age);
+            const sink = 4.2 * recoil;
+            const tilt = (target===0?-1:1) * recoil * 1.45;
+            vbDock.style.transform = "translateY("+sink.toFixed(2)+"px) rotate("+tilt.toFixed(3)+"deg)";
+            // 水滴压扁: 前90ms scaleX 1->1.9 scaleY 1->0.25 并淡出, 落点固定 (toX,12)
+            const sq = Math.min(1, ageMs/90);
+            vbDroplet.style.opacity = String(1-sq);
+            vbDroplet.style.background = color;
+            vbDroplet.style.transform = "translate3d("+toX+"px,12px,0) scale("+(1+0.9*sq)+","+(1-0.75*sq)+")";
+            // 飞溅: sy=4-(vy*sa-0.24*sa^2), sa=age+0.35, fade 照抄 (dockTop 相对坐标)
+            if (age < 16) {
+              const sa = age + 0.35;
+              VB_SPARK_DEF.forEach((sp,i)=>{
+                const sy = 4 - (sp[1]*sa - 0.24*sa*sa);
+                const fade = Math.max(0,Math.min(1,(6-sy)/14)) * (1-Math.max(0,Math.min(1,age/16)));
+                const d = vbSparks[i];
+                if (fade > 0.02) {
+                  const r = sp[2]*fade;
+                  d.style.width = d.style.height = (r*2)+"px";
+                  d.style.margin = (-r)+"px 0 0 "+(-r)+"px";
+                  d.style.background = color;
+                  d.style.opacity = String(230*fade/255);
+                  d.style.transform = "translate3d("+(toX+sp[0]*sa)+"px,"+sy+"px,0)";
+                } else d.style.opacity = "0";
+              });
+            } else vbSparks.forEach(d=>d.style.opacity="0");
+            vbState.anim = requestAnimationFrame(step);
+          } else {
+            vbHideFx();
+          }
         };
         vbState.anim = requestAnimationFrame(step);
       }
@@ -6323,7 +6391,7 @@
       }
       function vbLocalX(e) { const r = vbDock.getBoundingClientRect(); return e.clientX - r.left; }
       vbDock.addEventListener("pointerdown", (e) => {
-        cancelAnimationFrame(vbState.anim);
+        cancelAnimationFrame(vbState.anim); vbHideFx();
         vbState.pointer = true; vbState.dragging = false;
         vbState.downX = vbLocalX(e); vbState.dragX = vbClampX(vbState.downX);
         vbState.preview = vbNearest(vbState.dragX);
@@ -6337,7 +6405,7 @@
         if (vbState.dragging) {
           vbState.dragX = vbClampX(x);
           const n = vbNearest(vbState.dragX);
-          if (n !== vbState.preview) { vbState.preview = n; vbSetActive(n); if (navigator.vibrate) navigator.vibrate(1); }
+          if (n !== vbState.preview) { vbState.preview = n; vbSetActive(n); vbBuzz(10); }
           const dist = Math.abs(vbState.dragX - vbCenters()[vbState.preview]);
           vbRender(vbState.dragX, Math.min(0.95, 0.35 + dist / 48), true);
           vbDropletAt(vbState.dragX, -10, VB_COLORS[vbState.preview], 1);
@@ -6350,7 +6418,7 @@
         vbState.pointer = false; vbState.dragging = false; vbDock.classList.remove("is-dragging");
         vbState.suppressClick = true; setTimeout(() => vbState.suppressClick = false, 350);
         const target = cancelled ? vbState.selected : vbNearest(vbClampX(vbLocalX(e)));
-        if (navigator.vibrate) navigator.vibrate(1);
+        vbBuzz(12);
         vbSetActive(target);
         vbAnimateTo(target, wasDragging ? vbState.dragX : (vbState.cx || vbCenters()[vbState.selected]), wasDragging);
         const changed = target !== state.page;
