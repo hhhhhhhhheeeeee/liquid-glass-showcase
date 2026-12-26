@@ -890,20 +890,17 @@
        view 266x106dp, dockRect inset 8dp, dockH 58, dockTop 40, bottomMargin inset+8,
        innerPad 5, pillH 48, icon 16.5 gap 6, text 13.8 bold, liquid k=0.72 (Prefs default) */
     .vb-dock-shell{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:100;width:min(340px,calc(100vw - 28px));height:112px;pointer-events:none}
-    .vb-dock{position:absolute;left:0;right:0;top:46px;height:62px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:5px;border-radius:31px;background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(246,250,255,.34) 45%,rgba(180,205,255,.26));-webkit-backdrop-filter:blur(18px) saturate(185%);backdrop-filter:blur(18px) saturate(185%);box-shadow:0 12px 32px rgba(30,50,90,.18),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:visible}
+    .vb-dock{position:absolute;left:0;right:0;top:46px;height:64px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:4px;border-radius:32px;background:rgba(250,250,250,.4);-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);box-shadow:0 12px 32px rgba(30,50,90,.18),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:visible}
     .vb-dock.is-dragging{cursor:grabbing}
-    .vb-dock-pill{position:absolute;top:6px;left:0;height:50px;width:104px;border-radius:999px;background:linear-gradient(180deg,rgba(235,238,243,.92),rgba(222,227,235,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(18,20,26,.10);pointer-events:none;z-index:0;will-change:transform,opacity}
-    .vb-lens{position:absolute;top:50%;left:0;width:82px;height:82px;margin:-41px 0 0 -41px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;will-change:transform,opacity;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,.10) 42%,rgba(190,220,255,.10) 72%,rgba(255,255,255,.28));-webkit-backdrop-filter:blur(2px) saturate(160%) brightness(1.06);backdrop-filter:url(#vbLensRefract) blur(1.5px) saturate(165%) brightness(1.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85),inset 3px 0 6px rgba(255,60,90,.35),inset -3px 0 6px rgba(0,190,255,.38),inset 0 8px 14px rgba(255,255,255,.45),inset 0 -10px 16px rgba(90,140,255,.20),0 14px 30px rgba(30,50,90,.22)}
-    .vb-lens::after{content:"";position:absolute;left:14%;top:8%;width:42%;height:24%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(-18deg)}
-    .vb-droplet,.vb-trail,.vb-spark{display:none}
+    .vb-dock-pill{position:absolute;top:4px;left:0;height:56px;width:104px;border-radius:999px;background:rgba(0,0,0,.1);pointer-events:none;z-index:0;will-change:transform,opacity}
+    .vb-lens{position:absolute;inset:-34px -12px;width:calc(100% + 24px);height:calc(100% + 68px);pointer-events:none;z-index:2;opacity:0}
+        .vb-droplet,.vb-trail,.vb-spark{display:none}
     .vb-dock .dock-tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;border:0;background:transparent;border-radius:999px;color:#6b7280;cursor:pointer;padding:0;font-size:12px;font-weight:700;will-change:transform,filter}
     .vb-dock .dock-tab svg{width:21px;height:21px;stroke-width:2.1;pointer-events:none}
     .vb-dock .dock-tab span{pointer-events:none}
     .vb-dock .dock-tab.is-active{color:#12141a}
-    .vb-dock .dock-tab[data-target="0"].is-active svg{color:#2662ff}
-    .vb-dock .dock-tab[data-target="1"].is-active svg{color:#0ea5e9}
-    .vb-dock .dock-tab[data-target="2"].is-active svg{color:#7c3aed}
-    @media (prefers-reduced-motion: reduce){.vb-lens{display:none}}
+    .vb-dock .dock-tab.is-active svg{color:#0088ff}
+            @media (prefers-reduced-motion: reduce){.vb-lens{position:absolute;inset:-34px -12px;width:calc(100% + 24px);height:calc(100% + 68px);pointer-events:none;z-index:2;opacity:0}}
     /* Toast */
     .toast {
       position: fixed;
@@ -1056,7 +1053,7 @@
     <p style="text-align:center;font-size:12px;color:var(--text-tertiary);margin:26px 8px 0;line-height:1.7">价格随时变动，下单前请核验 · 本站不卖货、不担保</p>
   <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
   <nav class="vb-dock-shell" data-no-swipe="true" aria-label="主导航">
-    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="lens-v1" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div><div id="vbLens" class="vb-lens" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="vbLensRefract" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="kyant-webgl-v2" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div><canvas id="vbLens" class="vb-lens" data-kyant-webgl="sdf-refraction-dispersion" aria-hidden="true"></canvas>
 
       <button class="dock-tab" type="button" data-target="0" aria-label="对比">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -7047,47 +7044,137 @@
       const vbLens = document.getElementById("vbLens");
       const vbState = { selected: state.page, preview: state.page, pointer:false, dragging:false, downX:0, cx:0, vel:0, lastX:0, lastT:0,
         lens:0, lensVel:0, lensTarget:0, snap:false, snapTarget:0, snapVel:0, raf:0, suppressClick:false, fromGesture:false };
-      function vbCenters(){ const w=vbDock.clientWidth, seg=(w-10)/3; return [0,1,2].map(i=>5+seg*(i+0.5)); }
+      function vbCenters(){ const w=vbDock.clientWidth, seg=(w-8)/3; return [0,1,2].map(i=>4+seg*(i+0.5)); }
       function vbNearest(x){ const c=vbCenters(); let b=0,bd=1e9; c.forEach((v,i)=>{const d=Math.abs(x-v); if(d<bd){bd=d;b=i;}}); return b; }
       function vbClampX(x){ const c=vbCenters(); return Math.max(c[0],Math.min(c[2],x)); }
       function vbBuzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(_){} }
       function vbSetActive(idx){ dockTabs.forEach(tab=>{ const a=Number(tab.dataset.target)===idx; tab.classList.toggle("is-active",a); tab.setAttribute("aria-current",a?"page":"false"); }); }
+
+      /* Kyant0/AndroidLiquidGlass 照抄 (Apache-2.0):
+         LiquidBottomTabs.kt: vibrancy(saturation1.5) blur(8dp) lens(24dp,24dp),
+         container #FAFAFA alpha.4, accent #0088FF, height64 pad4, indicator56,
+         pressedScale 78/56, tabScale lerp(1,1.2,press), panelOffset 4dp EaseOut,
+         container scale lerp(1,1+16/width,press), indicator lens(10*progress,14*progress,chromaticAberration=true),
+         surface black.1*(1-progress)+black.03*progress, Highlight.Default alpha=progress (width.5dp)
+         Shaders.kt: sdRoundedRect/gradSdRoundedRect/circleMap(1-sqrt(1-x^2)),
+         d=circleMap(1- -sd/refractionHeight)*(-refractionAmount),
+         grad=normalize(gradSDF+depthEffect*normalize(centered)),
+         dispersionIntensity=chromatic*((x*y)/(halfX*halfY)), 7-tap RGB weights /3.5,/7,/3,
+         highlight intensity=pow(abs(dot(grad,normal)),falloff)
+         DampedDragAnimation.kt: spring(damping,stiffness) value(1,1000) press(1,1000)
+         scaleX(.6,250) scaleY(.7,250) velocity(.5,300);
+         velocity stretch: scaleX/=1-clamp(vel/10*.75,-.2,.2), scaleY*=1-clamp(vel/10*.25,-.2,.2)
+         Web 差异: 无 DOM backdrop 纹理, 折射采样程序化底色+CSS backdrop blur8/saturate150 透出真背景 */
+      const vbGL = (()=>{ try{
+        const gl = vbLens.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});
+        if(!gl) return null;
+        const vs=`#version 300 es
+        layout(location=0) in vec2 p; void main(){gl_Position=vec4(p,0.,1.);}`;
+        const fs=`#version 300 es
+        precision highp float; out vec4 o;
+        uniform vec2 uSize; uniform vec2 uCenter; uniform vec2 uLens; uniform float uProgress; uniform vec2 uStretch;
+        float sdRoundedRect(vec2 c, vec2 hs, float r){ vec2 q=abs(c)-(hs-vec2(r)); return length(max(q,0.))-r+min(max(q.x,q.y),0.); }
+        vec2 gradSd(vec2 c, vec2 hs, float r){ vec2 q=abs(c)-(hs-vec2(r));
+          if(q.x>=0.||q.y>=0.) return sign(c)*normalize(max(q,0.0001));
+          float gx=step(q.y,q.x); return sign(c)*vec2(gx,1.-gx); }
+        float circleMap(float x){ return 1.-sqrt(max(0.,1.-x*x)); }
+        vec4 backdrop(vec2 uv){ vec3 a=mix(vec3(.92,.96,1.),vec3(.75,.85,1.),uv.x);
+          a=mix(a,vec3(1.,.88,.92),smoothstep(.4,1.,uv.y)*.55); return vec4(a,1.); }
+        void main(){
+          vec2 coord=vec2(gl_FragCoord.x, uSize.y-gl_FragCoord.y);
+          vec2 halfSize=uLens*.5*uStretch; vec2 centered=coord-uCenter;
+          float radius=min(halfSize.x,halfSize.y);
+          float sd=sdRoundedRect(centered,halfSize,radius);
+          float aa=fwidth(sd)+.5; float inside=smoothstep(aa,-aa,sd);
+          if(inside<=0.001){ o=vec4(0.); return; }
+          float refractionHeight=10.*uProgress; float refractionAmount=-14.*uProgress;
+          vec2 refracted=coord; vec2 dispersed=vec2(0.);
+          if(refractionHeight>0.01 && -sd<refractionHeight){
+            float d=circleMap(1.-(-min(sd,0.))/refractionHeight)*refractionAmount;
+            float gradRadius=min(radius*1.5,min(halfSize.x,halfSize.y));
+            vec2 grad=normalize(gradSd(centered,halfSize,gradRadius));
+            refracted=coord+d*grad;
+            float di=1.*((centered.x*centered.y)/(halfSize.x*halfSize.y));
+            dispersed=d*grad*di;
+          }
+          vec2 uv=refracted/uSize; vec2 du=dispersed/uSize;
+          vec4 col=vec4(0.);
+          col.r+=backdrop(uv+du).r/3.5; col.a+=1./7.;
+          vec4 orange=backdrop(uv+du*(2./3.)); col.r+=orange.r/3.5; col.g+=orange.g/7.; col.a+=1./7.;
+          vec4 yellow=backdrop(uv+du*(1./3.)); col.r+=yellow.r/3.5; col.g+=yellow.g/3.5; col.a+=1./7.;
+          col.g+=backdrop(uv).g/3.5; col.a+=1./7.;
+          vec4 cyan=backdrop(uv-du*(1./3.)); col.g+=cyan.g/3.5; col.b+=cyan.b/3.; col.a+=1./7.;
+          col.b+=backdrop(uv-du*(2./3.)).b/3.; col.a+=1./7.;
+          vec4 purple=backdrop(uv-du); col.r+=purple.r/7.; col.b+=purple.b/3.; col.a+=1./7.;
+          float gradRadius=min(radius*1.5,min(halfSize.x,halfSize.y));
+          vec2 grad=gradSd(centered,halfSize,gradRadius);
+          float hi=pow(abs(dot(grad,normalize(vec2(cos(-.785),sin(-.785))))),2.);
+          float edge=smoothstep(-14.,-1.,sd)*uProgress;
+          col.rgb=mix(col.rgb,vec3(1.),hi*edge*.65);
+          float alpha=inside*(.16+.5*edge)*uProgress;
+          o=vec4(col.rgb*alpha,alpha);
+        }`;
+        function sh(t,src){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);
+          if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x;}
+        const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));
+        gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return null;
+        const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+        gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+        gl.useProgram(pr);
+        const U=n=>gl.getUniformLocation(pr,n);
+        return {gl,uSize:U('uSize'),uCenter:U('uCenter'),uLens:U('uLens'),uProgress:U('uProgress'),uStretch:U('uStretch')};
+      }catch(e){ return null; } })();
+      function vbDrawLens(cx,seg,L,stretchX,stretchY){
+        vbLens.style.opacity=String(Math.min(1,L));
+        if(!vbGL || L<=0.003) return;
+        const dpr=Math.min(2,window.devicePixelRatio||1);
+        const w=vbLens.clientWidth,h=vbLens.clientHeight;
+        if(vbLens.width!==Math.round(w*dpr)){vbLens.width=Math.round(w*dpr);vbLens.height=Math.round(h*dpr);}
+        const gl=vbGL.gl; gl.viewport(0,0,vbLens.width,vbLens.height);
+        gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(vbGL.uSize,vbLens.width,vbLens.height);
+        gl.uniform2f(vbGL.uCenter,(cx+12)*dpr,(34+32)*dpr);
+        gl.uniform2f(vbGL.uLens,(seg-2)*dpr,56*dpr);
+        gl.uniform1f(vbGL.uProgress,Math.min(1,L));
+        gl.uniform2f(vbGL.uStretch,stretchX,stretchY);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+        vbDock.dataset.webgl='on';
+      }
       function vbRender(){
-        const seg=(vbDock.clientWidth-10)/3, pw=seg-6, L=Math.max(0,Math.min(1.15,vbState.lens));
-        // 小胶囊: 按住时淡出让位给透镜
+        const seg=(vbDock.clientWidth-8)/3, pw=seg, L=Math.max(0,Math.min(1.15,vbState.lens));
         vbPill.style.width=pw+"px";
-        vbPill.style.opacity=String(1-Math.min(1,L*1.4));
-        vbPill.style.transform="translate3d("+(vbState.cx-pw/2)+"px,0,0) scale("+(1+L*0.06)+","+(1-L*0.05)+")";
-        // 透镜: 弹簧放大变圆, 快移顺方向拉长
-        const stretch=1+Math.min(0.34,Math.abs(vbState.vel)/2600)*Math.min(1,L);
-        const squash=1/Math.sqrt(stretch);
-        const sc=(0.55+0.45*L);
-        vbLens.style.opacity=String(Math.min(1,L*1.25));
-        vbLens.style.transform="translate3d("+vbState.cx+"px,0,0) scale("+(sc*stretch)+","+(sc*squash)+")";
-        // 透镜内图标放大1.28 + RGB色散彩边 (距离衰减)
+        vbPill.style.opacity=String(1-Math.min(1,L));
+        vbPill.style.transform="translate3d("+(vbState.cx-pw/2)+"px,0,0)";
+        const velN=Math.max(-0.2,Math.min(0.2,(vbState.vel/ (seg*3))/10*0.75));
+        const velY=Math.max(-0.2,Math.min(0.2,(vbState.vel/(seg*3))/10*0.25));
+        const pressed=78/56, base=1+(pressed-1)*Math.min(1,L);
+        const stretchX=base/(1-velN), stretchY=base*(1-velY);
+        vbDrawLens(vbState.cx,seg,L,stretchX,stretchY);
         const c=vbCenters();
         dockTabs.forEach((tab,i)=>{
           const d=Math.abs(vbState.cx-c[i]);
           const g=Math.exp(-(d*d)/(2*46*46))*Math.min(1,L);
-          const mag=1+0.28*g;
-          tab.style.transform="scale("+mag+")";
-          tab.style.filter=g>0.04 ? "drop-shadow("+(2.2*g)+"px 0 rgba(255,60,90,.55)) drop-shadow("+(-2.2*g)+"px 0 rgba(0,190,255,.55))" : "";
+          tab.style.transform="scale("+(1+0.2*g)+")";
+          tab.style.filter="";
           tab.style.zIndex=g>0.3?"3":"1";
         });
+        const panelScale=1+(16/vbDock.clientWidth)*Math.min(1,L);
+        vbDock.style.transform="scale("+panelScale+")";
         vbDock.dataset.lens=L.toFixed(3); vbDock.dataset.cx=vbState.cx.toFixed(1);
       }
       let vbPrevT=0;
       function vbLoop(now){
-        const dt=Math.min(0.032, vbPrevT?(now-vbPrevT)/1000:0.016); vbPrevT=now;
+        const dt=Math.min(0.016, vbPrevT?(now-vbPrevT)/1000:0.008); vbPrevT=now;
         let active=false;
         // 透镜弹簧 (刚度260 阻尼17, 轻微过冲)
-        const la=(vbState.lensTarget-vbState.lens)*260 - vbState.lensVel*17;
+        const la=1000*(vbState.lensTarget-vbState.lens) - 2*1*Math.sqrt(1000)*vbState.lensVel;
         vbState.lensVel+=la*dt; vbState.lens+=vbState.lensVel*dt;
         if(Math.abs(vbState.lensTarget-vbState.lens)>0.002||Math.abs(vbState.lensVel)>0.01) active=true; else {vbState.lens=vbState.lensTarget; vbState.lensVel=0;}
         // 松手吸附弹簧 (刚度190 阻尼13.5, 过冲回弹)
         if(vbState.snap){
           const tx=vbCenters()[vbState.snapTarget];
-          const sa=(tx-vbState.cx)*190 - vbState.snapVel*13.5;
+          const sa=1000*(tx-vbState.cx) - 2*1*Math.sqrt(1000)*vbState.snapVel;
           vbState.snapVel+=sa*dt; vbState.cx+=vbState.snapVel*dt; vbState.vel=vbState.snapVel;
           if(Math.abs(tx-vbState.cx)>0.3||Math.abs(vbState.snapVel)>4) active=true;
           else { vbState.cx=tx; vbState.snapVel=0; vbState.vel=0; vbState.snap=false; }
