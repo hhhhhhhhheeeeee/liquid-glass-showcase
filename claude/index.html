@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>宇宙引力沙盒：黑洞与潮汐撕裂</title>
+<style>
+:root{--ink:#e9e6df;--dim:#8d8c93;--line:rgba(233,230,223,.15);--hot:#ffb057;--panel:rgba(9,10,16,.84);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{position:fixed;inset:0;overflow:hidden;background:#05060a;color:var(--ink);font:12px/1.4 var(--mono);
+  font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+
+#top{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 16px));
+  display:grid;grid-template-columns:.7fr .8fr 1fr 1.15fr 1.35fr;padding:7px 4px;pointer-events:none}
+#top div{padding:0 7px;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden}
+#top div:first-child{border-left:0}
+#top small{display:block;font-size:11px;color:var(--dim)}
+#top b{font-size:13px;font-weight:500}
+
+#card{position:absolute;z-index:3;left:8px;padding:9px 10px 10px 12px;width:206px;display:none}
+#card.on{display:block}
+#card header{display:flex;align-items:center;justify-content:space-between;margin:-5px -6px 2px 0}
+#card h2{font-size:13px;font-weight:600}
+#card header button{width:34px;height:34px;border:0;color:var(--dim);font-size:17px}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px}
+#card dt{color:var(--dim)} #card dd{text-align:right}
+#cCiv{display:none;margin-top:5px;padding-top:5px;border-top:1px solid var(--line)} #cCiv dd{color:#8ff0df}
+#bar{height:3px;background:rgba(233,230,223,.14);margin-top:7px;border-radius:2px;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--hot);transform-origin:left}
+
+#msg{position:absolute;z-index:2;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);width:max-content;text-align:center;font-size:13px;line-height:1.6;
+  color:var(--ink);text-shadow:0 0 6px #000,0 0 14px #000;pointer-events:none;opacity:0;transition:opacity .35s}
+#msg.on{opacity:1}
+
+#dock{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(1060px,calc(100% - 16px));
+  display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:7px}
+.g{display:flex;gap:4px}
+button{font:inherit;color:var(--dim);background:none;border:1px solid var(--line);border-radius:7px;height:42px;padding:0 11px;white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  transition:color .12s,background .12s,border-color .12s}
+@media(hover:hover){button:hover{color:var(--ink);border-color:rgba(233,230,223,.4)}}
+button:active{background:rgba(233,230,223,.16)}
+button:focus-visible{outline:2px solid var(--hot);outline-offset:1px}
+button[aria-pressed=true]{color:#14110c;background:var(--ink);border-color:var(--ink)}
+.tg button[aria-pressed=true]{color:var(--ink);background:rgba(233,230,223,.13);border-color:rgba(233,230,223,.45)}
+#pal button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:50px;padding:0 8px;font-size:11px;min-width:58px}
+#pal button[aria-pressed=true]{color:var(--ink);background:rgba(255,176,87,.14);border-color:var(--hot)}
+#pal i{width:16px;height:16px;border-radius:50%;display:block}
+#pal.off{opacity:.38}
+#civR,#beltR{display:none} #civR.on,#beltR.on{display:flex} #civR button,#beltR button{height:36px} #beltR button[aria-pressed=true]{color:#ffb057;background:rgba(255,176,87,.14);border-color:#ffb057} #civR button[aria-pressed=true]{color:#8ff0df;background:rgba(111,232,214,.13);border-color:#6fe8d6} #civR button[data-w="1"][aria-pressed=true]{color:#ff9a78;background:rgba(255,110,70,.15);border-color:#ff6e46} #civR button[data-w="0"]{margin-left:6px}
+
+#fit{position:absolute;z-index:3;right:8px;width:46px;height:42px;padding:0;background:var(--panel)}
+#sheet{position:absolute;z-index:5;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 16px));padding:7px;display:none;gap:5px;flex-direction:column;background:#090a10}
+#sheet.on{display:flex;overflow-y:auto;overscroll-behavior:contain} #sheet button{flex:none}
+#sheet button{height:auto;padding:10px 12px;text-align:left;white-space:normal;color:var(--ink);font-size:14px;line-height:1.45}
+#sheet small{display:block;color:var(--dim);font-size:12px}
+
+@media(max-width:700px){
+  #card.civ dl:first-of-type>:nth-child(-n+6){display:none}
+  #dock .g{flex:1 1 100%} #dock button{flex:1 1 0;min-width:0;padding:0 2px}
+  #dock #pal{gap:3px} #dock #pal button{padding:0}
+  #tools{flex:0 0 calc(38% - 4px)!important} #time{flex:1 1 0!important}
+}
+@media(max-height:480px){
+  #dock{gap:4px;padding:5px} #dock button{height:36px} #pal button{height:36px;min-width:48px;font-size:11px;gap:0} #pal i{display:none}
+  #dock .g{flex:0 0 auto} #dock button{flex:0 0 auto;padding:0 9px;min-width:0} #tools{flex:0 0 auto!important}#time{flex:0 0 auto!important}
+  #sheet{flex-direction:row;flex-wrap:wrap} #sheet button{flex:1 1 45%}
+}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="引力沙盒画布"></canvas>
+<section id="top" class="panel" aria-label="遥测数据">
+  <div><small>天体</small><b id="tN">0</b></div><div><small>碎片</small><b id="tD">0</b></div><div><small>时间</small><b id="tT">0</b></div>
+  <div><small>最高速度</small><b id="tV">0</b></div><div><small>总动能</small><b id="tE">0</b></div>
+</section>
+<aside id="card" class="panel">
+  <header><h2 id="cName"></h2><button id="cX" aria-label="取消跟随">×</button></header>
+  <dl><dt>质量</dt><dd id="cM"></dd><dt>温度</dt><dd id="cT"></dd><dt>速度</dt><dd id="cV"></dd><dt>结构</dt><dd id="cI"></dd></dl>
+  <dl id="cCiv"><dt>等级</dt><dd id="cL"></dd><dt>立场</dt><dd id="cW"></dd><dt>能量</dt><dd id="cE"></dd><dt>动作</dt><dd id="cS"></dd><dt>已拦截</dt><dd id="cK"></dd></dl>
+  <div id="bar"><i id="cB"></i></div>
+</aside>
+<div id="msg" role="status"></div>
+<button id="fit">全景</button>
+<div id="sheet" class="panel">
+  <button data-p="civ">文明保卫战<small>行星文明自动迎击一波波天灾，看它能撑多久</small></button>
+  <button data-p="war">星际战争<small>四大文明争夺一颗恒星，宣战、炮击、灭国</small></button>
+  <button data-p="solar">太阳系<small>八颗行星稳定公转，等你来捣乱</small></button>
+  <button data-p="three">三体混沌<small>三颗等质量恒星跳 8 字舞，行星随时可能被甩飞</small></button>
+  <button data-p="hole">黑洞撕裂<small>气态巨行星带着卫星，掠过超大质量黑洞</small></button>
+  <button data-p="binary">双星并合<small>两颗恒星互相撕扯气流，越绕越近</small></button>
+</div>
+<nav id="dock" class="panel" aria-label="控制台">
+  <div class="g" id="pal">
+    <button data-k="ast"><i style="background:radial-gradient(circle at 35% 35%,#b9ad9c,#4b443c);width:9px;height:9px;margin:3.5px 0"></i>小行星</button>
+    <button data-k="rock" aria-label="岩石行星"><i style="background:radial-gradient(circle at 35% 35%,#7fc0d8,#1d4a55)"></i>岩石星</button>
+    <button data-k="gas" aria-label="气态行星"><i style="background:linear-gradient(#e2c39a 20%,#b07a4e 20% 42%,#ecd6b4 42% 60%,#a86f49 60% 78%,#d9b88d 78%)"></i>气态星</button>
+    <button data-k="star"><i style="background:radial-gradient(#fff 15%,#ffd98a 45%,#ff9c34);box-shadow:0 0 8px #ffb057"></i>恒星</button>
+    <button data-k="ns"><i style="background:#eaf2ff;box-shadow:0 0 9px 2px #8fb4ff;width:8px;height:8px;margin:4px 0"></i>中子星</button>
+    <button data-k="bh"><i style="background:#000;border:1.5px solid #ffcf94;box-shadow:0 0 7px #ff9c34"></i>黑洞</button>
+    <button data-k="civ" aria-label="高级文明"><i style="background:radial-gradient(circle at 40% 40%,#a9fff0,#1f7f8c 60%);width:10px;height:10px;margin:3px 0;box-shadow:0 0 0 2px #05060a,0 0 0 3.5px #6fe8d6"></i>文明</button>
+    <button data-k="belt" aria-label="陨石带袭击"><i style="border-radius:0;background:radial-gradient(circle 2.5px at 3px 12px,#ffb057 98%,#0000),radial-gradient(circle 2px at 8px 8px,#c9a98a 98%,#0000),radial-gradient(circle 2.5px at 13px 4px,#ff8a4a 98%,#0000),radial-gradient(circle 1.3px at 11px 11px,#a08a78 98%,#0000),radial-gradient(circle 1.3px at 4px 5px,#a08a78 98%,#0000)"></i>陨石带</button>
+  </div>
+  <div class="g" id="civR" aria-label="文明设置"><button data-l="1">Ⅰ级</button><button data-l="2">Ⅱ级</button><button data-l="3">Ⅲ级</button><button data-l="4">Ⅳ级</button><button data-l="5">Ⅴ级</button><button data-w="0">自卫</button><button data-w="1">好战</button></div>
+  <div class="g" id="beltR" aria-label="陨石带规模"><button data-b="0">稀疏</button><button data-b="1">密集</button><button data-b="2">毁灭级</button></div>
+  <div class="g" id="tools"><button data-t="pan">平移</button><button data-t="sling">弹弓</button></div>
+  <div class="g" id="time"><button data-s="0">暂停</button><button data-s="0.25">0.25x</button><button data-s="1">1x</button><button data-s="3">3x</button></div>
+  <div class="g tg"><button id="bP" aria-expanded="false">预设</button><button id="bG">网格</button><button id="bL">轨迹</button><button id="bS">声音</button><button id="bC">清空</button></div>
+</nav>
+
+<script>
+'use strict';
+/* ============ 单位与常量 ============
+   质量 1000 = 1 个太阳质量；120 长度单位 = 1 天文单位；引力常数取 1000。
+   由此推出 1 年 ≈ 8.26 秒，速度换算系数 0.326。行星的质量与半径为便于观赏做了放大。 */
+const G=1000,H=1/120,AU=120,YEAR=2*Math.PI*Math.sqrt(AU**3/(G*1000)),KMS=29.78/Math.sqrt(G*1000/AU);
+const TAU=Math.PI*2,EPS2=2.2,MAXB=64,POOL=2400;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,pick=a=>a[Math.random()*a.length|0],$=id=>document.getElementById(id);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* k：洛希系数（刚性岩石小，流体大；恒星 2.63 对应等质量双星洛希瓣）；n：完全解体的碎片数 */
+const KIND={
+  ast:{name:'小行星',m:.05,r:1.7,T:260,k:1.25,n:60},
+  rock:{name:'岩石行星',m:1.5,r:4.2,T:300,k:1.5,n:340},
+  gas:{name:'气态行星',m:20,r:11,T:420,k:2,n:620},
+  star:{name:'恒星',m:1000,r:26,T:5800,k:2.63,n:900},
+  ns:{name:'中子星',m:1600,r:5,T:22000,k:0,n:0},
+  bh:{name:'黑洞',m:6000,r:14,T:0,k:0,n:0}
+};
+const compact=b=>b.type==='bh'||b.type==='ns';
+
+/* ============ 天体 ============ */
+let bodies=[],uid=0,simT=0,acc=0,follow=null,ghost=null;
+const TN=170;
+function radiusOf(b){
+  if(b.type==='bh')return Math.max(4,b.m/430);           // 史瓦西半径与质量成正比
+  if(b.type==='star')return 26*Math.sqrt(b.m/1000);
+  if(b.type==='ns')return 5;
+  return b.k*Math.cbrt(b.m);
+}
+function addBody(type,x,y,vx,vy,o){
+  if(bodies.length>=MAXB){const i=bodies.findIndex(b=>b.type==='ast');if(i<0){say('天体数量已达上限');return null;}bodies.splice(i,1);}
+  o=o||{};const K=KIND[type],m=o.m||K.m,r=o.r||K.r*(type==='star'||type==='bh'||type==='ns'?1:Math.cbrt(m/K.m));
+  const b={id:++uid,type,m,x,y,vx,vy,ax:0,ay:0,k:r/Math.cbrt(m),T:o.T||K.T,T0:o.T||K.T,integ:1,name:o.name||K.name,look:o.look||0,seed:Math.random()*1e3,
+    ks:o.ks||1,lum:0,str:1,sa:0,shed:0,pm:0,near:0,warned:false,dead:false,tr:new Float32Array(TN*2),tn:0,th:0,lx:x,ly:y,spin:rnd(0,TAU)};
+  b.r=type==='star'&&o.r?o.r:radiusOf(b);b.pm=K.n?m/K.n:0;bodies.push(b);return b;
+}
+/* 吸积后质量够大就“升级”：岩石→气态→恒星→黑洞 */
+function evolve(b){
+  const o=b.type;
+  if(o==='ast'&&b.m>.6)b.type='rock';else if(o==='rock'&&b.m>12)b.type='gas';else if(o==='gas'&&b.m>260)b.type='star';
+  else if(o==='star'&&b.m>=7000)b.type='bh';else if(o==='ns'&&b.m>2700)b.type='bh';
+  if(b.type!==o){
+    b.ks=1;b.name=KIND[b.type].name;b.T0=KIND[b.type].T;b.pm=KIND[b.type].n?b.m/KIND[b.type].n:0;if(b.type==='gas')b.k=11/Math.cbrt(20);if(b.type==='rock')b.k=4.2/Math.cbrt(1.5);b.integ=1;
+    shock(b.x,b.y,b.r*14,1);flash(b.x,b.y,b.r*9,9000);
+    say(b.type==='star'?'质量越过临界点，核聚变点燃，新恒星诞生':b.type==='bh'?'质量过大，坍缩成黑洞':`${KIND[o].name}成长为${b.name}`);
+    if(b.type==='bh')wave(b.x,b.y,.6);
+  }
+  if(b.civ&&(b.type==='star'||b.type==='bh'))doom(b);
+  b.r=radiusOf(b);
+}
+
+/* ============ 碎片池（定长类型数组，删除用末位交换） ============ */
+let dn=0,cap=POOL;
+const dx=new Float32Array(POOL),dy=new Float32Array(POOL),du=new Float32Array(POOL),dv=new Float32Array(POOL),dax=new Float32Array(POOL),day=new Float32Array(POOL),
+  dT=new Float32Array(POOL),dm=new Float32Array(POOL),dage=new Float32Array(POOL),dc=new Uint8Array(POOL);
+function addDeb(x,y,vx,vy,T,m,c){
+  let i=dn;if(dn<cap)dn++;else i=Math.random()*dn|0; // 池满时随机回收旧碎片
+  dx[i]=x;dy[i]=y;du[i]=vx;dv[i]=vy;dax[i]=day[i]=0;dT[i]=T;dm[i]=m;dage[i]=0;dc[i]=c;
+}
+function delDeb(i){const j=--dn;if(i===j)return;dx[i]=dx[j];dy[i]=dy[j];du[i]=du[j];dv[i]=dv[j];dax[i]=dax[j];day[i]=day[j];dT[i]=dT[j];dm[i]=dm[j];dage[i]=dage[j];dc[i]=dc[j];}
+
+/* ============ 特效 ============ */
+let shocks=[],flashes=[],waves=[],shake=0;
+const WV=430; // 引力波可视传播速度
+function shock(x,y,max,a){shocks.push({x,y,t:0,life:.9+max/500,max,a});if(shocks.length>40)shocks.shift();}
+function flash(x,y,s,T){flashes.push({x,y,s,T,t:0,life:.7});if(flashes.length>40)flashes.shift();}
+function wave(x,y,a){waves.push({x,y,t:0,life:4.5,a});if(waves.length>8)waves.shift();}
+
+/* ============ 物理：速度 Verlet（辛积分）+ 引力软化 ============ */
+let NA=0,tension=0,spiral=null;
+const AXs=new Float64Array(MAXB+4),AYs=new Float64Array(MAXB+4),AMs=new Float64Array(MAXB+4),AR=new Float64Array(MAXB+4),AD=new Float64Array(MAXB+4),AI=[];
+function accel(list){
+  const n=list.length;for(let i=0;i<n;i++)list[i].ax=list[i].ay=0;
+  for(let i=0;i<n;i++){const a=list[i];
+    for(let j=i+1;j<n;j++){const b=list[j],x=b.x-a.x,y=b.y-a.y,r2=x*x+y*y+EPS2,f=G/(r2*Math.sqrt(r2));
+      a.ax+=x*f*b.m;a.ay+=y*f*b.m;b.ax-=x*f*a.m;b.ay-=y*f*a.m;}}
+}
+function attractors(){
+  NA=0;for(const b of bodies){AXs[NA]=b.x;AYs[NA]=b.y;AMs[NA]=b.m*G;AR[NA]=b.r;
+    AD[NA]=b.type==='bh'?b.r*9:b.type==='ns'?62:b.type==='star'?0:b.r*3.4;AI[NA++]=b;}
+}
+function step(h){
+  simT+=h;const h2=h/2,n=bodies.length;
+  for(let i=0;i<n;i++){const b=bodies[i];b.vx+=b.ax*h2;b.vy+=b.ay*h2;b.x+=b.vx*h;b.y+=b.vy*h;}
+  accel(bodies);
+  for(let i=0;i<n;i++){const b=bodies[i];b.vx+=b.ax*h2;b.vy+=b.ay*h2;
+    b.T+=(b.T0-b.T)*(b.type==='star'?.12:.09)*h;b.lum*=1-.7*h;b.near=0;b.spin+=h*(b.type==='ns'?9:.35);
+    const mx=b.x-b.lx,my=b.y-b.ly;if(mx*mx+my*my>36){b.tr[b.th*2]=b.lx=b.x;b.tr[b.th*2+1]=b.ly=b.y;b.th=(b.th+1)%TN;if(b.tn<TN)b.tn++;}
+  }
+  attractors();debris(h,h2);
+  pairs(h);
+  civStep(h);
+  if(ghost&&!ghost.ark){let ax=0,ay=0,hit=null;for(let k=0;k<NA;k++){const x=AXs[k]-ghost.x,y=AYs[k]-ghost.y,r2=x*x+y*y+EPS2,f=AMs[k]/(r2*Math.sqrt(r2));ax+=x*f;ay+=y*f;if(r2<AR[k]*AR[k]*1.4)hit=AI[k];}
+    ghost.vx+=ax*h;ghost.vy+=ay*h;ghost.x+=ghost.vx*h;ghost.y+=ghost.vy*h;if(hit&&!hit.dead){ghost=null;follow=hit;}}
+  if(bodies.some(b=>b.dead)){for(const b of bodies)if(b.dead&&b.civ)doom(b);bodies=bodies.filter(b=>!b.dead);accel(bodies);} // 天体消失后重算加速度，否则下一个半步会残留巨大的冲量
+  for(const L of[shocks,flashes,waves])for(let i=L.length;i--;)if((L[i].t+=h)>=L[i].life)L.splice(i,1);
+}
+function debris(h,h2){
+  for(let i=dn;i--;){
+    let vx=du[i]+dax[i]*h2,vy=dv[i]+day[i]*h2;const x=dx[i]+=vx*h,y=dy[i]+=vy*h;
+    let ax=0,ay=0,best=0,bk=-1,hit=-1;
+    for(let k=0;k<NA;k++){
+      const X=AXs[k]-x,Y=AYs[k]-y,d2=X*X+Y*Y;
+      if(d2<AR[k]*AR[k]){hit=k;break;}
+      const r2=d2+EPS2,f=AMs[k]/(r2*Math.sqrt(r2));ax+=X*f;ay+=Y*f;
+      if(d2<AD[k]*AD[k]){const q=AMs[k]/r2;if(q>best){best=q;bk=k;}}
+    }
+    if(hit>=0){absorb(AI[hit],i);delDeb(i);continue;}
+    dax[i]=ax;day[i]=ay;vx+=ax*h2;vy+=ay*h2;
+    let Tq=240,rate=.09+dT[i]/52000;
+    if(bk>=0){ // 致密天体与行星近旁：碎片互相碰撞耗散 → 圆化成环 / 吸积盘，并缓慢内旋
+      const b=AI[bk],X=x-b.x,Y=y-b.y,r=Math.sqrt(X*X+Y*Y),rx=X/r,ry=Y/r,ux=vx-b.vx,uy=vy-b.vy;
+      let vr=ux*rx+uy*ry,vt=uy*rx-ux*ry;const vc=Math.sqrt(AMs[bk]*r*r/Math.pow(r*r+EPS2,1.5));
+      if(vr*vr+vt*vt<1.96*vc*vc){
+        const cp=b.type==='bh'||b.type==='ns',in0=b.type==='bh'?b.r*3:b.type==='ns'?14:b.r*1.5,k=(cp?1.5:.5)*Math.pow(in0/r,1.5)*h,s=vt<0?-1:1;
+        vr-=vr*Math.min(.5,k);vt+=(s*vc*(cp?.965:1)-vt)*Math.min(.5,k);
+        if(b.type==='bh'&&r<b.r*2.5)vt*=1-1.8*h; // 最内稳定轨道以内直接坠落
+        vx=b.vx+rx*vr-ry*vt;vy=b.vy+ry*vr+rx*vt;
+        if(cp){Tq=clamp(8800*Math.pow(in0/r,1.75),900,14000);rate=1.6;}
+      }
+    }
+    du[i]=vx;dv[i]=vy;dT[i]+=(Tq-dT[i])*rate*h;dage[i]+=h;
+    if(x*x+y*y>3.6e7)delDeb(i);
+  }
+}
+function pound(b,k){ // 陨石带轰击：削弱行星结构，归零即碎裂
+  if(b.dead||(b.type!=='rock'&&b.type!=='gas'))return;b.integ-=k/Math.max(1,Math.cbrt(b.m));if(b.integ<=0){b.sa=rnd(0,TAU);shatter(b,b,`${b.name}被陨石带轰成了碎片`);}
+}
+function absorb(b,i){
+  if(dc[i]===3)pound(b,.045);if(b.dead)return;
+  const m=dm[i],M=b.m+m;b.vx=(b.vx*b.m+du[i]*m)/M;b.vy=(b.vy*b.m+dv[i]*m)/M;b.m=M;
+  if(b.type==='bh'||b.type==='ns')b.lum=Math.min(1.6,b.lum+.012);
+  else b.T=Math.min(b.type==='star'?16000:5200,b.T+m/M*60000);
+  if(b.grow===undefined)b.grow=0;b.grow+=m;if(b.grow>b.m*.004){b.grow=0;evolve(b);}
+}
+const roche=(s,L)=>KIND[s.type].k*s.ks*s.r*Math.cbrt(L.m/s.m);
+function pairs(h){
+  let ten=0;spiral=null;
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+    let a=bodies[i],b=bodies[j];if(a.dead||b.dead)continue;if(a.m<b.m){const t=a;a=b;b=t;} // a 较重
+    const x=b.x-a.x,y=b.y-a.y,d=Math.sqrt(x*x+y*y)+1e-6,nx=x/d,ny=y/d;
+    if(b.m>5)ten=Math.max(ten,Math.sqrt(a.m*b.m)/d);
+    // 耗散：致密双星辐射引力波、贴近的双星受潮汐摩擦 → 轨道收缩
+    let g=0;const S=a.r+b.r;
+    if(compact(a)&&compact(b)&&d<S*12+30){g=Math.min(1.6,.016*Math.pow((S*8+20)/d,3));if(!spiral||d<spiral.d)spiral={a,b,d,S};}
+    else if(a.type==='star'&&b.type==='star'&&d<S*2.4)g=d<S*1.65?.021:.036;
+    if(g){const M=a.m+b.m,rx=(b.vx-a.vx)*g*h,ry=(b.vy-a.vy)*g*h;b.vx-=rx*a.m/M;b.vy-=ry*a.m/M;a.vx+=rx*b.m/M;a.vy+=ry*b.m/M;}
+    if(a.belt&&b.belt)continue;
+    // 护盾先于地表接触
+    if(shieldUp(a)&&d<shieldR(a)+b.r&&shieldHit(a,b,nx,ny))continue;
+    if(shieldUp(b)&&d<shieldR(b)+a.r&&shieldHit(b,a,-nx,-ny))continue;
+    // 接触
+    const touch=a.type==='bh'?a.r+b.r*(compact(b)?.8:.35):S*.92;
+    if(d<touch){collide(a,b,nx,ny,d);continue;}
+    // 洛希极限
+    const kb=KIND[b.type].k;if(!kb)continue;
+    const R=roche(b,a);if(R/d>b.near)b.near=R/d;
+    if(a.type==='star'&&b.type==='star'&&a.m<b.m*4){ // 质量相近：洛希瓣外溢，只剥离气体
+      const Ra=KIND.star.k*a.r*Math.cbrt(b.m/a.m);if(Ra/d>a.near)a.near=Ra/d;const om=(x*(b.vy-a.vy)-y*(b.vx-a.vx))/(d*d);if(d<Ra*1.4){a.sa=Math.atan2(ny,nx);b.sa=a.sa;}
+      if(d<R)strip(b,-nx,-ny,(R/d-1)*.1+.022,h,.5,.12,om);if(d<Ra)strip(a,nx,ny,(Ra/d-1)*.1+.022,h,.5,.12,om);continue;
+    }
+    if(d<R&&a.m>b.m*4){
+      const s=Math.pow(R/d,3)-1;const F=b.civ&&b.civ.e>0&&b.civ.lvl>=3?.28:1;if(F<1){b.civ.e=Math.max(0,b.civ.e-9*h);b.civ.alert=1.2;setState(b,'引力稳定场',.4);} // 文明用能量抵消部分潮汐
+      b.tidal=true;b.rest=3;b.integ-=(.32+s*1.7)*h*F*(b.type==='star'?.45:1);b.sa=Math.atan2(ny,nx);
+      if(!b.warned){b.warned=true;say(`${b.name}闯入洛希极限，正被潮汐力拉长`);Snd.creak();}
+      strip(b,-nx,-ny,(.1+.35*(1-b.integ))*F,h,.6);
+      if(b.integ<=0)shatter(b,a);
+    }
+  }
+  for(const b of bodies){
+    if(b.near<1){ // 潮汐伤：离开洛希极限 3 秒后才开始愈合，且只有普通损伤的 1/8 速度
+      if(b.rest>0)b.rest-=h;else b.integ=Math.min(1,b.integ+(b.tidal?.015:.12)*h);if(b.integ>=1)b.tidal=false;if(b.near<.8)b.warned=false;}
+    const s=1+.95*(1-b.integ)+(b.near>.55?.3*Math.min(1,Math.pow(b.near,3)):0);b.str+=(s-b.str)*Math.min(1,6*h);
+  }
+  tension+=(ten-tension)*.02;
+}
+const cold=b=>b.type==='gas'||b.look===6?1:b.type==='star'?2:0;
+const hotT=b=>b.type==='star'?rnd(5200,9500):Math.max(b.T,rnd(1900,4600));
+/* 从朝向与背向引潮天体的两端剥离物质 */
+function strip(b,nx,ny,rate,h,near,fine,om){
+  b.shed+=b.m*rate*h;const pm=fine?Math.max(fine,b.m*rate/140):Math.max(b.pm,1e-5); // 双星气流用更细的粒子
+  om=om||0;
+  while(b.shed>pm&&b.m>pm*8){
+    b.shed-=pm;b.m-=pm;const s=Math.random()<near?1:-1,q=b.r*b.str*1.08+.5,t=rnd(-.45,.45)*b.r,e=Math.sqrt(G*b.m/b.r)*(fine?(s>0?.4:.8):.3)*s,X=nx*q*s-ny*t,Y=ny*q*s+nx*t;
+    addDeb(b.x+X,b.y+Y,b.vx-om*Y+nx*e+rnd(-1,1)*e*.2,b.vy+om*X+ny*e+rnd(-1,1)*e*.2,hotT(b),pm,cold(b));
+  }
+  if(b.type==='star')b.r=radiusOf(b);
+}
+/* 完全解体：碎片保留各自位置与母体速度，潮汐尾由引力差自然拉出 */
+function shatter(b,by,txt){
+  if(b.dead)return;b.dead=true;const K=KIND[b.type],n=Math.max(12,Math.round(K.n*clamp(Math.cbrt(b.m/K.m),.35,1.2)*cap/POOL)),pm=b.m/n,c=Math.cos(b.sa),s=Math.sin(b.sa),e=Math.sqrt(G*b.m/b.r)*.42;
+  for(let i=0;i<n;i++){const q=Math.sqrt(Math.random())*b.r,a=rnd(0,TAU),X=Math.cos(a)*q*b.str,Y=Math.sin(a)*q/Math.sqrt(b.str),f=rnd(.1,1)*e;
+    addDeb(b.x+X*c-Y*s,b.y+X*s+Y*c,b.vx+Math.cos(a)*f*.5+rnd(-1,1)*f*.4,b.vy+Math.sin(a)*f*.5+rnd(-1,1)*f*.4,hotT(b),pm,cold(b));}
+  flash(b.x,b.y,b.r*6,4200);shock(b.x,b.y,b.r*9,.7);shake=Math.min(1,shake+.12+b.r*.012);
+  say(txt||`${b.name}被${by.name}的潮汐力撕碎`);Snd.crush(clamp(b.r/20,.25,1));
+  if(follow===b){follow=null;ghost={x:b.x,y:b.y,vx:b.vx,vy:b.vy,name:b.name+'残骸'};}
+}
+function spray(x,y,vx,vy,n,m,sp,T,c,nx,ny){
+  n=Math.round(n*cap/POOL);if(n<1)return;for(let i=0;i<n;i++){let a=rnd(0,TAU),X=Math.cos(a),Y=Math.sin(a);if(nx!==undefined&&X*nx+Y*ny<0){X=-X;Y=-Y;}const f=sp*rnd(.35,1.1);
+    addDeb(x+X*rnd(0,3),y+Y*rnd(0,3),vx+X*f,vy+Y*f,T*rnd(.6,1.2),m/n,c);}
+}
+/* 整圈抛射：lo~hi 为径向速度占逃逸速度的比例，rot 为切向比例 */
+function burst(a,n,m,R,lo,hi,rot,T,c){
+  n=Math.round(n*cap/POOL);const V=Math.sqrt(2*G*a.m/R);
+  for(let i=0;i<n;i++){const t=TAU*(i+Math.random())/n,C=Math.cos(t),S=Math.sin(t),q=R*rnd(1,1.25),e=V*rnd(lo,hi),w=V*rot*rnd(.7,1.3);addDeb(a.x+C*q,a.y+S*q,a.vx+C*e-S*w,a.vy+S*e+C*w,T*rnd(.6,1.2),m/n,c);}
+}
+function collide(a,b,nx,ny,d){
+  const ovx=b.vx-a.vx,ovy=b.vy-a.vy;
+  const M=a.m+b.m,vx=(a.vx*a.m+b.vx*b.m)/M,vy=(a.vy*a.m+b.vy*b.m)/M,rv=Math.hypot(a.vx-b.vx,a.vy-b.vy),ve=Math.sqrt(2*G*M/(a.r+b.r)),px=a.x+nx*a.r,py=a.y+ny*a.r;
+  const cx=(a.x*a.m+b.x*b.m)/M,cy=(a.y*a.m+b.y*b.m)/M;
+  if(compact(a)&&compact(b)){ // 致密天体并合：约 4% 质量以引力波辐射
+    const nn=a.type==='ns'&&b.type==='ns';b.dead=true;a.m=M*.96;a.x=cx;a.y=cy;a.vx=vx;a.vy=vy;a.lum=1.4;
+    wave(cx,cy,clamp(Math.sqrt(M)/90,.7,1.7));flash(cx,cy,(a.r+b.r)*7,12000);shock(cx,cy,(a.r+b.r)*16,1);shake=1;Snd.chirp(M);
+    if(a.type==='ns'||b.type==='ns'){say(nn?'中子星并合，千新星爆发':'黑洞吞下中子星，引力波扩散中');}
+    else say('黑洞并合，时空泛起引力波');
+    if(nn){a.type='bh';a.name='黑洞';a.T0=0;a.pm=0;}a.r=radiusOf(a);
+    if(nn||b.type==='ns')burst(a,nn?640:260,nn?6:3,a.r*3.2,.3,1.12,.5*(nx*ovy-ny*ovx<0?-1:1),9500,2);swap(b,a);return;
+  }
+  if(a.type!=='bh'&&!compact(a)&&.5*a.m*b.m/(M*M)*rv*rv>.17*ve*ve){ // 高速撞击：双方一起粉碎
+    say(`${a.name}与${b.name}高速相撞，双双粉碎`);
+    for(const o of[a,b]){const n=clamp(KIND[o.type].n*Math.cbrt(o.m/KIND[o.type].m),14,800);o.dead=true;
+      const N=Math.round(n*cap/POOL);for(let i=0;i<N;i++){const t=rnd(0,TAU),q=Math.sqrt(Math.random())*o.r,f=rnd(.05,.42)*rv;
+        addDeb(o.x+Math.cos(t)*q,o.y+Math.sin(t)*q,lerp(vx,o.vx,.55)+Math.cos(t)*f,lerp(vy,o.vy,.55)+Math.sin(t)*f,hotT(o)*1.4,o.m/N,cold(o));}
+      if(follow===o){follow=null;ghost={x:cx,y:cy,vx,vy,name:o.name+'残骸'};}}
+    flash(px,py,(a.r+b.r)*6,9000);shock(px,py,(a.r+b.r)*13,1);shake=Math.min(1,shake+.5);Snd.crush(1);return;
+  }
+  // 并合或吸积
+  b.dead=true;const big=b.m/a.m>.15,ej=a.type==='bh'?.35:big?.1:.22,n=clamp(KIND[b.type].n*(a.type==='bh'?.6:big?.32:.3),8,420);
+  if(b.belt)pound(a,.16);if(a.dead){b.dead=true;return;}
+  if(b.own&&a.civ)hurt(a,.4,b.own,Math.atan2(ny,nx));
+  if(big&&a.civ)doom(a,`${a.name}遭到毁灭性撞击`);
+  a.m+=b.m*(1-ej);a.x=lerp(a.x,cx,big?1:0);a.y=lerp(a.y,cy,big?1:0);a.vx=vx;a.vy=vy;
+  if(a.type==='bh'||a.type==='ns'){ // 剩余物质绕行，喂养吸积盘
+    const vt=(b.vx-a.vx)*-ny+(b.vy-a.vy)*nx,s=vt<0?-1:1,N=Math.round(n*cap/POOL);a.lum=Math.min(1.6,a.lum+.5);
+    for(let i=0;i<N;i++){const r=rnd(a.type==='bh'?a.r*2.4:9,a.type==='bh'?a.r*5:36),t=Math.atan2(ny,nx)+rnd(-1.2,1.2),v=Math.sqrt(G*a.m/r)*rnd(.85,1.2)*s;
+      addDeb(a.x+Math.cos(t)*r,a.y+Math.sin(t)*r,vx-Math.sin(t)*v,vy+Math.cos(t)*v,rnd(6000,12000),b.m*ej/N,2);}
+    say(`${a.name}吞噬了${b.name}`);
+  }else{
+    if(big){ // 势均力敌的并合：从新表面整圈抛射，并带上轨道角动量，形成旋臂
+      burst(a,n*1.5,b.m*ej,Math.max(a.r,b.r)*1.45,.55,1.08,.4*(nx*(ovy)-ny*(ovx)<0?-1:1),b.type==='star'?9000:3800,cold(b));
+    }else spray(px+nx*b.r*.5,py+ny*b.r*.5,vx,vy,n,b.m*ej,ve*.8,b.type==='star'?8500:3800,cold(b),nx,ny);
+    a.T=Math.min(a.type==='star'?16000:5200,a.T+(a.type==='star'?9000:14000)*Math.min(1,b.m/a.m*2.2)+150);
+    if(b.type!=='ast')say(a.type==='star'&&b.type==='star'?'双星并合成一颗更炽热的恒星':`${b.name}坠入${a.name}`);
+  }
+  flash(px,py,b.r*5+4,7000);shock(px,py,b.r*11+a.r*1.4,.9);shake=Math.min(1,shake+clamp(b.r*.015,.02,.6));Snd.crush(clamp(b.r/22,.12,1));
+  evolve(a);swap(b,a);
+}
+function swap(from,to){if(follow===from)follow=to;}
+
+/* ============ 高级文明：探测 → 拦截 → 护盾 → 机动 → 逃生 ============
+   所有手段都消耗能量，能量来自附近恒星的光照（另有少量聚变保底）。 */
+let missiles=[],arks=[],beams=[],raid=null,thinkT=0;
+const CNAMES=['曙光','天枢','织女','昆仑','青鸾','极光','北辰','扶桑','长庚','玄武','云梦','朱雀'];
+const shieldR=b=>b.r*1.75+4,shieldUp=b=>b.civ&&b.civ.e>2;
+function giveCiv(b,name,e,lvl,war){
+  lvl=lvl||3;name=name||b.name+'文明';colorOf(name);
+  b.civ={name,lvl,war:!!war,xp:NEED[lvl],lk:0,atk:rnd(2,5),pd:0,col:rnd(2,6),foe:'',foeT:0,jcd:0,charge:null,e:e||EM[lvl],cd:0,lcd:0,kills:0,state:'平静',st:0,hit:0,ha:0,thr:0,tx:0,ty:0,ark:false,alert:0,threats:[],evade:null,low:false};
+  if(b.type==='rock')b.look=0;return b;
+}
+/* 预报：把所有天体快进 3 秒，记录每个文明与其他天体的最近距离和时刻 */
+function forecast(civs){
+  const s=bodies.map(b=>({b,x:b.x,y:b.y,vx:b.vx,vy:b.vy})),hv=s.filter(o=>o.b.m>=.3),me=civs.map(c=>s.find(o=>o.b===c)),h=1/40;
+  const rec=civs.map(()=>s.map(()=>({d:1e9,t:0,x:0,y:0})));
+  for(let i=1;i<=120;i++){
+    for(const o of s){let ax=0,ay=0;for(const q of hv)if(q!==o){const X=q.x-o.x,Y=q.y-o.y,r2=X*X+Y*Y+EPS2,f=G*q.b.m/(r2*Math.sqrt(r2));ax+=X*f;ay+=Y*f;}o.ax=ax;o.ay=ay;}
+    for(const o of s){o.vx+=o.ax*h;o.vy+=o.ay*h;o.x+=o.vx*h;o.y+=o.vy*h;}
+    for(let c=0;c<me.length;c++)for(let j=0;j<s.length;j++){if(s[j]===me[c])continue;const X=me[c].x-s[j].x,Y=me[c].y-s[j].y,d=Math.hypot(X,Y),r=rec[c][j];if(d<r.d){r.d=d;r.t=i*h;r.x=X;r.y=Y;}}
+  }
+  civs.forEach((c,k)=>{
+    const V=c.civ;V.threats=[];V.evade=null;let best=1e9;
+    s.forEach((o,j)=>{const b=o.b,r=rec[k][j];if(b===c||(b.own&&b.own.name===V.name))return;
+      const small=b.type==='ast'||b.type==='rock'||b.type==='gas',hit=r.d<c.r+b.r+9,tide=b.m>c.m*4&&r.d<roche(c,b)*1.18;
+      if(small&&hit)V.threats.push({b,t:r.t});
+      if((hit&&b.m>.5)||tide){const u=r.t+(tide&&!hit?.6:0);if(u<best){best=u;const l=Math.hypot(r.x,r.y)||1;V.evade={b,t:r.t,x:r.x/l,y:r.y/l,hit};}}
+    });
+    V.threats.sort((a,b)=>a.t-b.t);
+  });
+}
+function setState(b,s,hold){const V=b.civ;if(V.st<=0||hold>=V.st){V.state=s;V.st=hold;}}
+function civStep(h){
+  const civs=bodies.filter(b=>b.civ&&!b.dead);
+  if(civs.length&&(thinkT-=h)<=0){thinkT=.12;forecast(civs);}
+  for(const b of civs){
+    if(b.dead||!b.civ)continue; // 本步内可能刚被别的文明消灭
+    const V=b.civ;V.st-=h;V.cd-=h;V.lcd-=h;V.hit=Math.max(0,V.hit-h*2.2);V.alert=Math.max(0,V.alert-h);if(V.st<=0)V.state='平静';
+    let gain=.9;for(const s of bodies)if(s.type==='star')gain+=3*Math.min(1.8,36100/((s.x-b.x)**2+(s.y-b.y)**2+1))*s.m/1000;V.e=Math.min(EM[V.lvl],V.e+gain*GAIN[V.lvl]*h);V.jcd-=h;
+    V.xp+=.5*h+(V.kills-V.lk)*.35;V.lk=V.kills;if(V.lvl<5&&V.xp>=NEED[V.lvl+1]){V.lvl++;V.e=Math.min(EM[V.lvl],V.e+40);say(`${V.name}晋升为${LV[V.lvl]}文明`);Snd.born();flash(b.x,b.y,b.r*6,10000);}
+    pointDefense(b,h);strike(b,h);if(b.dead||b.civ!==V)continue;
+    if(V.e<EM[V.lvl]*.14&&!V.low){V.low=true;say(`${V.name}能量告急`);}else if(V.e>EM[V.lvl]*.45)V.low=false;
+    for(const t of V.threats){const o=t.b;if(o.dead)continue;V.alert=1.2;const d=Math.hypot(o.x-b.x,o.y-b.y)-o.r;
+      // 激光：近距离烧蚀小天体
+      if(o.type==='ast'&&d<120&&V.lcd<=0&&V.e>3){V.lcd=.1;V.e-=.7;beam(b,o.x,o.y,1);o.integ-=.3;o.T=Math.min(4200,o.T+900);setState(b,'激光拦截',.5);Snd.laser();if(o.integ<=0){V.kills++;vapor(o);}continue;}
+      // 拦截弹：远距离目标与行星级目标
+      if(V.lvl<2)continue;const need=o.type==='ast'?1:o.type==='rock'?3:7;
+      if(V.cd<=0&&V.e>8&&missiles.length<60&&missiles.reduce((n,m)=>n+(m.t===o),0)<need&&(o.type!=='ast'||d>95)){
+        V.cd=.17;V.e-=2.4;const a=Math.atan2(o.y-b.y,o.x-b.x)+rnd(-.7,.7);missiles.push({x:b.x+Math.cos(a)*(b.r+3),y:b.y+Math.sin(a)*(b.r+3),vx:b.vx+Math.cos(a)*120,vy:b.vy+Math.sin(a)*120,t:o,c:b,life:4,tr:[]});setState(b,'发射拦截弹',.9);Snd.launch();}
+    }
+    // 行星引擎：沿“最近点反方向”推开；平静时慢慢修回圆轨道
+    V.thr=0;const E=V.evade;
+    if(E&&!E.b.dead&&V.lvl>=5&&V.jcd<=0&&V.e>100&&E.t<1.6&&E.b.m>c4(b)*3)jump(b,E.b);
+    else if(E&&!E.b.dead&&V.e>4&&V.lvl>=3){thrust(b,E.x,E.y,E.b.m>c4(b)?34:15,h);V.e-=6.5*h;V.alert=1.2;setState(b,'行星引擎规避',.6);if(!V.said){V.said=6;say(`${V.name}点燃行星引擎，规避${E.b.name}`);Snd.engine();}}
+    else if(V.lvl>=3&&V.e>55&&!V.threats.length){
+      let p=null,f0=0;for(const s of bodies)if(s!==b&&s.m>b.m*20){const f=s.m/((s.x-b.x)**2+(s.y-b.y)**2);if(f>f0){f0=f;p=s;}}
+      if(p){const X=b.x-p.x,Y=b.y-p.y,r=Math.hypot(X,Y),s=X*(b.vy-p.vy)-Y*(b.vx-p.vx)<0?-1:1,v=Math.sqrt(G*(p.m+b.m)/r),ex=p.vx-Y/r*v*s-b.vx,ey=p.vy+X/r*v*s-b.vy,e=Math.hypot(ex,ey);
+        if(e>v*.07&&e<v*.9){thrust(b,ex/e,ey/e,7,h);V.e-=1.6*h;setState(b,'修正轨道',.3);}}
+    }
+    if(V.said)V.said=Math.max(0,V.said-h);
+    // 近防：激光清除逼近的碎片，漏网的由护盾弹开
+    const S=shieldR(b),R=58+V.lvl*10,N0=[0,1,2,3,5,8][V.lvl];let shots=V.lcd<=0?N0:0;
+    if(V.e>1)for(let i=dn;i--;){
+      const X=dx[i]-b.x,Y=dy[i]-b.y,q=X*X+Y*Y;if(q>R*R)continue;const d=Math.sqrt(q)+.01,ux=du[i]-b.vx,uy=dv[i]-b.vy,vr=(ux*X+uy*Y)/d;
+      if(vr>=-4)continue;
+      if(d<S){du[i]-=1.75*vr*X/d;dv[i]-=1.75*vr*Y/d;V.e-=(dc[i]===3?1.5:Math.min(.5,.06+dm[i]*6))/SHF[V.lvl];V.hit=1;V.ha=Math.atan2(Y,X);V.alert=1.2;setState(b,'护盾偏转',.35);Snd.shield();if(V.e<=0){V.e=0;say(`${V.name}护盾崩溃`);break;}continue;}
+      if(shots>0&&V.e>6){const miss=Math.abs(ux*Y-uy*X)/(Math.hypot(ux,uy)+.01);if(miss<S+3){shots--;V.e-=dc[i]===3?.42/SHF[V.lvl]:.16;beam(b,dx[i],dy[i],.6);delDeb(i);V.kills++;V.alert=1.2;setState(b,'激光拦截',.35);Snd.laser();}}
+    }
+    if(shots<N0&&V.lcd<=0)V.lcd=.07;
+    // 大难临头：先送走火种
+    if(!V.ark&&V.lvl>=3&&(b.integ<.5||(E&&E.hit&&E.b.m>b.m*.6&&E.t<.9)))launchArk(b);
+    if(b.T>2300)doom(b,`${b.name}地表熔化，${V.name}失去家园`);
+  }
+  // 拦截弹：比例导引，追踪目标速度
+  for(let i=missiles.length;i--;){
+    const m=missiles[i],o=m.t;m.life-=h;if(o.dead||m.life<=0){flash(m.x,m.y,5,3000);missiles.splice(i,1);continue;}
+    const X=o.x-m.x,Y=o.y-m.y,d=Math.hypot(X,Y)+.01,wx=o.vx+X/d*270-m.vx,wy=o.vy+Y/d*270-m.vy,w=Math.hypot(wx,wy)+.01,a=Math.min(w,1500*h);m.vx+=wx/w*a;m.vy+=wy/w*a;m.x+=m.vx*h;m.y+=m.vy*h;m.tr.push(m.x,m.y);if(m.tr.length>44)m.tr.splice(0,2);
+    if(m.f&&o.civ&&d<shieldR(o)+2){missiles.splice(i,1);flash(m.x,m.y,o.r*3+8,9000);shock(m.x,m.y,o.r*5+8,.6);Snd.crush(.14);hurt(o,.17,m.f,Math.atan2(m.y-o.y,m.x-o.x));continue;}
+    if(m.f&&!o.civ){m.life=0;continue;}
+    if(d<o.r+4){missiles.splice(i,1);const V=m.c.civ;flash(m.x,m.y,o.r*2.5+9,11000);shock(m.x,m.y,o.r*4+10,.7);Snd.crush(.16);
+      if(o.type==='ast'){if(V)V.kills++;vapor(o);continue;}
+      const sx=o.x-m.c.x,sy=o.y-m.c.y,sl=Math.hypot(sx,sy)+.01,k=Math.min(26,20*1.5/o.m);o.vx+=sx/sl*k;o.vy+=sy/sl*k; // 把目标往外推
+      o.integ-=.42*Math.pow(1.5/o.m,.45);o.T=Math.min(4800,o.T+700);if(o.integ<=0){if(V)V.kills++;shatter(o,m.c,`${m.c.name}的防御火力击碎了${o.name}`);}
+    }
+  }
+  // 方舟：寻找安全行星，途中绕开大质量天体
+  for(let i=arks.length;i--;){
+    const a=arks[i];a.t+=h;let g=a.goal;if(!g||g.dead||g.civ){g=null;let bd=1e9;for(const b of bodies)if((b.type==='rock'||b.type==='gas')&&!b.civ&&!b.dead&&b!==a.from&&b.integ>.9&&b.near<.85&&b.T<1200){const d=Math.hypot(b.x-a.x,b.y-a.y)*(b.type==='gas'?1.6:1);if(d<bd){bd=d;g=b;}}a.goal=g;}
+    let wx,wy;if(g){const X=g.x-a.x,Y=g.y-a.y,d=Math.hypot(X,Y)+.01;wx=g.vx+X/d*Math.min(170,60+d);wy=g.vy+Y/d*Math.min(170,60+d);
+      if(d<g.r+4){giveCiv(g,a.name,45,a.colony?Math.max(1,a.lvl-1):a.lvl,a.war);g.civ.kills=a.kills;flash(g.x,g.y,g.r*5,9000);say(a.colony?`${a.name}殖民了${g.name}`:`方舟抵达${g.name}，${a.name}浴火重生`);Snd.born();if(ghost===a){ghost=null;follow=g;}arks.splice(i,1);continue;}
+    }else{wx=a.vx*.995;wy=a.vy*.995;}
+    for(const b of bodies)if(b.m>300){const X=a.x-b.x,Y=a.y-b.y,d=Math.hypot(X,Y)+.01,z0=Math.max(b.r*4,60);if(d<z0){const q=(1-d/z0)*420;wx+=X/d*q-Y/d*q*.5;wy+=Y/d*q+X/d*q*.5;}}
+    const X=wx-a.vx,Y=wy-a.vy,w=Math.hypot(X,Y)+.01,k=Math.min(w,420*h);a.vx+=X/w*k;a.vy+=Y/w*k;a.x+=a.vx*h;a.y+=a.vy*h;a.tr.push(a.x,a.y);if(a.tr.length>120)a.tr.splice(0,2);
+    if(a.t>90){say(`${a.name}的方舟消失在深空`);if(ghost===a)ghost=null;arks.splice(i,1);}
+  }
+  for(let i=beams.length;i--;)if((beams[i].t+=h)>.13)beams.splice(i,1);
+  shipStep(h);victory();
+  if(raid)raidStep(h);
+}
+const c4=b=>b.m*4;
+function thrust(b,x,y,a,h){b.vx+=x*a*h;b.vy+=y*a*h;b.civ.thr=a;b.civ.tx=x;b.civ.ty=y;}
+function beam(b,x,y,w){if(beams.length<40)beams.push({b,x,y,w,t:0,c:colorOf(b.civ.name)});flash(x,y,5+w*5,9000);}
+function vapor(o){if(o.dead)return;o.dead=true;flash(o.x,o.y,o.r*7,9500);shock(o.x,o.y,o.r*8,.5);for(let i=0;i<9;i++)addDeb(o.x,o.y,o.vx*.7+rnd(-45,45),o.vy*.7+rnd(-45,45),rnd(2500,6500),1e-4,0);if(follow===o){follow=null;ghost={x:o.x,y:o.y,vx:o.vx,vy:o.vy,name:o.name+'残骸'};}}
+function launchArk(b){
+  const V=b.civ;V.ark=true;if(!COLONY)return;let X=0,Y=0;for(const s of bodies)if(s!==b&&s.m>c4(b)){const x=b.x-s.x,y=b.y-s.y,q=s.m/(x*x+y*y+9);X+=x*q;Y+=y*q;}const l=Math.hypot(X,Y);if(l){X/=l;Y/=l;}else{X=1;Y=0;}
+  arks.push({x:b.x+X*(b.r+5),y:b.y+Y*(b.r+5),vx:b.vx+X*90,vy:b.vy+Y*90,name:V.name,kills:V.kills,from:b,goal:null,t:0,tr:[],ark:true,lvl:V.lvl,war:V.war});say(`${V.name}发射逃生方舟，寻找新家园`);Snd.ark();
+}
+function doom(b,txt){if(!b.civ)return;if(!b.civ.ark&&b.civ.lvl>=3)launchArk(b);const n=b.civ.name;b.civ=null;if(txt)say(txt);
+  if(follow===b&&b.dead){const a=arks.find(a=>a.name===n);if(a){follow=null;ghost=a;}}}
+/* 护盾硬扛小天体：来袭者在盾面粉碎 */
+function shieldHit(b,o,nx,ny){ // n 由 b 指向 o
+  const V=b.civ,c=(14+16*Math.min(2,o.m/b.m))/SHF[V.lvl];if(o.type==='star'||compact(o)||o.m>b.m*2.2||V.e<c+2)return false;
+  if(o.own){if(o.own.name===V.name)return false;V.foe=o.own.name;V.foeT=25;}
+  V.e-=c;V.hit=1;V.ha=Math.atan2(ny,nx);V.kills++;V.alert=1.5;setState(b,'护盾硬扛',.8);
+  const n=(o.vx-b.vx)*nx+(o.vy-b.vy)*ny,k=.12*o.m/(o.m+b.m);b.vx+=nx*n*k;b.vy+=ny*n*k;o.vx-=1.35*n*nx;o.vy-=1.35*n*ny;
+  if(o.type==='ast')vapor(o);else{o.sa=Math.atan2(ny,nx)+Math.PI/2;shatter(o,b,`${o.name}在${V.name}的护盾上撞得粉碎`);}
+  shock(b.x+nx*shieldR(b),b.y+ny*shieldR(b),b.r*9,1);Snd.shield(1);return true;
+}
+/* ---- 预设“文明保卫战”：一波比一波狠 ---- */
+function aimAt(x,y,sp,tg){ // 打靶法：考虑引力弯折，迭代修正初速
+  let vx=(tg.x-x),vy=(tg.y-y);const D=Math.hypot(vx,vy),T=D/sp,h=1/50,n=Math.max(4,Math.round(T/h)),hv=bodies.filter(b=>b.m>=5);vx/=T;vy/=T;
+  for(let k=0;k<7;k++){
+    const a={x,y,vx,vy},b={x:tg.x,y:tg.y,vx:tg.vx,vy:tg.vy};
+    for(let i=0;i<n;i++)for(const o of[a,b]){let ax=0,ay=0;for(const q of hv){const X=q.x+q.vx*i*h-o.x,Y=q.y+q.vy*i*h-o.y,r2=X*X+Y*Y+40,f=G*q.m/(r2*Math.sqrt(r2));ax+=X*f;ay+=Y*f;}o.vx+=ax*h;o.vy+=ay*h;o.x+=o.vx*h;o.y+=o.vy*h;}
+    vx+=(b.x-a.x)/T*.8;vy+=(b.y-a.y)/T*.8;if(Math.hypot(vx,vy)>sp*2.6)return null;
+  }
+  return[vx,vy];
+}
+const WAVES=[['小行星群',{ast:4}],['更密的小行星群',{ast:7}],['流浪行星',{rock:1,ast:3}],['流星暴',{deb:110}],['双子流浪行星',{rock:2,ast:4}],['气态巨行星',{gas:1}],['饱和式陨石雨',{ast:11,deb:70}],['流浪黑洞',{bh:1}]];
+function raidStep(h){
+  if((raid.t-=h)>0)return;const cs=bodies.filter(b=>b.civ);
+  if(!cs.length){if(!arks.length){say(`文明覆灭，共坚持了 ${raid.n} 波`);raid=null;}else raid.t=2;return;}
+  const w=WAVES[raid.n%WAVES.length],mul=1+(raid.n/WAVES.length|0)*.9,tg=pick(cs);raid.n++;raid.t=9.5;say(`第 ${raid.n} 波：${w[0]}来袭`);Snd.alarm();
+  let A=rnd(0,TAU);
+  for(const k in w[1])for(let i=0,N=Math.round(w[1][k]*(k==='bh'?1:mul)*(k==='deb'?cap/POOL:1)),v=null,X,Y;i<N;i++){
+    if(k==='deb'){if(!v){X=tg.x+Math.cos(A)*520;Y=tg.y+Math.sin(A)*520;v=aimAt(X,Y,140,tg)||[(tg.x-X)*.27,(tg.y-Y)*.27];}addDeb(X+rnd(-34,34),Y+rnd(-34,34),v[0]+rnd(-5,5),v[1]+rnd(-5,5),rnd(1200,3200),.006,0);continue;}
+    let q=null;for(let j=0;j<6&&!q;j++){const a=A+rnd(-.35,.35)+j*.6,R=rnd(480,620);X=tg.x+Math.cos(a)*R;Y=tg.y+Math.sin(a)*R;q=aimAt(X,Y,k==='bh'?95:k==='ast'?rnd(115,150):105,tg);}
+    if(!q)continue;const off=k==='bh'?9:k==='ast'?1.6:.5;
+    addBody(k,X,Y,q[0]+rnd(-off,off),q[1]+rnd(-off,off),k==='bh'?{m:2600,name:'流浪黑洞'}:k==='gas'?{m:9,r:9,name:'流浪巨行星',look:5}:k==='rock'?{m:1.2,name:'流浪行星',look:3}:{name:'来袭小行星'});
+    if(i%3===2)A+=rnd(.4,1.6);
+  }
+  accel(bodies);
+}
+/* ---- 绘制 ---- */
+function drawCiv(b,t){
+  const V=b.civ;if(!V)return;const C=colorOf(V.name);
+  if(V.lvl>=4){let s=null,bd=9e5;for(const q of bodies)if(q.type==='star'){const d=(q.x-b.x)**2+(q.y-b.y)**2;if(d<bd){bd=d;s=q;}} // 戴森云
+    if(s){const X=(s.x-cam.x)*z+CX,Y=(s.y-cam.y)*z+CY,R=s.r*z*(1.45+(b.id%4)*.22);ctx.fillStyle=`rgba(${C},.8)`;for(let i=0;i<26;i++){const a=t*(.25+(b.id%3)*.08)+i*TAU/26;ctx.fillRect(X+Math.cos(a)*R-.8,Y+Math.sin(a)*R*(b.id%2?.55:1)-.8,1.6,1.6);}}}
+  const x=(b.x+b.vx*acc-cam.x)*z+CX,y=(b.y+b.vy*acc-cam.y)*z+CY,r=pxr(b),S=Math.max(shieldR(b)*z,r+4);if(x<-80||x>W+80||y<-80||y>Hh+80)return;
+  ctx.globalCompositeOperation='lighter';
+  if(V.thr){const a=Math.atan2(-V.ty,-V.tx),L=r*(2+V.thr*.13)*(.9+.2*Math.random()),g=ctx.createLinearGradient(x,y,x+Math.cos(a)*L,y+Math.sin(a)*L);g.addColorStop(0,'rgba(190,240,255,.95)');g.addColorStop(.35,'rgba(90,170,255,.55)');g.addColorStop(1,'rgba(80,90,255,0)');ctx.fillStyle=g;ctx.beginPath();
+    ctx.moveTo(x+Math.cos(a+1.1)*r*.8,y+Math.sin(a+1.1)*r*.8);ctx.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L);ctx.lineTo(x+Math.cos(a-1.1)*r*.8,y+Math.sin(a-1.1)*r*.8);ctx.fill();}
+  const up=V.e>2,al=up?Math.min(.5,.12+V.alert*.22):.05;ctx.strokeStyle=`rgba(${C},${al})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,S,0,TAU);ctx.stroke();
+  if(up&&V.alert>0){ctx.fillStyle=`rgba(${C},${.08*Math.min(1,V.alert)})`;ctx.fill();}
+  if(V.hit>0){ctx.strokeStyle=`rgba(255,255,255,${V.hit})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,S,V.ha-.7,V.ha+.7);ctx.stroke();}
+  // 能量弧与轨道卫星
+  if(V.war)ctx.setLineDash([3,2.4]);ctx.strokeStyle=`rgba(${C},${V.low?.4+.5*Math.abs(Math.sin(t*7)):.9})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,y,S+3.5,-TAU/4,-TAU/4+TAU*V.e/EM[V.lvl]);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#d8fff8';for(let i=0;i<V.lvl;i++){const a=t*.9+i*TAU/V.lvl+b.seed,q=(r+S)/2;ctx.fillRect(x+Math.cos(a)*q-.8,y+Math.sin(a)*q-.8,1.6,1.6);}
+  ctx.globalCompositeOperation='source-over';
+}
+function drawCivFx(){
+  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';const X=q=>(q-cam.x)*z+CX,Y=q=>(q-cam.y)*z+CY;
+  for(const b of beams){const k=1-b.t/.13,x0=X(b.b.x),y0=Y(b.b.y),x1=X(b.x),y1=Y(b.y);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.strokeStyle=`rgba(${b.c},${.3*Math.min(1,k)})`;ctx.lineWidth=5*b.w+1;ctx.stroke();ctx.strokeStyle=`rgba(255,255,255,${.95*Math.min(1,k)})`;ctx.lineWidth=b.w>2?3.5:1.3;ctx.stroke();}
+  const trail=(tr,c,w)=>{const n=tr.length/2;for(let s=0;s<3;s++){ctx.beginPath();const i0=n*s/3|0,i1=Math.min(n-1,n*(s+1)/3|0);for(let i=i0;i<=i1;i++)i===i0?ctx.moveTo(X(tr[i*2]),Y(tr[i*2+1])):ctx.lineTo(X(tr[i*2]),Y(tr[i*2+1]));ctx.strokeStyle=`rgba(${c},${.18+s*.26})`;ctx.lineWidth=w;ctx.stroke();}};
+  for(const m of missiles){trail(m.tr,m.f?colorOf(m.f.name):'150,240,255',1.2);ctx.drawImage(glow(11000),X(m.x)-7,Y(m.y)-7,14,14);}
+  for(const q of ships){const c=colorOf(q.f.name),x=X(q.x),y=Y(q.y);trail(q.tr,c,1);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(q.vy,q.vx));ctx.fillStyle=`rgb(${c})`;ctx.beginPath();ctx.moveTo(4.5,0);ctx.lineTo(-3,2.6);ctx.lineTo(-3,-2.6);ctx.fill();ctx.restore();}
+  for(const b of bodies)if(b.civ&&b.civ.charge){const o=b.civ.charge.o,k=1-b.civ.charge.t/1.3;ctx.strokeStyle=`rgba(${colorOf(b.civ.name)},${.2+.5*k})`;ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));ctx.lineTo(X(o.x),Y(o.y));ctx.stroke();ctx.setLineDash([]);const g=10+26*k;ctx.drawImage(glow(13000),X(b.x)-g,Y(b.y)-g,g*2,g*2);}
+  for(const a of arks){trail(a.tr,colorOf(a.name),1.5);const x=X(a.x),y=Y(a.y);ctx.drawImage(glow(6000),x-15,y-15,30,30);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(a.vy,a.vx));ctx.fillStyle='#fffbe9';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,3.2);ctx.lineTo(-2,0);ctx.lineTo(-4,-3.2);ctx.fill();ctx.restore();}
+  ctx.globalCompositeOperation='source-over';
+}
+
+/* ============ 预设 ============ */
+function orbit(p,type,r,ang,o){
+  o=o||{};const m=o.m||KIND[type].m,v=Math.sqrt(G*(p.m+m)*r*r/Math.pow(r*r+EPS2,1.5))*(o.f||1)*(o.s||1);
+  return addBody(type,p.x+Math.cos(ang)*r,p.y+Math.sin(ang)*r,p.vx-Math.sin(ang)*v,p.vy+Math.cos(ang)*v,o);
+}
+function disk(p,n,r0,r1,T,m,c,s){
+  n=Math.round(n*cap/POOL);for(let i=0;i<n;i++){const r=Math.sqrt(rnd(r0*r0,r1*r1)),a=rnd(0,TAU),v=Math.sqrt(G*p.m*r*r/Math.pow(r*r+EPS2,1.5))*(s||1);
+    addDeb(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,p.vx-Math.sin(a)*v,p.vy+Math.cos(a)*v,T,m,c);}
+}
+function wipe(){bodies=[];dn=0;shocks=[];flashes=[];waves=[];missiles=[];arks=[];beams=[];ships=[];raid=null;warSeen=false;follow=ghost=null;simT=0;acc=0;tension=0;shake=0;cam.x=cam.y=0;}
+let viewR=520;
+const PRE={
+  solar(){
+    const s=addBody('star',0,0,0,0,{name:'太阳'});
+    [['水星','rock',58,.004,2.1,1],['金星','rock',86,.016,3.3,2],['地球','rock',118,.02,3.5,0],['火星','rock',154,.008,2.7,3],['木星','gas',264,1,10,4],['土星','gas',376,.6,7.4,5],['天王星','gas',500,.15,5.6,6],['海王星','gas',622,.15,5.4,7]]
+      .forEach(([name,t,r,m,R,look])=>{const p=orbit(s,t,r,rnd(0,TAU),{name,m,r:R,look,ks:t==='rock'?.2:.34});if(name==='土星')disk(p,230,9.2,12.4,240,1e-6,1);});
+    disk(s,260,196,220,240,1e-6,0);viewR=500;
+  },
+  three(){ // 切辛纳-蒙哥马利 8 字解，再加微扰
+    const L=225,V=Math.sqrt(G*1000/L),X=.97000436,Y=-.24308753,U=.93240737,W=.86473146,q=()=>1+rnd(-.006,.006);
+    [[X,Y,U/2,W/2],[-X,-Y,U/2,W/2],[0,0,-U,-W]].forEach(([x,y,u,v],i)=>addBody('star',x*L,y*L,u*V*q(),v*V*q(),{name:['甲星','乙星','丙星'][i],r:21,T:[5200,6400,4300][i]}));
+    const c={x:0,y:0,vx:0,vy:0,m:3000};orbit(c,'rock',520,rnd(0,TAU),{name:'宜居行星一',look:0});orbit(c,'rock',660,rnd(0,TAU),{name:'宜居行星二',look:0});
+    orbit(bodies[0],'rock',56,rnd(0,TAU),{name:'近轨行星',look:2,m:.8,ks:.62});viewR=470;
+  },
+  hole(){
+    const h=addBody('bh',0,0,0,0,{m:20000,name:'超大质量黑洞'});disk(h,1050,h.r*2.7,h.r*5.6,3000,.03,2);
+    const r=640,rp=150,a=(r+rp)/2,r0=470,v=Math.sqrt(G*20000*(2/r0-1/a)),L=Math.sqrt(G*20000*2*r*rp/(r+rp)),vt=L/r0,vr=-Math.sqrt(Math.max(0,v*v-vt*vt)),an=2.2,cs=Math.cos(an),sn=Math.sin(an),p=addBody('gas',cs*r0,sn*r0,cs*vr-sn*vt,sn*vr+cs*vt,{name:'气态巨行星',look:4,m:40,r:12});
+    orbit(p,'rock',22,0,{m:.4,r:2.5,name:'冰卫星',look:6});orbit(p,'rock',31,2.4,{m:.3,r:2.2,name:'熔岩卫星',look:3});
+    orbit(h,'rock',760,5.2,{name:'流浪行星',look:2});orbit(h,'star',980,4.1,{m:700,name:'伴星',T:4200,f:.55});viewR=520;
+  },
+  binary(){
+    const m1=1300,m2=1000,d=126,M=m1+m2,v=Math.sqrt(G*M/d);
+    addBody('star',-d*m2/M,0,0,-v*m2/M,{m:m1,name:'蓝巨星',T:9800});addBody('star',d*m1/M,0,0,v*m1/M,{m:m2,name:'橙矮星',T:4300});
+    const c={x:0,y:0,vx:0,vy:0,m:M};orbit(c,'rock',330,1,{name:'环双星行星',look:0});orbit(c,'gas',470,3.6,{name:'外侧巨行星',look:5,m:6,r:9});viewR=300;
+  }
+};
+PRE.civ=()=>{
+  const s=addBody('star',0,0,0,0,{name:'母恒星'});giveCiv(orbit(s,'rock',190,rnd(0,TAU),{name:'曙光星',m:1.5,ks:.7}),'曙光文明');
+  orbit(s,'rock',300,rnd(0,TAU),{name:'邻近行星',look:2,m:.5,r:3.6,ks:.6});orbit(s,'gas',470,rnd(0,TAU),{name:'远方巨行星',look:7,m:3,r:9.5,ks:.5});raid={n:0,t:5};viewR=430;
+};
+const PNAME={civ:'文明保卫战',solar:'太阳系',three:'三体混沌',hole:'黑洞撕裂',binary:'双星并合'};
+/* ============ 文明等级与战争 ============
+   Ⅰ 激光+护盾  Ⅱ +拦截弹/火箭  Ⅲ +行星引擎/稳定场/质量投射器  Ⅳ +戴森云/舰队  Ⅴ +空间跃迁/恒星级射线
+   同名文明视为同一阵营；自卫文明只在被打后还击。 */
+const LV=['','Ⅰ 行星级','Ⅱ 行星系级','Ⅲ 恒星级','Ⅳ 星际级','Ⅴ 星系级'],EM=[0,50,75,100,170,260],NEED=[0,0,45,110,240,480],SHF=[0,.6,.8,1,1.6,2.4],GAIN=[0,.7,.9,1,1.7,2.8];
+const FC=['110,235,220','255,146,84','200,146,255','255,222,110','120,170,255','255,120,165','160,240,120'],facCol={};
+const colorOf=n=>facCol[n]||(facCol[n]=FC[Object.keys(facCol).length%FC.length]);
+let ships=[];
+const COLONY=false; // 殖民总开关：殖民船、占领换主、方舟移民全部受它控制
+const fac=V=>({name:V.name,lvl:V.lvl,war:V.war});
+/* 战争伤害：先耗护盾能量，护盾没了才伤行星 */
+function hurt(b,dmg,f,ang){
+  const V=b.civ;if(!V||b.dead||V.name===f.name)return;V.foe=f.name;V.foeT=25;V.alert=1.2;
+  if(V.e>2){V.e=Math.max(0,V.e-dmg*42/SHF[V.lvl]);V.hit=1;V.ha=ang;setState(b,'护盾承受炮火',.5);Snd.shield();return;}
+  b.integ-=dmg;b.T=Math.min(2100,b.T+dmg*700);setState(b,'地表遭到轰炸',.8);if(b.integ>.04)return;
+  if(!V.ark&&V.lvl>=3)launchArk(b);
+  if(!COLONY&&(f.lvl>=4||Math.random()<.55)){const old=V.name;b.civ=null;b.integ=.6;shock(b.x,b.y,b.r*12,1);flash(b.x,b.y,b.r*6,8000);say(`${f.name}击溃${old}，${b.name}沦为废土`);Snd.crush(.6);credit(f.name,45);}
+  else if(COLONY&&(f.lvl>=4||Math.random()<.55)){const old=V.name;giveCiv(b,f.name,30,Math.max(1,f.lvl-1),f.war);b.integ=.6;b.T=Math.min(b.T,900);shock(b.x,b.y,b.r*12,1);flash(b.x,b.y,b.r*6,8000);say(`${f.name}攻占${b.name}，${old}沦陷`);Snd.born();credit(f.name,45);}
+  else{b.civ=null;b.sa=rnd(0,TAU);shatter(b,b,`${b.name}在${f.name}的炮火中化为碎片`);credit(f.name,30);}
+}
+function credit(n,x){for(const b of bodies)if(b.civ&&b.civ.name===n)b.civ.xp+=x;}
+function setLevel(b,l){const V=b.civ;V.lvl=l;V.xp=NEED[l];V.e=EM[l];}
+function strike(b,h){
+  const V=b.civ;V.atk-=h;V.foeT=Math.max(0,V.foeT-h);
+  if(V.charge){V.charge.t-=h;const o=V.charge.o;setState(b,'射线充能',.3);if(o.dead||!o.civ||o.civ.name===V.name){V.charge=null;return;}
+    if(V.charge.t<=0){V.charge=null;beams.push({b,x:o.x,y:o.y,w:3.2,t:-.3,c:colorOf(V.name)});flash(o.x,o.y,o.r*9,12000);shock(o.x,o.y,o.r*13,1);shake=Math.min(1,shake+.4);Snd.crush(.8);hurt(o,1.5,fac(V),Math.atan2(b.y-o.y,b.x-o.x));}return;}
+  if(V.atk>0)return;V.atk=.5;
+  let o=null,bd=[0,240,420,900,1600,3000][V.lvl];
+  for(const q of bodies)if(q.civ&&!q.dead&&q.civ.name!==V.name&&(V.war||(V.foeT>0&&q.civ.name===V.foe))){const d=Math.hypot(q.x-b.x,q.y-b.y);if(d<bd){bd=d;o=q;}}
+  if(!o){ // 无仗可打：扩张派开拓无主行星
+    if(COLONY&&V.war&&V.lvl>=2&&V.e>EM[V.lvl]*.75&&arks.length<6&&(V.col-=.5)<=0){const g=bodies.filter(q=>(q.type==='rock'||q.type==='gas')&&!q.civ&&!q.dead&&q.integ>.9&&q.near<.85&&q.T<1200&&!arks.some(a=>a.goal===q)).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];
+      if(g){V.col=9;V.e-=EM[V.lvl]*.35;const a=Math.atan2(g.y-b.y,g.x-b.x);arks.push({x:b.x+Math.cos(a)*(b.r+5),y:b.y+Math.sin(a)*(b.r+5),vx:b.vx+Math.cos(a)*80,vy:b.vy+Math.sin(a)*80,name:V.name,kills:0,from:b,goal:g,t:0,tr:[],ark:true,colony:true,lvl:V.lvl,war:V.war});say(`${V.name}派出殖民船，前往${g.name}`);Snd.ark();}}
+    return;
+  }
+  if(V.e<EM[V.lvl]*.42)return;
+  const opt=['rocket'];if(V.lvl>=3)opt.push('slug');if(V.lvl>=4&&ships.length<36)opt.push('fleet','fleet');if(V.lvl>=5)opt.push('ray','ray');
+  const w=pick(opt),tag=V.war?'进攻':'自卫反击',a=Math.atan2(o.y-b.y,o.x-b.x);
+  if(!V.declared||V.declared!==o.civ.name){V.declared=o.civ.name;say(V.war?`${V.name}向${o.civ.name}宣战`:`${V.name}遭到攻击，开始反击${o.civ.name}`);Snd.alarm();}
+  if(w==='rocket'){for(let i=0;i<=V.lvl;i++){const q=a+rnd(-.8,.8);missiles.push({x:b.x+Math.cos(q)*(b.r+3),y:b.y+Math.sin(q)*(b.r+3),vx:b.vx+Math.cos(q)*130,vy:b.vy+Math.sin(q)*130,t:o,c:b,f:fac(V),life:9,tr:[]});}V.e-=2.2*(V.lvl+1);V.atk=2.6;setState(b,tag+'：导弹',1.2);Snd.launch();}
+  else if(w==='slug'){const R=shieldR(b)+5,X=b.x+Math.cos(a)*R,Y=b.y+Math.sin(a)*R,v=aimAt(X,Y,190,o);V.atk=3;if(!v)return;for(let i=0;i<2;i++){const s=addBody('ast',X-Math.sin(a)*(i*7-3),Y+Math.cos(a)*(i*7-3),v[0]+rnd(-2,2),v[1]+rnd(-2,2),{name:V.name+'质量弹'});if(s){s.own=fac(V);s.T=1500;}}accel(bodies);V.e-=14;flash(X,Y,12,9000);setState(b,tag+'：质量投射',1.2);Snd.crush(.2);}
+  else if(w==='fleet'){for(let i=0;i<5;i++){const q=a+(i-2)*.35;ships.push({x:b.x+Math.cos(q)*(b.r+8),y:b.y+Math.sin(q)*(b.r+8),vx:b.vx+Math.cos(q)*70,vy:b.vy+Math.sin(q)*70,f:fac(V),t:o,hp:3+V.lvl,life:40,cd:rnd(0,.5),ph:i*TAU/5,tr:[]});}V.e-=EM[V.lvl]*.27;V.atk=8;setState(b,tag+'：舰队出击',1.5);say(`${V.name}舰队驶向${o.name}`);Snd.engine();}
+  else{V.charge={o,t:1.3};V.e-=80;V.atk=7;say(`${V.name}启动恒星级射线`);Snd.engine();}
+}
+/* 点防御：打掉来袭导弹与敌舰 */
+function pointDefense(b,h){
+  const V=b.civ,R=66+V.lvl*13;if((V.pd-=h)>0||V.e<3)return;let hit=null,bd=R;
+  for(const m of missiles)if(m.t===b&&m.f){const d=Math.hypot(m.x-b.x,m.y-b.y);if(d<bd){bd=d;hit=m;}}
+  if(!hit)for(const s of ships)if(s.f.name!==V.name&&(V.war||s.t===b)){const d=Math.hypot(s.x-b.x,s.y-b.y);if(d<bd){bd=d;hit=s;}}
+  if(!hit)return;V.pd=[0,.62,.42,.3,.19,.11][V.lvl];V.e-=.7;V.alert=1.2;beam(b,hit.x,hit.y,.8);setState(b,'点防御开火',.4);Snd.laser();
+  if(hit.hp!==undefined)hit.hp-=1;else if(Math.random()<.72)hit.life=0;
+}
+function shipStep(h){
+  for(let i=ships.length;i--;){
+    const s=ships[i];s.life-=h;s.cd-=h;
+    if(s.hp<=0||s.life<=0){flash(s.x,s.y,14,7000);if(s.hp<=0){shock(s.x,s.y,24,.5);Snd.crush(.12);}ships.splice(i,1);continue;}
+    if(s.t.dead||!s.t.civ||s.t.civ.name===s.f.name){let o=null,bd=1e9;for(const b of bodies)if(b.civ&&!b.dead&&b.civ.name!==s.f.name&&(s.f.war||b.civ.name===s.foe)){const d=Math.hypot(b.x-s.x,b.y-s.y);if(d<bd){bd=d;o=b;}}if(!o){s.life=Math.min(s.life,1.5);continue;}s.t=o;}
+    const o=s.t;s.foe=o.civ.name;s.ph+=h*1.1;const Q=o.r+26,gx=o.x+Math.cos(s.ph)*Q,gy=o.y+Math.sin(s.ph)*Q,X=gx-s.x,Y=gy-s.y,d=Math.hypot(X,Y)+.01,v=Math.min(185,d*3);
+    let wx=o.vx+X/d*v,wy=o.vy+Y/d*v;for(const b of bodies)if(b.m>300){const x=s.x-b.x,y=s.y-b.y,q=Math.hypot(x,y)+.01,z0=Math.max(b.r*3,55);if(q<z0){const k=(1-q/z0)*400;wx+=x/q*k-y/q*k*.6;wy+=y/q*k+x/q*k*.6;}if(q<b.r)s.hp=0;}
+    const ax=wx-s.vx,ay=wy-s.vy,w=Math.hypot(ax,ay)+.01,k=Math.min(w,520*h);s.vx+=ax/w*k;s.vy+=ay/w*k;s.x+=s.vx*h;s.y+=s.vy*h;s.tr.push(s.x,s.y);if(s.tr.length>40)s.tr.splice(0,2);
+    if(s.cd<=0){let e=null,bd=60;for(const q of ships)if(q.f.name!==s.f.name){const D=Math.hypot(q.x-s.x,q.y-s.y);if(D<bd){bd=D;e=q;}}
+      if(e){s.cd=.45;e.hp-=1;beams.push({b:s,x:e.x,y:e.y,w:.4,t:0,c:colorOf(s.f.name)});}
+      else if(Math.hypot(o.x-s.x,o.y-s.y)<Q+22){s.cd=.55;beams.push({b:s,x:o.x,y:o.y,w:.4,t:0,c:colorOf(s.f.name)});Snd.laser();hurt(o,.045,s.f,Math.atan2(s.y-o.y,s.x-o.x));}}
+  }
+}
+/* Ⅴ级：整颗行星空间跃迁到最安全的恒星轨道 */
+function jump(b,bad){
+  let best=null,bs=-1;const st=bodies.filter(s=>s.type==='star'&&s!==bad&&!s.dead);
+  for(let i=0;i<40;i++){const s=st.length?pick(st):null,R=s?rnd(150,420):rnd(350,600),a=rnd(0,TAU),c=s||bad,x=c.x+Math.cos(a)*R,y=c.y+Math.sin(a)*R;let m=1e9;for(const o of bodies)if(o!==b&&o!==s)m=Math.min(m,Math.hypot(o.x+o.vx*1.2-x,o.y+o.vy*1.2-y)/(1+Math.cbrt(o.m)*.12));if(m>bs){bs=m;best={s,x,y,a,R};}}
+  if(!best)return;const V=b.civ;flash(b.x,b.y,b.r*8,14000);shock(b.x,b.y,b.r*12,1);b.x=best.x;b.y=best.y;b.tn=0;
+  if(best.s){const v=Math.sqrt(G*best.s.m/best.R);b.vx=best.s.vx-Math.sin(best.a)*v;b.vy=best.s.vy+Math.cos(best.a)*v;}else{b.vx*=.3;b.vy*=.3;}
+  flash(b.x,b.y,b.r*8,14000);wave(b.x,b.y,.35);V.e-=95;V.jcd=16;V.evade=null;V.threats=[];thinkT=0;accel(bodies);setState(b,'空间跃迁',2);say(`${V.name}带着整颗行星跃迁，躲开${bad.name}`);Snd.ark();
+}
+let warSeen=false;
+function victory(){
+  const n=new Set(bodies.filter(b=>b.civ).map(b=>b.civ.name));for(const a of arks)n.add(a.name);
+  if(n.size>1&&bodies.some(b=>b.civ&&b.civ.war))warSeen=true;else if(n.size===1&&warSeen){warSeen=false;say(`${[...n][0]}统一了这片星域`);Snd.born();}else if(!n.size)warSeen=false;
+}
+PRE.war=()=>{
+  const s=addBody('star',0,0,0,0,{name:'争夺之星',m:1300,T:6400});
+  const L=[['赤焰星','赤焰帝国',150,3,true],['苍澜星','苍澜联邦',245,4,false],['紫极星','紫极霸权',345,3,true],['金穗星','金穗同盟',455,4,false]];let a=rnd(0,TAU);const lv=[3,3,4,4].sort(()=>Math.random()-.5);L.forEach((q,i)=>q[3]=lv[i]); // 每局随机强弱
+  L.forEach(([p,n,r,l,w])=>{a+=rnd(1.2,2.2);giveCiv(orbit(s,'rock',r,a,{name:p,m:1.2,ks:.6}),n,EM[l],l,w);});
+  [['荒芜星',198,2],['沙海星',295,3],['冰原星',400,6]].forEach(([n,r,k])=>orbit(s,'rock',r,rnd(0,TAU),{name:n,look:k,m:.3,r:3.2,ks:.5}));viewR=440;
+};PNAME.war='星际战争';
+
+function load(k){wipe();PRE[k]();accel(bodies);fit(viewR,true);say(PNAME[k]);}
+
+/* ============ 相机与画布 ============ */
+const cv=$('cv'),ctx=cv.getContext('2d',{alpha:false});
+let W=0,Hh=0,DPR=1,qual=1,CX=0,CY=0,availH=300,z=1;
+const cam={x:0,y:0,z:.5,tz:.5,vx:0,vy:0};
+function resize(){
+  W=innerWidth;Hh=innerHeight;DPR=Math.min(devicePixelRatio||1,3)*qual;cv.width=Math.round(W*DPR);cv.height=Math.round(Hh*DPR);
+  const t=$('top').getBoundingClientRect(),d=$('dock').getBoundingClientRect();availH=Math.max(100,d.top-t.bottom);CX=W/2;CY=t.bottom+availH/2;
+  $('card').style.top=t.bottom+8+'px';$('msg').style.bottom=Hh-d.top+16+'px';$('msg').style.maxWidth=W-120+'px';$('fit').style.top=d.top-50+'px';$('sheet').style.bottom=Hh-d.top+7+'px';$('sheet').style.maxHeight=d.top-16+'px';
+}
+function fit(r,snap){
+  if(!r){ // 以总质心为中心，框住大部分天体
+    let M=0,x=0,y=0;for(const b of bodies){M+=b.m;x+=b.x*b.m;y+=b.y*b.m;}if(!M){cam.x=cam.y=0;cam.tz=.5;return;}
+    x/=M;y/=M;const ds=bodies.map(b=>Math.hypot(b.x-x,b.y-y)).sort((a,b)=>a-b);r=Math.max(120,(ds[Math.floor((ds.length-1)*.9)]||0)*1.12);cam.x=x;cam.y=y;follow=ghost=null;
+  }
+  cam.tz=clamp(Math.min(W/2,availH/2+20)/r,.03,8);if(snap)cam.z=cam.tz;
+}
+/* ---- 黑体色表：暗红 → 橙 → 黄 → 白 → 蓝白 ---- */
+const STOP=[[500,42,5,9],[900,104,12,16],[1500,196,42,20],[2300,255,98,26],[3400,255,150,44],[4800,255,206,98],[6300,255,240,204],[8500,255,255,255],[14000,190,212,255],[26000,160,190,255]];
+function bb(T){for(let i=1;i<STOP.length;i++)if(T<STOP[i][0]||i===STOP.length-1){const a=STOP[i-1],b=STOP[i],t=clamp((T-a[0])/(b[0]-a[0]),0,1);return[1,2,3].map(k=>Math.round(lerp(a[k],b[k],t)));}}
+const NB=22,BT=Array.from({length:NB},(_,i)=>500*Math.pow(28,i/(NB-1))),BC=BT.map(t=>bb(t).join()),LB=(NB-1)/Math.log(28);
+const COLD=['150,138,124','206,180,142','120,70,62','170,118,84']; // 第 4 种为陨石带碎屑
+const glowCache={};
+function glow(T){
+  const i=clamp(Math.round(Math.log(Math.max(500,T)/500)*LB),0,NB+3);if(glowCache[i])return glowCache[i];
+  const c=bb(500*Math.pow(28,i/(NB-1))).join(),s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,`rgba(${c},.95)`);g.addColorStop(.18,`rgba(${c},.55)`);g.addColorStop(.45,`rgba(${c},.14)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,128,128);return glowCache[i]=s;
+}
+/* ---- 行星贴图：程序生成 ---- */
+const LOOK=[['#2b6f94','#4e9a63','#dfe9ea',0],['#8f867c','#6d655d','#b0a79b',0],['#d9b678','#c49a5c','#efdcb0',0],['#b4583a','#8d3f2a','#d98a63',0],['#d8b88e','#a8744c','#f0dfc2',1],['#e0cb9a','#bfa06a','#f1e6c6',1],['#9ed3d9','#83bfca','#c9ecee',1],['#4a6fd0','#3454ac','#7f9ff0',1]];
+const texCache={};
+function tex(b){
+  const L=b.type==='ast'?1:b.look||(b.type==='gas'?4:0),key=L+'|'+(b.type==='gas')+'|'+(b.id%5);if(texCache[key])return texCache[key];
+  const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),c=LOOK[L];x.beginPath();x.arc(64,64,63,0,TAU);x.clip();x.fillStyle=c[0];x.fillRect(0,0,128,128);
+  if(b.type==='gas')for(let y=0;y<128;){const h=rnd(5,17);x.fillStyle=pick(c.slice(0,3));x.globalAlpha=.75;x.fillRect(0,y,128,h);y+=h;}
+  else for(let i=0;i<(L===0?20:42);i++){x.fillStyle=c[1+(Math.random()<.28)];x.globalAlpha=L===0?.85:.5;x.beginPath();x.ellipse(rnd(0,128),rnd(0,128),rnd(4,L===0?26:14),rnd(3,L===0?14:11),rnd(0,3),0,TAU);x.fill();}
+  return texCache[key]=s;
+}
+const shade=(()=>{const s=document.createElement('canvas');s.width=s.height=128;const x=s.getContext('2d'),g=x.createRadialGradient(100,64,8,84,64,86);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(2,3,10,.93)');x.fillStyle=g;x.beginPath();x.arc(64,64,64.5,0,TAU);x.fill();return s;})(); // 光源在 +x 方向
+const STARS=Array.from({length:380},()=>({x:Math.random(),y:Math.random(),p:rnd(.02,.13),s:Math.random()<.12?rnd(1.3,2):rnd(.6,1.2),a:rnd(.25,.9),c:pick(['255,255,255','255,226,196','196,214,255'])}));
+/* ---- 引力透镜：薄透镜方程，主像 θ=(β+√(β²+4θE²))/2 ---- */
+let lens=[];
+function setLens(){lens=[];for(const b of bodies)if(compact(b)){const x=(b.x-cam.x)*z+CX,y=(b.y-cam.y)*z+CY,e=b.type==='bh'?Math.max(b.r*z*2.7,9):Math.max(b.r*z*2.4,6);if(x>-e*6&&x<W+e*6&&y>-e*6&&y<Hh+e*6)lens.push({x,y,e});}}
+let QX=0,QY=0,QM=1;
+function bend(x,y){
+  QX=x;QY=y;QM=1;
+  for(const l of lens){const X=QX-l.x,Y=QY-l.y,d=Math.sqrt(X*X+Y*Y)+.01;if(d>l.e*9)continue;const f=(1+Math.sqrt(1+4*l.e*l.e/(d*d)))/2,k=1+(f-1)*clamp((l.e*9-d)/(l.e*3),0,1);QX=l.x+X*k;QY=l.y+Y*k;QM=Math.max(QM,k);}
+}
+/* 引力波对屏幕点的四极形变 */
+function ripple(x,y){
+  let ox=0,oy=0;for(const w of waves){const X=x-((w.x-cam.x)*z+CX),Y=y-((w.y-cam.y)*z+CY),d=Math.sqrt(X*X+Y*Y)+.01,R=w.t*WV*Math.max(z,.35),L=44+R*.05,q=(d-R)/L;if(q>1.6||q<-4)continue;
+    const env=Math.exp(-(q<0?q*q*.22:q*q*2))*w.a*(1-w.t/w.life),A=env*20*Math.sin(q*4.2)*(.65+.35*Math.cos(2*Math.atan2(Y,X)-w.t*5));ox+=X/d*A;oy+=Y/d*A;}
+  RXo=ox;RYo=oy;
+}
+let RXo=0,RYo=0;
+function drawSky(){
+  const m=60,w=W+m*2,h=Hh+m*2,nS=W<700?270:380;ctx.lineCap='round';
+  for(let i=0;i<nS;i++){
+    const s=STARS[i];let x=((s.x*w-cam.x*s.p*.6)%w+w)%w-m,y=((s.y*h-cam.y*s.p*.6)%h+h)%h-m;
+    if(waves.length){ripple(x,y);x+=RXo;y+=RYo;}
+    bend(x,y);
+    if(QM>1.12){ // 靠近透镜：沿切向拉成弧，并画出对侧的次像
+      let l=lens[0],bd=1e9;for(const q of lens){const d=Math.hypot(QX-q.x,QY-q.y)/q.e;if(d<bd){bd=d;l=q;}}
+      const r=Math.hypot(QX-l.x,QY-l.y),a=Math.atan2(QY-l.y,QX-l.x),be=Math.max(.5,Math.hypot(x-l.x,y-l.y)),sp=Math.min(1,s.s*.75/be);
+      ctx.strokeStyle=`rgba(${s.c},${Math.min(1,s.a*1.2)})`;ctx.lineWidth=s.s;ctx.beginPath();ctx.arc(l.x,l.y,r,a-sp,a+sp);ctx.stroke();
+      const r2=l.e*l.e/r;if(r2>l.e*.42){ctx.strokeStyle=`rgba(${s.c},${s.a*.45})`;ctx.beginPath();ctx.arc(l.x,l.y,r2,a+Math.PI-sp*.7,a+Math.PI+sp*.7);ctx.stroke();}
+    }else{ctx.fillStyle=`rgba(${s.c},${s.a})`;ctx.fillRect(QX-s.s/2,QY-s.s/2,s.s,s.s);}
+  }
+}
+/* ---- 时空曲率网格 ---- */
+const GX=new Float32Array(9000),GY=new Float32Array(9000),GD=new Float32Array(9000),GS=new Uint8Array(9000);
+function drawGrid(){
+  const want=W<700?25:32,sp=Math.pow(2,Math.ceil(Math.log2(want/z*.72))),px=sp*z,m=3;
+  let nx=Math.ceil(W/px)+m*2+1,ny=Math.ceil(Hh/px)+m*2+1;const x0=Math.floor((cam.x-CX/z)/sp)*sp-m*sp,y0=Math.floor((cam.y-CY/z)/sp)*sp-m*sp;if(nx*ny>9000)return;
+  const ws=[];for(const b of bodies)if(b.m>.25)ws.push([(b.x-cam.x)*z+CX,(b.y-cam.y)*z+CY,Math.pow(b.m,.42)*2.9*Math.pow(z,.62),Math.max(b.r*z*1.3,7)]);
+  for(let j=0,i=0;j<ny;j++)for(let k=0;k<nx;k++,i++){
+    const X=(x0+k*sp-cam.x)*z+CX,Y=(y0+j*sp-cam.y)*z+CY;let ox=0,oy=0,dep=0;
+    for(const w of ws){const a=w[0]-X,b=w[1]-Y,d=Math.sqrt(a*a+b*b)+.01,q=w[2]*w[2]/(d+w[3]),pull=Math.min(d*.72,q);ox+=a/d*pull;oy+=b/d*pull;dep+=w[2]*w[2]/(d+w[3]*2.2);}
+    dep=Math.min(dep,70);let sx=X+ox,sy=Y+oy+dep*.34;
+    if(waves.length){ripple(sx,sy);sx+=RXo;sy+=RYo;dep+=Math.hypot(RXo,RYo)*2.2;}
+    GS[i]=0;for(const l of lens)if(Math.hypot(sx-l.x,sy-l.y)<l.e*.5)GS[i]=1;
+    bend(sx,sy);GX[i]=QX;GY[i]=QY;GD[i]=dep;
+  }
+  const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()];
+  const seg=(a,b)=>{if(GS[a]&&GS[b])return;const p=P[clamp((GD[a]+GD[b])/2/13|0,0,3)];p.moveTo(GX[a],GY[a]);p.lineTo(GX[b],GY[b]);};
+  for(let j=0,i=0;j<ny;j++)for(let k=0;k<nx;k++,i++){if(k<nx-1)seg(i,i+1);if(j<ny-1)seg(i,i+nx);}
+  ctx.lineWidth=.8;[.075,.13,.21,.32].forEach((a,i)=>{ctx.strokeStyle=`rgba(${i>2?'186,168,255':'138,146,214'},${a})`;ctx.stroke(P[i]);});
+}
+function drawTrails(){
+  ctx.lineWidth=1.2;
+  for(const b of bodies){
+    if(b.tn<2)continue;const c=b.type==='star'||b.type==='ns'?bb(b.T).join():b.type==='bh'?'186,160,255':b.T>1200?bb(b.T).join():['120,190,220','170,160,150','226,196,140','220,130,100','226,190,146','230,212,160','160,220,226','120,150,240'][b.look||(b.type==='gas'?4:0)];
+    const B=6,n=b.tn;for(let q=0;q<B;q++){const s=n*q/B|0,e=n*(q+1)/B|0;ctx.beginPath();for(let i=s;i<=Math.min(e,n-1);i++){const k=((b.th-n+i)%TN+TN)%TN,X=(b.tr[k*2]-cam.x)*z+CX,Y=(b.tr[k*2+1]-cam.y)*z+CY;i===s?ctx.moveTo(X,Y):ctx.lineTo(X,Y);}
+      if(q===B-1)ctx.lineTo((b.x-cam.x)*z+CX,(b.y-cam.y)*z+CY);ctx.strokeStyle=`rgba(${c},${.5*Math.pow((q+1)/B,1.4)})`;ctx.stroke();}
+  }
+}
+function drawDebris(){
+  const P=new Array(NB+4),w=clamp(z*1.5,1.05,2.6),kv=.03*z,fx=cam.vx,fy=cam.vy;
+  for(let i=0;i<dn;i++){
+    const x=(dx[i]+du[i]*acc-cam.x)*z+CX,y=(dy[i]+dv[i]*acc-cam.y)*z+CY;if(x<-20||x>W+20||y<-20||y>Hh+20)continue;
+    const T=dT[i],k=T<560?NB+dc[i]:clamp(Math.log(T/500)*LB|0,0,NB-1),p=P[k]||(P[k]=new Path2D());
+    let ux=(du[i]-fx)*kv,uy=(dv[i]-fy)*kv;const l=Math.sqrt(ux*ux+uy*uy);if(l>17){ux*=17/l;uy*=17/l;}else if(l<.6){ux=.6;uy=0;}
+    p.moveTo(x,y);p.lineTo(x-ux,y-uy);
+  }
+  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(let k=0;k<NB+4;k++){const p=P[k];if(!p)continue;const c=k<NB?BC[k]:COLD[k-NB];
+    if(k<NB&&k>3){ctx.lineWidth=w*4.5;ctx.strokeStyle=`rgba(${c},${.05+k*.004})`;ctx.stroke(p);}
+    ctx.lineWidth=w;ctx.strokeStyle=`rgba(${c},${k<NB?.46+k*.016:.55})`;ctx.stroke(p);}
+  ctx.globalCompositeOperation='source-over';
+}
+const MINPX={ast:1.6,rock:2.8,gas:4.2,star:6,ns:3,bh:5};
+const pxr=b=>Math.max(b.r*z,MINPX[b.type]*Math.min(1.2,.8+z));
+function drawBody(b,t){
+  const x=(b.x+b.vx*acc-cam.x)*z+CX,y=(b.y+b.vy*acc-cam.y)*z+CY,r=pxr(b),pad=r*7+40;if(x<-pad||x>W+pad||y<-pad||y>Hh+pad)return;
+  if(b.type==='bh'){
+    const L=b.lum;ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(x,y,r,x,y,r*4.6);g.addColorStop(0,`rgba(255,190,120,${.34+L*.25})`);g.addColorStop(.3,`rgba(255,120,60,${.1+L*.12})`);g.addColorStop(1,'rgba(120,60,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4.6,0,TAU);ctx.fill();
+    if(L>.25){ // 吸积旺盛时的喷流
+      const A=Math.min(1,L)*.32,len=r*(9+4*L);for(const s of[-1,1]){const j=ctx.createLinearGradient(x,y,x,y+s*len);j.addColorStop(0,`rgba(190,205,255,${A})`);j.addColorStop(1,'rgba(120,130,255,0)');ctx.fillStyle=j;ctx.beginPath();ctx.moveTo(x-r*.22,y);ctx.lineTo(x-r*.75,y+s*len);ctx.lineTo(x+r*.75,y+s*len);ctx.lineTo(x+r*.22,y);ctx.fill();}}
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,r*1.42,0,TAU);ctx.fill();
+    ctx.globalCompositeOperation='lighter';
+    for(const[w,a]of[[r*.34,.13],[Math.max(1.2,r*.07),.95]]){const q=ctx.createLinearGradient(x-r*1.5,y,x+r*1.5,y);q.addColorStop(0,`rgba(255,250,238,${a})`);q.addColorStop(1,`rgba(255,150,70,${a*.62})`);ctx.strokeStyle=q;ctx.lineWidth=w;ctx.beginPath();ctx.arc(x,y,r*1.5,0,TAU);ctx.stroke();} // 光子环，左侧多普勒增亮
+    ctx.globalCompositeOperation='source-over';return;
+  }
+  if(b.type==='star'||b.type==='ns'){
+    ctx.save();ctx.translate(x,y);ctx.globalCompositeOperation='lighter';const ns=b.type==='ns',G2=r*(ns?6.5:3.5)*(1+.03*Math.sin(t*2+b.seed))*(1+b.lum*.2);ctx.drawImage(glow(b.T),-G2,-G2,G2*2,G2*2);
+    if(ns){ctx.rotate(b.spin*.25);for(const s of[-1,1]){const j=ctx.createLinearGradient(0,0,s*r*11,0);j.addColorStop(0,'rgba(190,210,255,.5)');j.addColorStop(1,'rgba(140,170,255,0)');ctx.fillStyle=j;ctx.beginPath();ctx.moveTo(0,-r*.2);ctx.lineTo(s*r*11,-r*1.1);ctx.lineTo(s*r*11,r*1.1);ctx.lineTo(0,r*.2);ctx.fill();}}
+    ctx.globalCompositeOperation='source-over';ctx.rotate(b.sa);ctx.scale(b.str,1/Math.sqrt(b.str));const c=bb(b.T),g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.5,`rgb(${c.map(v=>Math.round(lerp(v,255,.55)))})`);g.addColorStop(.9,`rgb(${c})`);g.addColorStop(1,`rgba(${c},.75)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();ctx.restore();return;
+  }
+  // 行星：贴图 + 朝向最亮恒星的明暗 + 高温自发光
+  let lx=-1,ly=-.6,best=0;for(const s of bodies)if(s.type==='star'){const d=(s.x-b.x)**2+(s.y-b.y)**2,q=s.m/d;if(q>best){best=q;lx=s.x-b.x;ly=s.y-b.y;}}
+  const hot=clamp((b.T-700)/2600,0,1);ctx.save();ctx.translate(x,y);
+  if(hot>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=hot;const q=r*3.6;ctx.drawImage(glow(b.T),-q,-q,q*2,q*2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+  ctx.rotate(b.sa);ctx.scale(b.str,1/Math.sqrt(b.str));ctx.rotate(-b.sa);
+  ctx.save();ctx.rotate(b.type==='gas'?.35:b.spin);ctx.drawImage(tex(b),-r,-r,r*2,r*2);ctx.restore();
+  ctx.save();ctx.rotate(Math.atan2(ly,lx));ctx.globalAlpha=1-hot*.7;ctx.drawImage(shade,-r-.4,-r-.4,r*2+.8,r*2+.8);ctx.restore();
+  if(hot>0||b.integ<.98){const T=Math.max(b.T,1500+2600*(1-b.integ));ctx.globalAlpha=clamp(Math.max(hot*.85,(1-b.integ)*.9),0,1);ctx.fillStyle=`rgb(${bb(T)})`;ctx.globalCompositeOperation='lighter';ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fill();}
+  ctx.restore();
+}
+function drawFx(){
+  ctx.globalCompositeOperation='lighter';
+  for(const s of shocks){const k=s.t/s.life,r=s.max*z*(1-Math.pow(1-k,2.6)),x=(s.x-cam.x)*z+CX,y=(s.y-cam.y)*z+CY,a=Math.pow(1-k,1.7)*s.a;if(r<1)continue;
+    ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.strokeStyle=`rgba(255,196,130,${a*.18})`;ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle=`rgba(255,232,206,${a*.8})`;ctx.lineWidth=1.3;ctx.stroke();}
+  for(const f of flashes){const k=f.t/f.life,s=Math.max(12,f.s*z)*(.6+k*.7),x=(f.x-cam.x)*z+CX,y=(f.y-cam.y)*z+CY;ctx.globalAlpha=Math.pow(1-k,1.8)*.95;ctx.drawImage(glow(f.T),x-s,y-s,s*2,s*2);ctx.globalAlpha=1;}
+  for(const w of waves){const x=(w.x-cam.x)*z+CX,y=(w.y-cam.y)*z+CY,R=w.t*WV*Math.max(z,.35);
+    for(let i=0;i<4;i++){const r=R-i*26*(1+R*.0012);if(r<2)continue;const a=(1-w.t/w.life)*w.a*(.34-.07*i);ctx.beginPath();ctx.ellipse(x,y,r*(1+.03*Math.sin(w.t*7+i)),r*(1-.03*Math.sin(w.t*7+i)),w.t*.7,0,TAU);ctx.strokeStyle=`rgba(178,166,255,${clamp(a,0,1)})`;ctx.lineWidth=1.4;ctx.stroke();}}
+  ctx.globalCompositeOperation='source-over';
+}
+
+/* ============ 弹弓与轨道预测 ============ */
+let tool='sling',kind='rock',sling=null;const kt=()=>kind==='civ'?'rock':kind==='belt'?'ast':kind; // 文明以岩石行星为载体
+const SK=.42; // 每单位拉距换算的速度
+function slingVel(){return[(sling.x0-sling.x1)*SK,(sling.y0-sling.y1)*SK];}
+function predict(){
+  // 复制当前全部天体做真实 N 体快进，包含新天体对其他天体的反作用
+  const K=KIND[kt()],[vx,vy]=slingVel(),s=bodies.map(b=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,m:b.m,r:b.r,ax:0,ay:0,t:b.type,n:b.name,civ:!!b.civ})),me={x:sling.x0,y:sling.y0,vx,vy,m:K.m,r:K.r,ax:0,ay:0};s.push(me);
+  const N=s.length,h=1/75,steps=N>30?330:620,out=[me.x,me.y];let end='',n0=null;accel(s);
+  for(let i=0;i<steps&&!end;i++){
+    for(const b of s){b.vx+=b.ax*h/2;b.vy+=b.ay*h/2;b.x+=b.vx*h;b.y+=b.vy*h;}accel(s);for(const b of s){b.vx+=b.ax*h/2;b.vy+=b.ay*h/2;}
+    for(let j=0;j<N-1;j++){const o=s[j],d=Math.hypot(o.x-me.x,o.y-me.y);
+      if(d<(o.t==='bh'?o.r+me.r*.35:(o.r+me.r)*.92)){end=o.civ?'撞向'+o.n+'，对方会自卫':'撞上'+o.n;break;}
+      if(!n0&&K.k&&o.m>K.m*4&&d<K.k*K.r*Math.cbrt(o.m/K.m))n0={i:out.length,n:o.n};}
+    if(i%3===2)out.push(me.x,me.y);
+  }
+  return{out,end,n0};
+}
+function drawSling(){
+  const K=KIND[kt()],p=predict(),X=q=>(q-cam.x)*z+CX,Y=q=>(q-cam.y)*z+CY,o=p.out,n=o.length/2;
+  for(let i=1;i<n;i++){const red=p.n0&&i*2>=p.n0.i;ctx.fillStyle=red?`rgba(255,110,70,${.95-.6*i/n})`:`rgba(233,230,223,${.9-.75*i/n})`;const s=i%4?1.5:2.4;ctx.fillRect(X(o[i*2])-s/2,Y(o[i*2+1])-s/2,s,s);}
+  const x0=X(sling.x0),y0=Y(sling.y0),x1=X(sling.x1),y1=Y(sling.y1);
+  ctx.strokeStyle='rgba(255,176,87,.9)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(x1,y1,15,0,TAU);ctx.stroke();
+  const a=Math.atan2(y0-y1,x0-x1),L=clamp(Math.hypot(x0-x1,y0-y1)*.4,14,60),ex=x0+Math.cos(a)*L,ey=y0+Math.sin(a)*L;ctx.strokeStyle='#e9e6df';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(ex,ey);ctx.lineTo(ex-Math.cos(a-.45)*7,ey-Math.sin(a-.45)*7);ctx.moveTo(ex,ey);ctx.lineTo(ex-Math.cos(a+.45)*7,ey-Math.sin(a+.45)*7);ctx.stroke();
+  const f={type:kt(),id:1,r:K.r,x:sling.x0,y:sling.y0,vx:0,vy:0,T:K.T,look:0,str:1,sa:0,integ:1,lum:0,seed:0,spin:0};drawBody(f,0);
+  if(p.end){const q=n-1,ex2=X(o[q*2]),ey2=Y(o[q*2+1]);ctx.strokeStyle='#ff6e46';ctx.beginPath();ctx.moveTo(ex2-5,ey2-5);ctx.lineTo(ex2+5,ey2+5);ctx.moveTo(ex2+5,ey2-5);ctx.lineTo(ex2-5,ey2+5);ctx.stroke();}
+  const v=slingVel(),t1=`${(Math.hypot(v[0],v[1])*KMS).toFixed(1)} km/s`,t2=p.n0?'将被'+p.n0.n+'撕裂':p.end||'';
+  ctx.font='600 13px '+getComputedStyle(document.body).fontFamily;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(5,6,10,.85)';
+  const tx=clamp(x0,70,W-70),ty=y0<y1?y0-34:y0+40; // 标在手指反方向，不被挡住
+  ctx.strokeText(t1,tx,ty);ctx.fillStyle='#e9e6df';ctx.fillText(t1,tx,ty);if(t2){ctx.strokeText(t2,tx,ty+18);ctx.fillStyle='#ff9a78';ctx.fillText(t2,tx,ty+18);}
+}
+function spawn(x,y,vx,vy){
+  if(kind==='belt'){spawnBelt(x,y,vx,vy);say('陨石带已放出');return;}
+  const c=kind==='civ',cn=c?pick(CNAMES.filter(n=>!bodies.some(b=>b.civ&&b.civ.name===n+'文明'))||CNAMES)||'远星':'',b=addBody(kt(),x,y,vx,vy,{name:c?cn+'星':undefined,look:kind==='rock'?pick([0,0,2,3]):kind==='gas'?pick([4,5,6,7]):0});if(!b)return;if(c){giveCiv(b,cn+'文明',0,civLv,civWar);say(`${cn}文明降临：${LV[civLv]}，${civWar?'好战':'自卫'}`);Snd.born();}accel(bodies);Snd.pluck(b.m);hint(false);
+}
+/* 陨石带：碎屑 + 小行星组成的长条，头部在 (x,y)，沿来路向后拖开 */
+let beltN=1;
+const BELT=[{n:5,d:90,L:120,w:16},{n:10,d:190,L:190,w:24},{n:18,d:340,L:290,w:34}];
+function spawnBelt(x,y,vx,vy){
+  const B=BELT[beltN],v=Math.hypot(vx,vy),ux=v>1?vx/v:1,uy=v>1?vy/v:0,g=()=>(Math.random()+Math.random()-1);
+  const at=()=>{const l=-Math.random()*B.L,w=g()*B.w;return[x+ux*l-uy*w,y+uy*l+ux*w,vx*rnd(.97,1.03)+rnd(-2,2),vy*rnd(.97,1.03)+rnd(-2,2)];};
+  for(let i=Math.round(B.d*cap/POOL);i--;){const p=at();addDeb(p[0],p[1],p[2],p[3],rnd(700,2300),.006,3);}
+  const n=Math.min(B.n,MAXB-2-bodies.length);for(let i=0;i<n;i++){const p=at(),q=addBody('ast',p[0],p[1],p[2],p[3],{name:'陨石带碎块',m:rnd(.03,.09),T:900});if(q)q.belt=true;}
+  accel(bodies);Snd.alarm();hint(false);
+}
+function beltAt(x,y,tg){ // 自动瞄准：优先最近的文明，其次最近的行星
+  if(!tg){let bd=1e9;for(const t of[b=>b.civ,b=>b.type==='rock'||b.type==='gas',b=>b.type!=='ast']){for(const b of bodies)if(t(b)){const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;tg=b;}}if(tg)break;}}
+  if(!tg){say('附近没有可以袭击的目标');return;}
+  const D=Math.hypot(tg.x-x,tg.y-y)+.01,v=aimAt(x,y,150,tg)||[tg.vx+(tg.x-x)/D*150,tg.vy+(tg.y-y)/D*150];spawnBelt(x,y,v[0],v[1]);say(`陨石带正冲向${tg.name}`);
+}
+/* 轻点：按当地引力主导者自动给出圆轨道速度 */
+function autoOrbit(x,y){
+  if(kind==='belt'){beltAt(x,y);return;}
+  let p=null,best=0;for(const b of bodies){const f=b.m/((b.x-x)**2+(b.y-y)**2+1);if(f>best){best=f;p=b;}}
+  if(!p||KIND[kt()].m>p.m*1.5){spawn(x,y,0,0);return;}
+  const X=x-p.x,Y=y-p.y,r=Math.hypot(X,Y)+.01,v=Math.sqrt(G*(p.m+KIND[kt()].m)/r);
+  let s=0;for(const b of bodies)if(b!==p)s+=Math.sign((b.x-p.x)*(b.vy-p.vy)-(b.y-p.y)*(b.vx-p.vx));s=s<0?-1:1;spawn(x,y,p.vx-Y/r*v*s,p.vy+X/r*v*s);
+}
+
+/* ============ 触控与鼠标 ============ */
+const ptr=new Map();let moved=0,pinch=null,tapT=0,tapX=0,tapY=0;
+const wx=x=>(x-CX)/z+cam.x,wy=y=>(y-CY)/z+cam.y;
+function pickBody(x,y,rad){let b=null,bd=1e9;for(const o of bodies){const d=Math.hypot((o.x-cam.x)*z+CX-x,(o.y-cam.y)*z+CY-y)-pxr(o);if(d<rad&&d<bd){bd=d;b=o;}}return b;}
+function setFollow(b){follow=b;ghost=null;if(b){Snd.click();if(b.r*cam.tz<5)cam.tz=clamp(7/b.r,cam.tz,2.4);}}
+cv.addEventListener('pointerdown',e=>{
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  $('sheet').classList.remove('on');$('bP').setAttribute('aria-expanded',false);
+  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
+  if(ptr.size===1){moved=0;pinch=null;const t=e.button===1||e.button===2?'pan':tool;if(t==='sling'){const X=wx(e.clientX),Y=wy(e.clientY);sling={x0:X,y0:Y,x1:X,y1:Y,on:false};}}
+  else{sling=null;moved=99;const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+});
+cv.addEventListener('pointermove',e=>{
+  const p=ptr.get(e.pointerId);if(!p)return;const mx=e.clientX-p.x,my=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved=Math.max(moved,Math.hypot(p.x-p.sx,p.y-p.sy));
+  if(ptr.size>=2&&pinch){ // 双指：以两指中点为锚缩放，同时平移
+    const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,X=wx(pinch.x),Y=wy(pinch.y);
+    z=cam.z=cam.tz=clamp(cam.z*d/Math.max(10,pinch.d),.03,8);if(!follow&&!ghost){cam.x=X-(cx-CX)/z;cam.y=Y-(cy-CY)/z;}pinch={d,x:cx,y:cy};return;
+  }
+  if(moved<9)return;
+  if(sling){sling.on=true;sling.x1=wx(p.x);sling.y1=wy(p.y);}
+  else{follow=ghost=null;cam.x-=mx/z;cam.y-=my/z;}
+});
+function up(e){
+  const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);
+  const s=sling;if(ptr.size===0)sling=null;if(ptr.size){pinch=null;return;}
+  if(e.type!=='pointerup')return;
+  if(s&&s.on){sling=s;const[vx,vy]=slingVel();sling=null;spawn(s.x0,s.y0,vx,vy);return;}
+  if(moved>=9)return;
+  const now=performance.now(),dbl=now-tapT<330&&Math.hypot(p.x-tapX,p.y-tapY)<36;tapT=now;tapX=p.x;tapY=p.y;
+  const b=pickBody(p.x,p.y,e.pointerType==='mouse'?9:17);
+  if(b&&s&&kind==='belt'){const a=rnd(0,TAU),q=Math.max(420,b.r*6);beltAt(b.x+Math.cos(a)*q,b.y+Math.sin(a)*q,b);return;}
+  if(b&&s&&kind==='civ'&&!b.civ&&(b.type==='rock'||b.type==='gas')){giveCiv(b,'',0,civLv,civWar);say(`${b.name}上诞生了${LV[civLv]}文明`);Snd.born();flash(b.x,b.y,b.r*5,9000);setFollow(b);return;}
+  if(b&&s&&kind==='civ'&&b.civ&&(b.civ.lvl!==civLv||b.civ.war!==civWar)){setLevel(b,civLv);b.civ.war=civWar;say(`${b.civ.name}改为${LV[civLv]}，${civWar?'好战':'自卫'}`);Snd.born();setFollow(b);return;}
+  if(b){if(follow!==b||dbl)setFollow(b);return;}
+  if(s&&!dbl)autoOrbit(s.x0,s.y0);
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('wheel',e=>{e.preventDefault();const X=wx(e.clientX),Y=wy(e.clientY);z=cam.z=cam.tz=clamp(cam.z*Math.exp(-clamp(e.deltaY,-120,120)*.0018),.03,8);if(!follow&&!ghost){cam.x=X-(e.clientX-CX)/z;cam.y=Y-(e.clientY-CY)/z;}},{passive:false});
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault());
+
+/* ============ 程序化音频 ============ */
+const Snd=(()=>{
+  let ac=null,out=null,wet=null,nb=null,on=true,dr=null,last={};
+  function unlock(){
+    if(!ac){
+      const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A();}catch(e){return;}
+      out=ac.createGain();out.gain.value=on?.8:0;const c=ac.createDynamicsCompressor();c.threshold.value=-15;c.ratio.value=9;out.connect(c);c.connect(ac.destination);
+      nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      wet=ac.createDelay(1);wet.delayTime.value=.31;const fb=ac.createGain(),wg=ac.createGain();fb.gain.value=.42;wg.gain.value=.35;wet.connect(fb);fb.connect(wet);wet.connect(wg);wg.connect(out);
+      // 深空低鸣：低频主体 + 少量泛音（手机喇叭也能听见）
+      const lp=ac.createBiquadFilter(),g=ac.createGain();lp.type='lowpass';lp.frequency.value=150;lp.Q.value=2;g.gain.value=0;lp.connect(g);g.connect(out);g.gain.setTargetAtTime(.11,ac.currentTime,2);
+      const os=[[41,'sine',.9],[41.3*1.5,'sine',.5],[82.4,'triangle',.45],[123.2,'sawtooth',.16]].map(([f,t,a])=>{const o=ac.createOscillator(),q=ac.createGain();o.type=t;o.frequency.value=f;q.gain.value=a;o.connect(q);q.connect(lp);o.start();return[o,f];});
+      const n=ac.createBufferSource(),nf=ac.createBiquadFilter(),ng=ac.createGain();n.buffer=nb;n.loop=true;nf.type='bandpass';nf.frequency.value=220;nf.Q.value=.7;ng.gain.value=.035;n.connect(nf);nf.connect(ng);ng.connect(g);n.start();
+      const io=ac.createOscillator(),ig=ac.createGain();io.type='sine';io.frequency.value=60;ig.gain.value=0;io.connect(ig);ig.connect(out);io.start();dr={lp,g,os,nf,io,ig};
+    }
+    if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{});
+  }
+  const ok=(k,gap)=>{if(!ac||!on||ac.state!=='running')return 0;const t=ac.currentTime;if(t-(last[k]||-9)<gap)return 0;last[k]=t;return t+.005;};
+  function env(t,p,a,d){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,p),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);return g;}
+  function tone(type,f0,f1,t,d,p,send,a){const o=ac.createOscillator(),g=env(t,p,a||.005,d);o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+d);o.connect(g);g.connect(out);if(send)g.connect(wet);o.start(t);o.stop(t+d+.1);}
+  function noise(type,f0,f1,t,d,p,Q){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=env(t,p,.006,d);s.buffer=nb;f.type=type;f.Q.value=Q||.7;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+d+.1);}
+  return{
+    unlock,toggle(){on=!on;unlock();if(out)out.gain.setTargetAtTime(on?.8:0,ac.currentTime,.03);return on;},vis(h){if(ac)h?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{});},
+    update(run){if(!ac||!dr)return;const t=ac.currentTime,q=run?clamp(tension/38,0,1):0;dr.lp.frequency.setTargetAtTime(130+q*620,t,.35);dr.nf.frequency.setTargetAtTime(190+q*500,t,.4);dr.os.forEach(([o,f],i)=>o.frequency.setTargetAtTime(f*(1+q*.24+i*.003*Math.sin(t*.13+i)),t,.5));dr.g.gain.setTargetAtTime(.1+q*.08,t,.5);
+      // 致密双星旋进：音高取轨道频率的两倍（引力波频率），再搬到可听区
+      let f=60,a=0;if(run&&spiral){const M=spiral.a.m+spiral.b.m,w=Math.sqrt(G*M/Math.pow(spiral.d,3))/TAU*2;f=clamp(34+w*26,40,420);a=clamp(1.15-spiral.d/(spiral.S*6+30),0,1)*.13;}dr.io.frequency.setTargetAtTime(f,t,.05);dr.ig.gain.setTargetAtTime(a,t,.08);},
+    click(){const t=ok('c',.03);if(t)tone('triangle',1500,1100,t,.05,.07);},
+    pluck(m){const t=ok('p',.05);if(!t)return;const S=[0,3,5,7,10],i=clamp(Math.round((4.1-Math.log10(m+.01))*3.2),0,19),f=98*Math.pow(2,(i/5|0)+S[i%5]/12);tone('sine',f,f,t,1.5,.2,1);tone('sine',f*2.76,f*2.76,t,.5,.06,1);tone('triangle',f*2,f*2,t,.8,.06,1);tone('sine',f*5.4,f*5.4,t,.18,.03,1);},
+    creak(){const t=ok('k',.8);if(t){tone('sawtooth',58,37,t,.9,.09,0,.1);noise('bandpass',420,130,t,.9,.12,4);}},
+    laser(){const t=ok('la',.07);if(t){tone('sawtooth',2600,700,t,.07,.035);tone('sine',3400,1200,t,.05,.03);}},
+    launch(){const t=ok('lm',.1);if(t){noise('bandpass',700,2600,t,.32,.1,1.6);tone('triangle',300,720,t,.22,.05);}},
+    shield(k){const t=ok('sh',k?.05:.09);if(t){const q=k||.4;tone('sine',620,440,t,.45,.13*q,1);tone('sine',934,660,t,.3,.08*q,1);}},
+    engine(){const t=ok('en',1);if(t){noise('lowpass',300,900,t,1.3,.22);tone('sawtooth',55,82,t,1.2,.07,0,.2);}},
+    alarm(){const t=ok('al',1);if(t)for(let i=0;i<3;i++)tone('triangle',520,392,t+i*.24,.2,.1,1);},
+    born(){const t=ok('bo',.2);if(t)[262,330,392,523,784].forEach((f,i)=>tone('sine',f,f,t+i*.09,.9,.09,1));},
+    ark(){const t=ok('ak',.5);if(t)[196,294,392,587].forEach((f,i)=>tone('triangle',f,f*1.02,t+i*.16,1.1,.08,1));},
+    crush(k){const t=ok('x',.09);if(!t)return;tone('sine',95,30,t,.5+k,.55*k+.1);tone('triangle',150,48,t,.3+k*.4,.22*k+.04);noise('lowpass',1500,80,t,.7+k*1.3,.42*k+.07);const n=5+k*13|0;for(let i=0;i<n;i++)noise('bandpass',rnd(700,3600),rnd(400,900),t+Math.random()*(.4+k),.04,rnd(.03,.12)*(.4+k),6);},
+    chirp(M){const t=ok('h',.3);if(!t)return;const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),D=.95,f1=clamp(900*Math.pow(4000/M,.35),320,1100);
+      // 频率按 (tc−t)^(−3/8) 上扬，与真实旋进信号同型
+      for(const[w,k]of[[o,1],[o2,2]]){w.type='sine';w.frequency.setValueAtTime(48*k,t);for(let i=1;i<=40;i++){const q=i/40;w.frequency.linearRampToValueAtTime(k*Math.min(f1,48*Math.pow(1.0004-q,-.375)),t+q*D);}w.frequency.exponentialRampToValueAtTime(f1*k*.8,t+D+.3);}
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.1);g.gain.exponentialRampToValueAtTime(.42,t+D);g.gain.exponentialRampToValueAtTime(.0001,t+D+.32);const h=ac.createGain();h.gain.value=.3;o.connect(g);o2.connect(h);h.connect(g);g.connect(out);g.connect(wet);o.start(t);o2.start(t);o.stop(t+D+.4);o2.stop(t+D+.4);
+      tone('sine',70,24,t+D,1.8,.7);noise('lowpass',500,50,t+D,1.6,.3);}
+  };
+})();
+
+/* ============ 界面 ============ */
+let civLv=3,civWar=false,speed=1,grid=true,trails=true,msgT=0,hinting=true;
+function say(s){hinting=false;const m=$('msg');m.textContent=s;m.classList.add('on');msgT=performance.now()+2600;}
+function hint(v){if(v){hinting=true;const m=$('msg');m.innerHTML='向后拖再松手，把天体弹出去<br>轻点空白处自动入轨，点天体跟随';m.classList.add('on');msgT=performance.now()+9000;}else if(hinting){hinting=false;msgT=0;}}
+const pr=(b,v)=>b.setAttribute('aria-pressed',v),all=(q,f)=>document.querySelectorAll(q).forEach(f);
+function setSpeed(s){speed=s;all('#time button',b=>pr(b,+b.dataset.s===s));}
+function setTool(t){tool=t;all('#tools button',b=>pr(b,b.dataset.t===t));$('pal').classList.toggle('off',t!=='sling');}
+function setKind(k){kind=k;$('civR').classList.toggle('on',k==='civ');$('beltR').classList.toggle('on',k==='belt');all('#pal button',b=>pr(b,b.dataset.k===k));}
+all('#time button',b=>b.onclick=()=>setSpeed(+b.dataset.s));all('#tools button',b=>b.onclick=()=>setTool(b.dataset.t));all('#pal button',b=>b.onclick=()=>{setKind(b.dataset.k);setTool('sling');});
+all('#sheet button',b=>b.onclick=()=>{$('sheet').classList.remove('on');$('bP').setAttribute('aria-expanded',false);load(b.dataset.p);if(!speed)setSpeed(1);});
+all('#civR [data-l]',b=>b.onclick=()=>{civLv=+b.dataset.l;civUI();});all('#civR [data-w]',b=>b.onclick=()=>{civWar=b.dataset.w==='1';civUI();});
+all('#beltR button',b=>{pr(b,+b.dataset.b===beltN);b.onclick=()=>{beltN=+b.dataset.b;all('#beltR button',q=>pr(q,q===b));};});
+function civUI(){all('#civR [data-l]',b=>pr(b,+b.dataset.l===civLv));all('#civR [data-w]',b=>pr(b,(b.dataset.w==='1')===civWar));}civUI();
+$('bP').onclick=()=>$('bP').setAttribute('aria-expanded',$('sheet').classList.toggle('on'));
+$('bG').onclick=()=>pr($('bG'),grid=!grid);$('bL').onclick=()=>pr($('bL'),trails=!trails);$('bS').onclick=()=>pr($('bS'),Snd.toggle());
+$('bC').onclick=()=>{wipe();say('已清空，放一颗恒星重新开始吧');};$('fit').onclick=()=>fit();$('cX').onclick=()=>{follow=ghost=null;};
+document.addEventListener('click',e=>{if(e.target.closest('button'))Snd.click();});
+for(const t of['pointerdown','pointerup','touchend','keydown'])addEventListener(t,Snd.unlock,{passive:true});
+document.addEventListener('visibilitychange',()=>Snd.vis(document.hidden));
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();setSpeed(speed?0:1);}else if(k==='g')$('bG').click();else if(k==='t')$('bL').click();else if(k==='m')$('bS').click();else if(k==='v')setTool(tool==='pan'?'sling':'pan');else if(k==='f')fit();else if(k>='1'&&k<='8')setKind([...Object.keys(KIND),'civ','belt'][k-1]);});
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',mass=m=>{const s=m/1000;return(s>=100?s.toFixed(0):s>=1?s.toFixed(2):s>=.001?s.toPrecision(2):s.toExponential(1).replace(/e-(\d+)/,(_,d)=>'×10⁻'+[...d].map(c=>SUP[c]).join('')))+' 倍太阳';};
+let hudT=0;
+function hud(now){
+  if(now>msgT)$('msg').classList.remove('on');
+  if(now-hudT<140)return;hudT=now;let v=0,E=0;
+  for(const b of bodies){const q=b.vx*b.vx+b.vy*b.vy;v=Math.max(v,q);E+=.5*b.m*q;}for(let i=0;i<dn;i++){const q=du[i]*du[i]+dv[i]*dv[i];if(q>v)v=q;E+=.5*dm[i]*q;}
+  $('tN').textContent=bodies.length;$('tD').textContent=dn;$('tT').textContent=(simT/YEAR).toFixed(1)+' 年';$('tV').textContent=(Math.sqrt(v)*KMS).toFixed(0)+' km/s';
+  const J=E/1000*1.989e30*KMS*KMS*1e6;let ex=J>0?Math.floor(Math.log10(J)):0;$('tE').textContent=J>0?(J/10**ex).toFixed(1)+'×10'+[...String(ex)].map(c=>SUP[c]).join('')+' J':'0 J';
+  const f=follow||ghost;$('card').classList.toggle('on',!!f);
+  if(f){const V=f.civ;$('cCiv').style.display=V?'grid':'none';$('card').classList.toggle('civ',!!V);if(V){$('cE').textContent=Math.round(V.e/EM[V.lvl]*100)+'%';$('cL').textContent=LV[V.lvl];$('cW').textContent=V.war?'好战':V.foeT>0&&V.lvl>=1?'自卫反击':'自卫';$('cS').textContent=V.state;$('cK').textContent=V.kills;}$('cName').textContent=f.ark?f.name+(f.colony?'殖民船':'方舟'):V?f.name+' · '+V.name:f.name;const g=!follow;$('cM').textContent=f.ark?'—':g?'已解体':mass(f.m);$('cT').textContent=g?'—':f.type==='bh'?'无':Math.round(f.T).toLocaleString()+' K';$('cV').textContent=(Math.hypot(f.vx,f.vy)*KMS).toFixed(1)+' km/s';
+    const q=g?0:compact(f)?1:clamp(f.integ,0,1);$('cI').textContent=f.ark?(f.goal?'前往'+f.goal.name:'深空流浪'):g?'粉碎':compact(f)?'不可撕裂':f.near>=1?(f.integ>.985?'物质外溢':'撕裂中 '+Math.round(q*100)+'%'):f.integ<.985?(f.rest>0?'受创 ':'恢复中 ')+Math.round(q*100)+'%':f.near>.75?'接近洛希极限':'完整';$('cB').style.transform=`scaleX(${q})`;$('cB').style.background=q<.7||f.near>=1?'#ff6e46':'#ffb057';}
+}
+
+/* ============ 主循环 ============ */
+let prev=0,slow=0,cnt=0;
+function render(now){
+  z=cam.z;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#05060a';ctx.fillRect(0,0,W,Hh);
+  const a=calm?0:shake*shake*7;if(a>.05)ctx.translate(Math.sin(now*.07)*a,Math.cos(now*.059)*a);
+  setLens();drawSky();if(grid)drawGrid();if(trails)drawTrails();drawDebris();
+  const o=bodies.slice().sort((a,b)=>(a.type==='bh')-(b.type==='bh')||b.r-a.r);for(const b of o){drawBody(b,now/1000);drawCiv(b,now/1000);}
+  if(follow){const x=(follow.x+follow.vx*acc-cam.x)*z+CX,y=(follow.y+follow.vy*acc-cam.y)*z+CY,r=pxr(follow)*(follow.type==='bh'?1.7:1)+8;ctx.strokeStyle='rgba(233,230,223,.6)';ctx.lineWidth=1;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(x,y,r,i*TAU/4+.5,i*TAU/4+1.07);ctx.stroke();}}
+  drawFx();drawCivFx();if(sling&&sling.on)drawSling();
+}
+function frame(now){
+  requestAnimationFrame(frame);const raw=now-prev,dt=clamp(raw/1000,0,.05);prev=now;
+  acc+=dt*speed;let n=0;const t0=performance.now();while(acc>=H&&n<20){step(H);acc-=H;n++;if(performance.now()-t0>24){acc=Math.min(acc,H*.99);break;}} // 固定步长；算不过来时宁可变慢也不改步长
+  const f=follow||ghost;if(f){const k=1-Math.exp(-9*dt),tx=f.x+f.vx*acc,ty=f.y+f.vy*acc;cam.x+=f.vx*dt*speed;cam.y+=f.vy*dt*speed;cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;cam.vx=f.vx;cam.vy=f.vy;}else cam.vx=cam.vy=0;
+  cam.z+=(cam.tz-cam.z)*(1-Math.exp(-7*dt));shake*=Math.exp(-3*dt);
+  render(now);hud(now);if(n||!speed)Snd.update(speed>0);
+  // 自适应画质：持续掉帧先降分辨率，再降碎片上限
+  if(raw<250&&!document.hidden){slow+=raw;if(++cnt>=60){if(slow/cnt>22&&now>4000){if(qual>.55){qual=Math.max(.5,qual-.17);resize();}else if(cap>900){cap=Math.max(900,cap-300);while(dn>cap)delDeb(Math.random()*dn|0);}}slow=cnt=0;}}
+}
+addEventListener('resize',resize);if(window.visualViewport)visualViewport.addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(resize).observe($('dock'));
+setSpeed(1);setKind('rock');setTool('sling');for(const b of['bG','bL','bS'])pr($(b),true);
+resize();load('solar');hint(true);requestAnimationFrame(t=>{prev=t;frame(t);});
+</script>
+</body>
+</html>
