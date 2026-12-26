@@ -388,7 +388,7 @@
     .segmented {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       width: 100%;
       max-width: 520px;
       padding: 4px;
@@ -400,7 +400,7 @@
       top: 4px;
       left: 4px;
       height: calc(100% - 8px);
-      width: calc((100% - 8px) / 4);
+      width: calc((100% - 8px) / 3);
       border-radius: 12px;
       background: var(--glass-lens-bg);
       box-shadow: var(--glass-lens-shadow);
@@ -5381,34 +5381,6 @@
           "channels": 907,
           "quotes": [
             {
-              "vendor": "葫芦娃",
-              "note": "反代教程【不要下单，直接点开看就行】记得看到最后 同名报价 2 条",
-              "platform": "链动小铺",
-              "price": 0.0,
-              "url": "https://wzyp.cn/item/kt2gct?utm_source=priceai"
-            },
-            {
-              "vendor": "鹰鹰小铺",
-              "note": "Verizon 原生纯血住宅1P-防封降智",
-              "platform": "链动小铺",
-              "price": 0.0,
-              "url": "https://wzyp.cn/item/7yoyz1?utm_source=priceai"
-            },
-            {
-              "vendor": "鹰鹰小铺",
-              "note": "国内地区宽带办理",
-              "platform": "链动小铺",
-              "price": 0.0,
-              "url": "https://wzyp.cn/item/b9gu1d?utm_source=priceai"
-            },
-            {
-              "vendor": "Ai俱乐部",
-              "note": "给新顾客的信",
-              "platform": "链动小铺",
-              "price": 0.0,
-              "url": "https://wzyp.cn/item/8g86sp?utm_source=priceai"
-            },
-            {
               "vendor": "AI代充源头 质保30天 可开发票",
               "note": "代充Business质保订阅",
               "platform": "16688",
@@ -6715,7 +6687,7 @@ function decorate(grid){
   var quotes=grid.querySelectorAll(".quote-row").length;
   if(!products)return;
   var strip=document.createElement("div");strip.className="fx-stats";strip.setAttribute("aria-hidden","true");
-  [[products,"项商品在售"],[quotes,"条报价收录"],[3,"个平台比价"]].forEach(function(pair){
+  [[products,"项商品在售"],[quotes,"条报价收录"],[Math.max(1,document.querySelectorAll(".seg-btn").length-1),"个平台比价"]].forEach(function(pair){
     var cell=document.createElement("div");cell.className="fx-stat";
     var num=document.createElement("div");num.className="fx-num tabular";num.dataset.count=pair[0];num.textContent="0";
     var lbl=document.createElement("div");lbl.className="fx-lbl";lbl.textContent=pair[1];
