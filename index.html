@@ -889,22 +889,21 @@
     /* 照抄 VoiceBridge FloatingGlassDockView (GlassUiKit.java:908-1562, MainActivity:505-514)
        view 266x106dp, dockRect inset 8dp, dockH 58, dockTop 40, bottomMargin inset+8,
        innerPad 5, pillH 48, icon 16.5 gap 6, text 13.8 bold, liquid k=0.72 (Prefs default) */
-    .vb-dock-shell{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:100;width:min(266px,100vw);height:98px;pointer-events:none}
-    .vb-dock{position:absolute;left:8px;right:8px;top:40px;height:58px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:5px;border-radius:29px;background:linear-gradient(180deg,rgba(255,255,255,.906),rgba(246,250,255,.784) 45%,rgba(38,98,255,.129));box-shadow:0 6px 14px rgba(18,20,26,.118),inset 0 0 0 1.37px rgba(255,255,255,.65);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+    .vb-dock-shell{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:100;width:min(340px,calc(100vw - 28px));height:112px;pointer-events:none}
+    .vb-dock{position:absolute;left:0;right:0;top:46px;height:62px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:5px;border-radius:31px;background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(246,250,255,.34) 45%,rgba(180,205,255,.26));-webkit-backdrop-filter:blur(18px) saturate(185%);backdrop-filter:blur(18px) saturate(185%);box-shadow:0 12px 32px rgba(30,50,90,.18),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:visible}
     .vb-dock.is-dragging{cursor:grabbing}
-    .vb-dock-pill{position:absolute;top:5px;left:0;height:48px;width:80px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(243,245,249,.933) 50%,rgba(234,239,247,.902));box-shadow:inset 0 0 0 1.55px rgba(255,255,255,.7),0 2px 6px rgba(18,20,26,.08);pointer-events:none;z-index:0;will-change:transform,width,height}
-    .vb-droplet{position:absolute;top:0;left:0;width:11.6px;height:11.6px;margin:-5.8px 0 0 -5.8px;border-radius:50%;background:#2662ff;pointer-events:none;z-index:3;opacity:0;will-change:transform,opacity}
-    .vb-trail,.vb-spark{position:absolute;top:0;left:0;border-radius:50%;pointer-events:none;opacity:0;will-change:transform,opacity}
-    .vb-trail{z-index:2}.vb-spark{z-index:4}
-    .vb-dock .dock-tab{position:relative;z-index:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;height:100%;border:0;background:transparent;border-radius:999px;color:#6b7280;cursor:pointer;padding:0;font-size:13.8px;font-weight:700}
-    .vb-dock .dock-tab svg{width:16.5px;height:16.5px;stroke-width:2.1;pointer-events:none}
+    .vb-dock-pill{position:absolute;top:6px;left:0;height:50px;width:104px;border-radius:999px;background:linear-gradient(180deg,rgba(235,238,243,.92),rgba(222,227,235,.88));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(18,20,26,.10);pointer-events:none;z-index:0;will-change:transform,opacity}
+    .vb-lens{position:absolute;top:50%;left:0;width:82px;height:82px;margin:-41px 0 0 -41px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;will-change:transform,opacity;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,.10) 42%,rgba(190,220,255,.10) 72%,rgba(255,255,255,.28));-webkit-backdrop-filter:blur(2px) saturate(160%) brightness(1.06);backdrop-filter:url(#vbLensRefract) blur(1.5px) saturate(165%) brightness(1.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85),inset 3px 0 6px rgba(255,60,90,.35),inset -3px 0 6px rgba(0,190,255,.38),inset 0 8px 14px rgba(255,255,255,.45),inset 0 -10px 16px rgba(90,140,255,.20),0 14px 30px rgba(30,50,90,.22)}
+    .vb-lens::after{content:"";position:absolute;left:14%;top:8%;width:42%;height:24%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));transform:rotate(-18deg)}
+    .vb-droplet,.vb-trail,.vb-spark{display:none}
+    .vb-dock .dock-tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;border:0;background:transparent;border-radius:999px;color:#6b7280;cursor:pointer;padding:0;font-size:12px;font-weight:700;will-change:transform,filter}
+    .vb-dock .dock-tab svg{width:21px;height:21px;stroke-width:2.1;pointer-events:none}
     .vb-dock .dock-tab span{pointer-events:none}
     .vb-dock .dock-tab.is-active{color:#12141a}
     .vb-dock .dock-tab[data-target="0"].is-active svg{color:#2662ff}
     .vb-dock .dock-tab[data-target="1"].is-active svg{color:#0ea5e9}
-    .vb-dock .dock-tab[data-target="2"].is-active svg{color:#2662ff}
-    @media (prefers-reduced-motion: reduce){.vb-droplet{display:none}}
-
+    .vb-dock .dock-tab[data-target="2"].is-active svg{color:#7c3aed}
+    @media (prefers-reduced-motion: reduce){.vb-lens{display:none}}
     /* Toast */
     .toast {
       position: fixed;
@@ -1057,7 +1056,7 @@
     <p style="text-align:center;font-size:12px;color:var(--text-tertiary);margin:26px 8px 0;line-height:1.7">价格随时变动，下单前请核验 · 本站不卖货、不担保</p>
   <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
   <nav class="vb-dock-shell" data-no-swipe="true" aria-label="主导航">
-    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div><div id="vbDroplet" class="vb-droplet" aria-hidden="true"></div>
+    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="lens-v1" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div><div id="vbLens" class="vb-lens" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="vbLensRefract" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
       <button class="dock-tab" type="button" data-target="0" aria-label="对比">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -7219,169 +7218,105 @@
          down 记录, move 超 5dp 才 dragging, dragX 夹在首末 tab 中心之间,
          preview=nearestTab, 松手吸附最近 tab; 时长 drag 12unit/click 22/same 14 (unit=ms*0.06),
          pill easeInOutSine(u/0.92), 水滴抛物线 arc drag 4/click 32/same 18, 拖动水滴 r5 在 dock 上方 10px */
-      const VB_COLORS = ["#2662ff", "#0ea5e9", "#2662ff"]; // tabColors[accent vivo, 0EA5E9], colorOf 取模
-      const vbState = { selected: state.page, preview: state.page, pointer: false, dragging: false, downX: 0, dragX: 0, anim: 0, suppressClick: false, cx: 0 };
-      function vbCenters() {
-        const w = vbDock.clientWidth, inner = w - 10, seg = inner / 3;
-        return [0,1,2].map(i => 5 + seg * (i + 0.5));
-      }
-      function vbNearest(x) { const c = vbCenters(); let b=0,bd=1e9; c.forEach((v,i)=>{const d=Math.abs(x-v); if(d<bd){bd=d;b=i;}}); return b; }
-      function vbClampX(x) { const c = vbCenters(); return Math.max(c[0], Math.min(c[2], x)); }
-      function vbRender(cx, stretch, dragging) {
-        const baseW = (vbDock.clientWidth - 10) / 3, flex = 0.24 + 0.76 * 0.72;
-        const pw = baseW + stretch * 14 * flex + (dragging ? 4 : 0);
-        const ph = Math.max(34, 48 - stretch * 4.5 * flex + (dragging ? 2 : 0));
-        vbState.cx = cx;
-        vbPill.style.width = pw + "px"; vbPill.style.height = ph + "px";
-        vbPill.style.transform = "translate3d(" + (cx - pw/2) + "px," + ((48-ph)/2) + "px,0)";
-      }
-      // 水滴尾迹8颗 + 落地飞溅5颗, 照抄 GlassUiKit onDraw 第5段
-      const vbTrail=[], vbSparks=[];
-      for (let j=0;j<8;j++){const d=document.createElement("div");d.className="vb-trail";d.setAttribute("aria-hidden","true");vbDock.appendChild(d);vbTrail.push(d);}
-      const VB_SPARK_DEF=[[-0.65,4.6,2.1],[0.85,4.2,2.4],[-0.25,3.8,1.7],[0.22,3.3,1.9],[-1.0,3.0,1.3]]; // [vx,vy,r] 源码 sparks
-      for (let j=0;j<5;j++){const d=document.createElement("div");d.className="vb-spark";d.setAttribute("aria-hidden","true");vbDock.appendChild(d);vbSparks.push(d);}
+      const VB_COLORS = ["#2662ff", "#0ea5e9", "#7c3aed"];
+      const vbLens = document.getElementById("vbLens");
+      const vbState = { selected: state.page, preview: state.page, pointer:false, dragging:false, downX:0, cx:0, vel:0, lastX:0, lastT:0,
+        lens:0, lensVel:0, lensTarget:0, snap:false, snapTarget:0, snapVel:0, raf:0, suppressClick:false, fromGesture:false };
+      function vbCenters(){ const w=vbDock.clientWidth, seg=(w-10)/3; return [0,1,2].map(i=>5+seg*(i+0.5)); }
+      function vbNearest(x){ const c=vbCenters(); let b=0,bd=1e9; c.forEach((v,i)=>{const d=Math.abs(x-v); if(d<bd){bd=d;b=i;}}); return b; }
+      function vbClampX(x){ const c=vbCenters(); return Math.max(c[0],Math.min(c[2],x)); }
       function vbBuzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(_){} }
-      function vbDropletAt(x, y, color, scaleY, scaleX) {
-        vbDroplet.style.opacity = "1"; vbDroplet.style.background = color;
-        vbDroplet.style.boxShadow = "0 0 5.5px " + color;
-        vbDroplet.style.transform = "translate3d(" + x + "px," + y + "px,0) scale(" + (scaleX||1) + "," + (scaleY||1) + ")";
-      }
-      function vbHideFx(){ vbDroplet.style.opacity="0"; vbTrail.forEach(d=>d.style.opacity="0"); vbSparks.forEach(d=>d.style.opacity="0"); vbDock.style.transform=""; }
-      function vbSetActive(idx) {
-        dockTabs.forEach(tab => {
-          const a = Number(tab.dataset.target) === idx;
-          tab.classList.toggle("is-active", a);
-          tab.setAttribute("aria-current", a ? "page" : "false");
+      function vbSetActive(idx){ dockTabs.forEach(tab=>{ const a=Number(tab.dataset.target)===idx; tab.classList.toggle("is-active",a); tab.setAttribute("aria-current",a?"page":"false"); }); }
+      function vbRender(){
+        const seg=(vbDock.clientWidth-10)/3, pw=seg-6, L=Math.max(0,Math.min(1.15,vbState.lens));
+        // 小胶囊: 按住时淡出让位给透镜
+        vbPill.style.width=pw+"px";
+        vbPill.style.opacity=String(1-Math.min(1,L*1.4));
+        vbPill.style.transform="translate3d("+(vbState.cx-pw/2)+"px,0,0) scale("+(1+L*0.06)+","+(1-L*0.05)+")";
+        // 透镜: 弹簧放大变圆, 快移顺方向拉长
+        const stretch=1+Math.min(0.34,Math.abs(vbState.vel)/2600)*Math.min(1,L);
+        const squash=1/Math.sqrt(stretch);
+        const sc=(0.55+0.45*L);
+        vbLens.style.opacity=String(Math.min(1,L*1.25));
+        vbLens.style.transform="translate3d("+vbState.cx+"px,0,0) scale("+(sc*stretch)+","+(sc*squash)+")";
+        // 透镜内图标放大1.28 + RGB色散彩边 (距离衰减)
+        const c=vbCenters();
+        dockTabs.forEach((tab,i)=>{
+          const d=Math.abs(vbState.cx-c[i]);
+          const g=Math.exp(-(d*d)/(2*46*46))*Math.min(1,L);
+          const mag=1+0.28*g;
+          tab.style.transform="scale("+mag+")";
+          tab.style.filter=g>0.04 ? "drop-shadow("+(2.2*g)+"px 0 rgba(255,60,90,.55)) drop-shadow("+(-2.2*g)+"px 0 rgba(0,190,255,.55))" : "";
+          tab.style.zIndex=g>0.3?"3":"1";
         });
+        vbDock.dataset.lens=L.toFixed(3); vbDock.dataset.cx=vbState.cx.toFixed(1);
       }
-      function vbAnimateTo(target, fromX, fromDrag) {
-        cancelAnimationFrame(vbState.anim);
-        const toX = vbCenters()[target];
-        const dur = fromDrag ? 200 : (target === vbState.selected ? 233 : 367); // 12/14/22 unit, unit=ms*0.06
-        const arc = fromDrag ? 4 : (target === vbState.selected ? 18 : 32);
-        const fromY = fromDrag ? -10 : 12, toY = 12; // 落点: 胶囊顶下12px, 滑块上部 (sampleDroplet toY=dockTop+12)
-        const color = VB_COLORS[target];
-        // sampleDroplet 照抄: x 线性, y = lerp - 4*arc*u*(1-u)
-        const sample = (u) => { u=Math.max(0,Math.min(1,u)); return [fromX+(toX-fromX)*u, fromY+(toY-fromY)*u-4*arc*u*(1-u)]; };
-        const t0 = performance.now();
-        const landDur = 16/0.06; // 落地飞溅 age<16 unit ≈267ms
-        const recoilDur = 32/0.06; // 底座回弹 age<32 unit ≈533ms
-        const step = (now) => {
-          const elapsed = now - t0;
-          const u = Math.min(1, elapsed / dur);
-          const eased = -(Math.cos(Math.PI * Math.min(1, u / 0.92)) - 1) / 2;
-          const cx = fromX + (toX - fromX) * eased;
-          const travel = Math.abs(toX - fromX);
-          const stretch = Math.sin(Math.PI * Math.min(1, u / 0.92)) * Math.min(1, travel / 40);
-          if (u < 1) {
-            vbRender(cx, stretch, false);
-            const pos = sample(u);
-            // 8颗尾迹: sample(nowUnit-j*0.45), r=max(.9,5.2-j*.54), alpha=205*(1-j/9.5)/255
-            for (let j=1;j<=8;j++){
-              const tail = sample(u - (j*0.45/0.06)/dur);
-              const tr = Math.max(0.9, 5.2 - j*0.54);
-              const d = vbTrail[j-1];
-              d.style.width = d.style.height = (tr*2)+"px";
-              d.style.margin = (-tr)+"px 0 0 "+(-tr)+"px";
-              d.style.background = color;
-              d.style.opacity = String((205*(1-j/9.5))/255);
-              d.style.transform = "translate3d("+tail[0]+"px,"+tail[1]+"px,0)";
-            }
-            // 速度纵向拉伸: vy=(pNext-pPrev)*5, st=min(1.48,1+|vy|/32), rx=5.8/sqrt(st), ry=5.8*st
-            const pNext = sample(u + (0.1/0.06)/dur), pPrev = sample(u - (0.1/0.06)/dur);
-            const vy = (pNext[1]-pPrev[1])*5;
-            const st = Math.min(1.48, 1 + Math.abs(vy)/32);
-            vbDropletAt(pos[0], pos[1], color, st, 1/Math.sqrt(st));
-            vbState.anim = requestAnimationFrame(step);
-            return;
-          }
-          // 落地: 水滴落到 (toX,12) 压扁扩散, 飞溅5颗, 底座下沉倾斜回弹 — 不凭空消失
-          vbRender(toX, 0, false);
-          vbTrail.forEach(d=>d.style.opacity="0");
-          const ageMs = elapsed - dur;
-          const age = ageMs * 0.06; // unit
-          if (age < 32) {
-            const recoil = Math.exp(-age/5.2) * Math.sin(0.374*age);
-            const sink = 4.2 * recoil;
-            const tilt = (target===0?-1:1) * recoil * 1.45;
-            vbDock.style.transform = "translateY("+sink.toFixed(2)+"px) rotate("+tilt.toFixed(3)+"deg)";
-            // 水滴压扁: 前90ms scaleX 1->1.9 scaleY 1->0.25 并淡出, 落点固定 (toX,12)
-            const sq = Math.min(1, ageMs/90);
-            vbDroplet.style.opacity = String(1-sq);
-            vbDroplet.style.background = color;
-            vbDroplet.style.transform = "translate3d("+toX+"px,12px,0) scale("+(1+0.9*sq)+","+(1-0.75*sq)+")";
-            // 飞溅: sy=4-(vy*sa-0.24*sa^2), sa=age+0.35, fade 照抄 (dockTop 相对坐标)
-            if (age < 16) {
-              const sa = age + 0.35;
-              VB_SPARK_DEF.forEach((sp,i)=>{
-                const sy = 4 - (sp[1]*sa - 0.24*sa*sa);
-                const fade = Math.max(0,Math.min(1,(6-sy)/14)) * (1-Math.max(0,Math.min(1,age/16)));
-                const d = vbSparks[i];
-                if (fade > 0.02) {
-                  const r = sp[2]*fade;
-                  d.style.width = d.style.height = (r*2)+"px";
-                  d.style.margin = (-r)+"px 0 0 "+(-r)+"px";
-                  d.style.background = color;
-                  d.style.opacity = String(230*fade/255);
-                  d.style.transform = "translate3d("+(toX+sp[0]*sa)+"px,"+sy+"px,0)";
-                } else d.style.opacity = "0";
-              });
-            } else vbSparks.forEach(d=>d.style.opacity="0");
-            vbState.anim = requestAnimationFrame(step);
-          } else {
-            vbHideFx();
-          }
-        };
-        vbState.anim = requestAnimationFrame(step);
+      let vbPrevT=0;
+      function vbLoop(now){
+        const dt=Math.min(0.032, vbPrevT?(now-vbPrevT)/1000:0.016); vbPrevT=now;
+        let active=false;
+        // 透镜弹簧 (刚度260 阻尼17, 轻微过冲)
+        const la=(vbState.lensTarget-vbState.lens)*260 - vbState.lensVel*17;
+        vbState.lensVel+=la*dt; vbState.lens+=vbState.lensVel*dt;
+        if(Math.abs(vbState.lensTarget-vbState.lens)>0.002||Math.abs(vbState.lensVel)>0.01) active=true; else {vbState.lens=vbState.lensTarget; vbState.lensVel=0;}
+        // 松手吸附弹簧 (刚度190 阻尼13.5, 过冲回弹)
+        if(vbState.snap){
+          const tx=vbCenters()[vbState.snapTarget];
+          const sa=(tx-vbState.cx)*190 - vbState.snapVel*13.5;
+          vbState.snapVel+=sa*dt; vbState.cx+=vbState.snapVel*dt; vbState.vel=vbState.snapVel;
+          if(Math.abs(tx-vbState.cx)>0.3||Math.abs(vbState.snapVel)>4) active=true;
+          else { vbState.cx=tx; vbState.snapVel=0; vbState.vel=0; vbState.snap=false; }
+        } else if(!vbState.pointer){ vbState.vel*=0.8; }
+        vbRender();
+        vbState.raf=active?requestAnimationFrame(vbLoop):0;
+        if(!active) vbPrevT=0;
       }
-      function updateDockUI(targetIdx, animateJelly) {
+      function vbKick(){ if(!vbState.raf){ vbPrevT=0; vbState.raf=requestAnimationFrame(vbLoop);} }
+      function updateDockUI(targetIdx){
         vbSetActive(targetIdx);
-        if (!vbState.pointer && !vbState.fromGesture) vbAnimateTo(targetIdx, vbState.cx || vbCenters()[vbState.selected], false);
-        vbState.selected = targetIdx; vbState.preview = targetIdx;
+        if(!vbState.pointer && !vbState.fromGesture){ vbState.snap=true; vbState.snapTarget=targetIdx; vbState.snapVel=0; vbKick(); }
+        vbState.selected=targetIdx; vbState.preview=targetIdx;
       }
-      function vbLocalX(e) { const r = vbDock.getBoundingClientRect(); return e.clientX - r.left; }
-      vbDock.addEventListener("pointerdown", (e) => {
-        cancelAnimationFrame(vbState.anim); vbHideFx();
-        vbState.pointer = true; vbState.dragging = false;
-        vbState.downX = vbLocalX(e); vbState.dragX = vbClampX(vbState.downX);
-        vbState.preview = vbNearest(vbState.dragX);
-        try { vbDock.setPointerCapture(e.pointerId); } catch (_) {}
+      function vbLocalX(e){ const r=vbDock.getBoundingClientRect(); return e.clientX-r.left; }
+      vbDock.addEventListener("pointerdown",(e)=>{
+        vbState.pointer=true; vbState.dragging=false; vbState.snap=false;
+        vbState.downX=vbLocalX(e); vbState.cx=vbClampX(vbState.downX);
+        vbState.lastX=vbState.cx; vbState.lastT=performance.now(); vbState.vel=0;
+        vbState.preview=vbNearest(vbState.cx); vbSetActive(vbState.preview);
+        vbState.lensTarget=1; vbDock.classList.add("is-dragging"); vbKick(); vbRender();
+        try{vbDock.setPointerCapture(e.pointerId);}catch(_){}
         e.preventDefault();
       });
-      vbDock.addEventListener("pointermove", (e) => {
-        if (!vbState.pointer) return;
-        const x = vbLocalX(e);
-        if (!vbState.dragging && Math.abs(x - vbState.downX) > 5) { vbState.dragging = true; vbDock.classList.add("is-dragging"); }
-        if (vbState.dragging) {
-          vbState.dragX = vbClampX(x);
-          const n = vbNearest(vbState.dragX);
-          if (n !== vbState.preview) { vbState.preview = n; vbSetActive(n); vbBuzz(10); }
-          const dist = Math.abs(vbState.dragX - vbCenters()[vbState.preview]);
-          vbRender(vbState.dragX, Math.min(0.95, 0.35 + dist / 48), true);
-          vbDropletAt(vbState.dragX, -10, VB_COLORS[vbState.preview], 1);
-        }
+      vbDock.addEventListener("pointermove",(e)=>{
+        if(!vbState.pointer) return;
+        const x=vbClampX(vbLocalX(e)); // 跟手无延迟: 直接赋值
+        const now=performance.now(), dt=Math.max(1,now-vbState.lastT);
+        vbState.vel=0.65*vbState.vel+0.35*((x-vbState.lastX)/dt*1000);
+        vbState.lastX=x; vbState.lastT=now; vbState.cx=x;
+        if(Math.abs(x-vbState.downX)>4) vbState.dragging=true;
+        const n=vbNearest(x);
+        if(n!==vbState.preview){ vbState.preview=n; vbSetActive(n); vbBuzz(10); }
+        vbRender(); vbKick();
         e.preventDefault();
       });
-      function vbRelease(e, cancelled) {
-        if (!vbState.pointer) return;
-        const wasDragging = vbState.dragging;
-        vbState.pointer = false; vbState.dragging = false; vbDock.classList.remove("is-dragging");
-        vbState.suppressClick = true; setTimeout(() => vbState.suppressClick = false, 350);
-        const target = cancelled ? vbState.selected : vbNearest(vbClampX(vbLocalX(e)));
-        vbBuzz(12);
-        vbSetActive(target);
-        vbAnimateTo(target, wasDragging ? vbState.dragX : (vbState.cx || vbCenters()[vbState.selected]), wasDragging);
-        const changed = target !== state.page;
-        vbState.selected = target; vbState.preview = target;
-        if (changed && !cancelled) { vbState.fromGesture = true; switchPage(target); vbState.fromGesture = false; }
+      function vbRelease(e,cancelled){
+        if(!vbState.pointer) return;
+        vbState.pointer=false; vbDock.classList.remove("is-dragging");
+        vbState.suppressClick=true; setTimeout(()=>vbState.suppressClick=false,350);
+        const target=cancelled?vbState.selected:vbNearest(vbState.cx);
+        vbBuzz(12); vbSetActive(target);
+        vbState.lensTarget=0; vbState.snap=true; vbState.snapTarget=target;
+        vbState.snapVel=vbState.vel*0.55; // 带速度过冲吸附
+        const changed=target!==state.page;
+        vbState.selected=target; vbState.preview=target; vbKick();
+        if(changed&&!cancelled){ vbState.fromGesture=true; switchPage(target); vbState.fromGesture=false; }
         e.preventDefault();
       }
-      vbDock.addEventListener("pointerup", (e) => vbRelease(e, false));
-      vbDock.addEventListener("pointercancel", (e) => vbRelease(e, true));
-      vbDock.addEventListener("touchmove", (e) => { if (vbState.pointer) e.preventDefault(); }, { passive: false });
-      // 初始位置: 选中 tab 中心, 无水滴 (App 静止时水滴不显示)
-      requestAnimationFrame(() => vbRender(vbCenters()[state.page], 0, false));
-      window.addEventListener("resize", () => { if (!vbState.pointer) vbRender(vbCenters()[state.page], 0, false); });
+      vbDock.addEventListener("pointerup",(e)=>vbRelease(e,false));
+      vbDock.addEventListener("pointercancel",(e)=>vbRelease(e,true));
+      vbDock.addEventListener("touchmove",(e)=>{ if(vbState.pointer) e.preventDefault(); },{passive:false});
+      requestAnimationFrame(()=>{ vbState.cx=vbCenters()[state.page]; vbRender(); });
+      window.addEventListener("resize",()=>{ if(!vbState.pointer){ vbState.cx=vbCenters()[state.page]; vbRender(); } });
 
       function switchPage(nextIdx) { if (window.__flSwitchPage) return window.__flSwitchPage(nextIdx, state, pagePanels, updateDockUI);
         if (nextIdx < 0 || nextIdx > 2 || nextIdx === state.page || state.isTransitioning) return;
