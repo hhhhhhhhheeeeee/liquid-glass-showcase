@@ -890,7 +890,7 @@
        view 266x106dp, dockRect inset 8dp, dockH 58, dockTop 40, bottomMargin inset+8,
        innerPad 5, pillH 48, icon 16.5 gap 6, text 13.8 bold, liquid k=0.72 (Prefs default) */
     .vb-dock-shell{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:100;width:min(340px,calc(100vw - 28px));height:112px;pointer-events:none}
-    .vb-dock{position:absolute;left:0;right:0;top:46px;height:64px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:4px;border-radius:32px;background:rgba(250,250,250,.42);-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.25),0 12px 32px rgba(30,50,90,.18);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:visible}
+    .vb-dock{position:absolute;left:0;right:0;top:46px;height:64px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:4px;border-radius:32px;background:rgba(250,250,250,.42);-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.25),0 12px 32px rgba(30,50,90,.18);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:visible;transform-origin:50% 100%;will-change:transform}
     .vb-dock.is-dragging{cursor:grabbing}
     .vb-dock-pill{position:absolute;top:4px;left:0;height:56px;width:104px;border-radius:999px;background:rgba(0,0,0,.1);pointer-events:none;z-index:0;will-change:transform,opacity}
     .vb-lens{position:absolute;left:0;top:4px;width:104px;height:56px;border-radius:999px;pointer-events:none;z-index:2;opacity:0;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(2px) saturate(1.5);backdrop-filter:blur(2px) saturate(1.5);box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.45),0 10px 28px rgba(30,50,90,.22);will-change:left,top,width,height,opacity}
@@ -1053,7 +1053,7 @@
     <p style="text-align:center;font-size:12px;color:var(--text-tertiary);margin:26px 8px 0;line-height:1.7">价格随时变动，下单前请核验 · 本站不卖货、不担保</p>
   <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
   <nav class="vb-dock-shell" data-no-swipe="true" aria-label="主导航">
-    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="ccl125-v3" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div>
+    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="ccl125-v3-jelly" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div>
 
       <button class="dock-tab" type="button" data-target="0" aria-label="对比">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6245,7 +6245,8 @@
       const VB_COLORS = ["#2662ff", "#0ea5e9", "#7c3aed"];
       const vbLens = document.getElementById("vbLens");
       const vbState = { selected: state.page, preview: state.page, pointer:false, dragging:false, downX:0, cx:0, vel:0, lastX:0, lastT:0,
-        lens:0, lensVel:0, lensTarget:0, snap:false, snapTarget:0, snapVel:0, raf:0, suppressClick:false, fromGesture:false };
+        lens:0, lensVel:0, lensTarget:0, snap:false, snapTarget:0, snapVel:0, raf:0, suppressClick:false, fromGesture:false,
+        jelly:0, jellyVel:0, jellyTarget:0 }; /* jelly>0=压扁(scaleX+ scaleY-), <0=回弹拉高 */
       function vbCenters(){ const w=vbDock.clientWidth, seg=(w-8)/3; return [0,1,2].map(i=>4+seg*(i+0.5)); }
       function vbNearest(x){ const c=vbCenters(); let b=0,bd=1e9; c.forEach((v,i)=>{const d=Math.abs(x-v); if(d<bd){bd=d;b=i;}}); return b; }
       function vbClampX(x){ const c=vbCenters(); return Math.max(c[0],Math.min(c[2],x)); }
@@ -6319,7 +6320,8 @@
         const velN=Math.max(-0.2,Math.min(0.2,(vbState.vel/ (seg*3))/10*0.75));
         const velY=Math.max(-0.2,Math.min(0.2,(vbState.vel/(seg*3))/10*0.25));
         const Lc=Math.min(1,L);
-        const stretchX=(1+0.1*Lc)/(1-velN), stretchY=(1+0.43*Lc)*(1-velY);
+        const J=vbState.jelly;
+        const stretchX=(1+0.1*Lc)/(1-velN)*(1+0.10*J), stretchY=(1+0.43*Lc)*(1-velY)*(1-0.11*J);
         vbDrawLens(vbState.cx,seg,L,stretchX,stretchY);
         const c=vbCenters();
         dockTabs.forEach((tab,i)=>{
@@ -6330,25 +6332,31 @@
           tab.style.zIndex=g>0.3?"3":"1";
         });
         const panelScale=1+(16/vbDock.clientWidth)*Math.min(1,L);
-        vbDock.style.transform="scale("+panelScale+")";
-        vbDock.dataset.lens=L.toFixed(3); vbDock.dataset.cx=vbState.cx.toFixed(1);
+        /* 整栏果冻: scaleX/scaleY 反相, 按下压扁2px, 松手弹簧过冲拉高再回弹 */
+        vbDock.style.transform="translateY("+(3*J).toFixed(2)+"px) scale("+(panelScale*(1+0.055*J)).toFixed(4)+","+(panelScale*(1-0.075*J)).toFixed(4)+")";
+        vbDock.dataset.lens=L.toFixed(3); vbDock.dataset.cx=vbState.cx.toFixed(1); vbDock.dataset.jelly=J.toFixed(3);
       }
       let vbPrevT=0;
       function vbLoop(now){
         const dt=Math.min(0.016, vbPrevT?(now-vbPrevT)/1000:0.008); vbPrevT=now;
         let active=false;
         // 透镜弹簧 (刚度260 阻尼17, 轻微过冲)
-        const la=420*(vbState.lensTarget-vbState.lens) - 2*0.72*Math.sqrt(420)*vbState.lensVel;
+        const la=420*(vbState.lensTarget-vbState.lens) - 2*0.52*Math.sqrt(420)*vbState.lensVel;
         vbState.lensVel+=la*dt; vbState.lens+=vbState.lensVel*dt;
         if(Math.abs(vbState.lensTarget-vbState.lens)>0.002||Math.abs(vbState.lensVel)>0.01) active=true; else {vbState.lens=vbState.lensTarget; vbState.lensVel=0;}
         // 松手吸附弹簧 (刚度190 阻尼13.5, 过冲回弹)
         if(vbState.snap){
           const tx=vbCenters()[vbState.snapTarget];
-          const sa=260*(tx-vbState.cx) - 2*0.62*Math.sqrt(260)*vbState.snapVel;
+          const sa=300*(tx-vbState.cx) - 2*0.46*Math.sqrt(300)*vbState.snapVel;
           vbState.snapVel+=sa*dt; vbState.cx+=vbState.snapVel*dt; vbState.vel=vbState.snapVel;
           if(Math.abs(tx-vbState.cx)>0.3||Math.abs(vbState.snapVel)>4) active=true;
           else { vbState.cx=tx; vbState.snapVel=0; vbState.vel=0; vbState.snap=false; }
         } else if(!vbState.pointer){ vbState.vel*=0.8; }
+        /* 果冻弹簧 k190 阻尼比0.32: 欠阻尼, 压扁后过冲拉高再衰减, 克制不晕 */
+        const ja=190*(vbState.jellyTarget-vbState.jelly) - 2*0.27*Math.sqrt(190)*vbState.jellyVel;
+        vbState.jellyVel+=ja*dt; vbState.jelly+=vbState.jellyVel*dt;
+        if(Math.abs(vbState.jellyTarget-vbState.jelly)>0.003||Math.abs(vbState.jellyVel)>0.02) active=true;
+        else { vbState.jelly=vbState.jellyTarget; vbState.jellyVel=0; }
         vbRender();
         vbState.raf=active?requestAnimationFrame(vbLoop):0;
         if(!active) vbPrevT=0;
@@ -6365,7 +6373,7 @@
         vbState.downX=vbLocalX(e); vbState.cx=vbClampX(vbState.downX);
         vbState.lastX=vbState.cx; vbState.lastT=performance.now(); vbState.vel=0;
         vbState.preview=vbNearest(vbState.cx); vbSetActive(vbState.preview);
-        vbState.lensTarget=1; vbDock.classList.add("is-dragging"); vbKick(); vbRender();
+        vbState.lensTarget=1; vbState.jellyTarget=1; vbState.jellyVel+=2.2; /* 按下 squash 冲量 */ vbDock.classList.add("is-dragging"); vbKick(); vbRender();
         try{vbDock.setPointerCapture(e.pointerId);}catch(_){}
         e.preventDefault();
       });
@@ -6376,6 +6384,7 @@
         vbState.vel=0.65*vbState.vel+0.35*((x-vbState.lastX)/dt*1000);
         vbState.lastX=x; vbState.lastT=now; vbState.cx=x;
         if(Math.abs(x-vbState.downX)>4) vbState.dragging=true;
+        vbState.jellyTarget=0.35+Math.min(0.75,Math.abs(vbState.vel)/1100); /* 拖越快越拉长压扁 */
         const n=vbNearest(x);
         if(n!==vbState.preview){ vbState.preview=n; vbSetActive(n); vbBuzz(10); }
         vbRender(); vbKick();
@@ -6387,7 +6396,7 @@
         vbState.suppressClick=true; setTimeout(()=>vbState.suppressClick=false,350);
         const target=cancelled?vbState.selected:vbNearest(vbState.cx);
         vbBuzz(12); vbSetActive(target);
-        vbState.lensTarget=0; vbState.snap=true; vbState.snapTarget=target;
+        vbState.lensTarget=0; vbState.jellyTarget=0; vbState.jellyVel-=5.6+Math.min(3,Math.abs(vbState.vel)/600); /* 松手回弹冲量=过冲拉高 */ vbState.snap=true; vbState.snapTarget=target;
         vbState.snapVel=vbState.vel*0.55; // 带速度过冲吸附
         const changed=target!==state.page;
         vbState.selected=target; vbState.preview=target; vbKick();
