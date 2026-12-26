@@ -890,17 +890,18 @@
        view 266x106dp, dockRect inset 8dp, dockH 58, dockTop 40, bottomMargin inset+8,
        innerPad 5, pillH 48, icon 16.5 gap 6, text 13.8 bold, liquid k=0.72 (Prefs default) */
     .vb-dock-shell{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:100;width:min(340px,calc(100vw - 28px));height:112px;pointer-events:none}
-    .vb-dock{position:absolute;left:0;right:0;top:46px;height:64px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:4px;border-radius:32px;background:rgba(250,250,250,.4);-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);box-shadow:0 12px 32px rgba(30,50,90,.18),inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.55);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:visible}
+    .vb-dock{position:absolute;left:0;right:0;top:46px;height:64px;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:4px;border-radius:32px;background:rgba(250,250,250,.42);-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.25),0 12px 32px rgba(30,50,90,.18);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:visible}
     .vb-dock.is-dragging{cursor:grabbing}
     .vb-dock-pill{position:absolute;top:4px;left:0;height:56px;width:104px;border-radius:999px;background:rgba(0,0,0,.1);pointer-events:none;z-index:0;will-change:transform,opacity}
-    .vb-lens{position:absolute;inset:-34px -12px;width:calc(100% + 24px);height:calc(100% + 68px);pointer-events:none;z-index:2;opacity:0}
+    .vb-lens{position:absolute;left:0;top:4px;width:104px;height:56px;border-radius:999px;pointer-events:none;z-index:2;opacity:0;background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(2px) saturate(1.5);backdrop-filter:blur(2px) saturate(1.5);box-shadow:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.45),0 10px 28px rgba(30,50,90,.22);will-change:left,top,width,height,opacity}
+    @supports (backdrop-filter: url("#ccl-lens")){.vb-lens{backdrop-filter:url("#ccl-lens")}}
         .vb-droplet,.vb-trail,.vb-spark{display:none}
     .vb-dock .dock-tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;border:0;background:transparent;border-radius:999px;color:#6b7280;cursor:pointer;padding:0;font-size:12px;font-weight:700;will-change:transform,filter}
     .vb-dock .dock-tab svg{width:21px;height:21px;stroke-width:2.1;pointer-events:none}
     .vb-dock .dock-tab span{pointer-events:none}
     .vb-dock .dock-tab.is-active{color:#12141a}
     .vb-dock .dock-tab.is-active svg{color:#0088ff}
-            @media (prefers-reduced-motion: reduce){.vb-lens{position:absolute;inset:-34px -12px;width:calc(100% + 24px);height:calc(100% + 68px);pointer-events:none;z-index:2;opacity:0}}
+            @media (prefers-reduced-motion: reduce){.vb-lens{transition:none}}
     /* Toast */
     .toast {
       position: fixed;
@@ -1052,7 +1053,7 @@
     <p style="text-align:center;font-size:12px;color:var(--text-tertiary);margin:26px 8px 0;line-height:1.7">价格随时变动，下单前请核验 · 本站不卖货、不担保</p>
   <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
   <nav class="vb-dock-shell" data-no-swipe="true" aria-label="主导航">
-    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="kyant-webgl-v2" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div><canvas id="vbLens" class="vb-lens" data-kyant-webgl="sdf-refraction-dispersion" aria-hidden="true"></canvas>
+    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="ccl125-v3" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div>
 
       <button class="dock-tab" type="button" data-target="0" aria-label="对比">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1081,7 +1082,7 @@
       </button>
 
     </div>
-
+    <div id="vbLens" class="vb-lens" data-ccl125="backdrop-displacement-dispersion" aria-hidden="true"></div>
   </nav>
 
   <script>
@@ -6251,96 +6252,64 @@
       function vbBuzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(_){} }
       function vbSetActive(idx){ dockTabs.forEach(tab=>{ const a=Number(tab.dataset.target)===idx; tab.classList.toggle("is-active",a); tab.setAttribute("aria-current",a?"page":"false"); }); }
 
-      /* Kyant0/AndroidLiquidGlass 照抄 (Apache-2.0):
-         LiquidBottomTabs.kt: vibrancy(saturation1.5) blur(8dp) lens(24dp,24dp),
-         container #FAFAFA alpha.4, accent #0088FF, height64 pad4, indicator56,
-         pressedScale 78/56, tabScale lerp(1,1.2,press), panelOffset 4dp EaseOut,
-         container scale lerp(1,1+16/width,press), indicator lens(10*progress,14*progress,chromaticAberration=true),
-         surface black.1*(1-progress)+black.03*progress, Highlight.Default alpha=progress (width.5dp)
-         Shaders.kt: sdRoundedRect/gradSdRoundedRect/circleMap(1-sqrt(1-x^2)),
-         d=circleMap(1- -sd/refractionHeight)*(-refractionAmount),
-         grad=normalize(gradSDF+depthEffect*normalize(centered)),
-         dispersionIntensity=chromatic*((x*y)/(halfX*halfY)), 7-tap RGB weights /3.5,/7,/3,
-         highlight intensity=pow(abs(dot(grad,normal)),falloff)
-         DampedDragAnimation.kt: spring(damping,stiffness) value(1,1000) press(1,1000)
-         scaleX(.6,250) scaleY(.7,250) velocity(.5,300);
-         velocity stretch: scaleX/=1-clamp(vel/10*.75,-.2,.2), scaleY*=1-clamp(vel/10*.25,-.2,.2)
-         Web 差异: 无 DOM backdrop 纹理, 折射采样程序化底色+CSS backdrop blur8/saturate150 透出真背景 */
-      const vbGL = (()=>{ try{
-        const gl = vbLens.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});
-        if(!gl) return null;
-        const vs=`#version 300 es
-        layout(location=0) in vec2 p; void main(){gl_Position=vec4(p,0.,1.);}`;
-        const fs=`#version 300 es
-        precision highp float; out vec4 o;
-        uniform vec2 uSize; uniform vec2 uCenter; uniform vec2 uLens; uniform float uProgress; uniform vec2 uStretch;
-        float sdRoundedRect(vec2 c, vec2 hs, float r){ vec2 q=abs(c)-(hs-vec2(r)); return length(max(q,0.))-r+min(max(q.x,q.y),0.); }
-        vec2 gradSd(vec2 c, vec2 hs, float r){ vec2 q=abs(c)-(hs-vec2(r));
-          if(q.x>=0.||q.y>=0.) return sign(c)*normalize(max(q,0.0001));
-          float gx=step(q.y,q.x); return sign(c)*vec2(gx,1.-gx); }
-        float circleMap(float x){ return 1.-sqrt(max(0.,1.-x*x)); }
-        vec4 backdrop(vec2 uv){ vec3 a=mix(vec3(.92,.96,1.),vec3(.75,.85,1.),uv.x);
-          a=mix(a,vec3(1.,.88,.92),smoothstep(.4,1.,uv.y)*.55); return vec4(a,1.); }
-        void main(){
-          vec2 coord=vec2(gl_FragCoord.x, uSize.y-gl_FragCoord.y);
-          vec2 halfSize=uLens*.5*uStretch; vec2 centered=coord-uCenter;
-          float radius=min(halfSize.x,halfSize.y);
-          float sd=sdRoundedRect(centered,halfSize,radius);
-          float aa=fwidth(sd)+.5; float inside=smoothstep(aa,-aa,sd);
-          if(inside<=0.001){ o=vec4(0.); return; }
-          float refractionHeight=10.*uProgress; float refractionAmount=-14.*uProgress;
-          vec2 refracted=coord; vec2 dispersed=vec2(0.);
-          if(refractionHeight>0.01 && -sd<refractionHeight){
-            float d=circleMap(1.-(-min(sd,0.))/refractionHeight)*refractionAmount;
-            float gradRadius=min(radius*1.5,min(halfSize.x,halfSize.y));
-            vec2 grad=normalize(gradSd(centered,halfSize,gradRadius));
-            refracted=coord+d*grad;
-            float di=1.*((centered.x*centered.y)/(halfSize.x*halfSize.y));
-            dispersed=d*grad*di;
-          }
-          vec2 uv=refracted/uSize; vec2 du=dispersed/uSize;
-          vec4 col=vec4(0.);
-          col.r+=backdrop(uv+du).r/3.5; col.a+=1./7.;
-          vec4 orange=backdrop(uv+du*(2./3.)); col.r+=orange.r/3.5; col.g+=orange.g/7.; col.a+=1./7.;
-          vec4 yellow=backdrop(uv+du*(1./3.)); col.r+=yellow.r/3.5; col.g+=yellow.g/3.5; col.a+=1./7.;
-          col.g+=backdrop(uv).g/3.5; col.a+=1./7.;
-          vec4 cyan=backdrop(uv-du*(1./3.)); col.g+=cyan.g/3.5; col.b+=cyan.b/3.; col.a+=1./7.;
-          col.b+=backdrop(uv-du*(2./3.)).b/3.; col.a+=1./7.;
-          vec4 purple=backdrop(uv-du); col.r+=purple.r/7.; col.b+=purple.b/3.; col.a+=1./7.;
-          float gradRadius=min(radius*1.5,min(halfSize.x,halfSize.y));
-          vec2 grad=gradSd(centered,halfSize,gradRadius);
-          float hi=pow(abs(dot(grad,normalize(vec2(cos(-.785),sin(-.785))))),2.);
-          float edge=smoothstep(-14.,-1.,sd)*uProgress;
-          col.rgb=mix(col.rgb,vec3(1.),hi*edge*.65);
-          float alpha=inside*(.16+.5*edge)*uProgress;
-          o=vec4(col.rgb*alpha,alpha);
-        }`;
-        function sh(t,src){const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);
-          if(!gl.getShaderParameter(x,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x;}
-        const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));
-        gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) return null;
-        const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-        gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-        gl.useProgram(pr);
-        const U=n=>gl.getUniformLocation(pr,n);
-        return {gl,uSize:U('uSize'),uCenter:U('uCenter'),uLens:U('uLens'),uProgress:U('uProgress'),uStretch:U('uStretch')};
-      }catch(e){ return null; } })();
+      /* ccl125/liquid-glass 照抄 (MIT, github.com/ccl125/liquid-glass):
+         core.js buildFilterSvg: feImage位移图 + 3x feDisplacementMap(R/B通道)
+         scales默认[-127,-124,-121] saturate1.35, feColorMatrix隔离RGB,
+         feBlend screen重组=色散彩边; filter region x-20% y-80% w140% h260%;
+         map.js 256x64位移图(R=x剖面,B=y剖面,G=128); generate-map.mjs axisProfile:
+         edge16 min5 max251 gamma3 mid0.62, 中段线性斜坡+边缘陡爬=等宽折射带;
+         liquid-glass.css: bg white.15, fallback blur12 saturate1.5,
+         inset高光 .6/.25; Chromium backdrop-filter:url()真折射无模糊。
+         透镜位移图用同一axisProfile生成160x160(edge28), scales[-32,-28,-24](原库-127系按透镜尺寸等比收敛,色散spread8); 整栏用酷安式blur8/saturate150毛玻璃, ccl折射只给透镜(整栏折射会把背后文字拉进栏内) */
+      const CCL_DOCK_MAP = "data:image/png;base64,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";
+      function cclAxisProfile(i,length,edge,min,max,gamma,mid){
+        const half=(length-1)/2;
+        if(Math.abs(i-half)<=0.5) return 128;
+        const t=Math.abs(i-half)/half, e=Math.min(edge/half,1);
+        let f;
+        if(t<=1-e){ f=mid*t; }
+        else { const u=(t-(1-e))/e, base=mid*(1-e); f=base+(1-base)*Math.pow(u,1/gamma); }
+        f=Math.min(f,1);
+        const sign=i<half?-1:1, amp=sign<0?128-min:max-128;
+        return Math.round(128+sign*f*amp);
+      }
+      function cclLensMap(){
+        const W=160,H=160,c=document.createElement("canvas"); c.width=W; c.height=H;
+        const ctx=c.getContext("2d"), img=ctx.createImageData(W,H);
+        for(let y=0;y<H;y++){ const b=cclAxisProfile(y,H,28,5,251,3,0.62);
+          for(let x=0;x<W;x++){ const o=(y*W+x)*4;
+            img.data[o]=cclAxisProfile(x,W,28,5,251,3,0.62);
+            img.data[o+1]=128; img.data[o+2]=b; img.data[o+3]=255; } }
+        ctx.putImageData(img,0,0); return c.toDataURL("image/png");
+      }
+      function cclBuildFilter(id,map,scales,saturate){
+        const M={r:"1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0",
+                 g:"0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0",
+                 b:"0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"};
+        const pass=(ch,key,scale)=>'<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="B" result="disp'+ch+'" scale="'+scale+'"/>'
+          +'<feColorMatrix in="disp'+ch+'" type="matrix" values="'+M[key]+'" result="'+ch.toLowerCase()+'"/>';
+        return '<filter id="'+id+'" color-interpolation-filters="sRGB" x="-20%" y="-80%" width="140%" height="260%">'
+          +'<feImage result="map" preserveAspectRatio="none" href="'+map+'"/>'
+          +pass("Red","r",scales[0])+pass("Green","g",scales[1])+pass("Blue","b",scales[2])
+          +'<feBlend in="red" in2="green" mode="screen" result="rg"/>'
+          +'<feBlend in="rg" in2="blue" mode="screen"/>'
+          +'<feColorMatrix type="saturate" values="'+saturate+'"/></filter>';
+      }
+      (function cclInject(){
+        if(document.getElementById("ccl-dock")) return;
+        const host=document.createElement("div"); host.style.display="contents";
+        host.innerHTML='<svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none"><defs>'
+          +cclBuildFilter("ccl-dock",CCL_DOCK_MAP,[-56,-53,-50],1.35)
+          +cclBuildFilter("ccl-lens",cclLensMap(),[-32,-28,-24],1.35)
+          +'</defs></svg>';
+        document.body.appendChild(host);
+        vbDock.dataset.ccl125="injected";
+      })();
       function vbDrawLens(cx,seg,L,stretchX,stretchY){
+        const w=seg*stretchX, h=56*stretchY;
+        vbLens.style.width=w+"px"; vbLens.style.height=h+"px";
+        vbLens.style.left=(cx-w/2)+"px"; vbLens.style.top=(46+32-h/2)+"px"; /* lens在shell层(sibling), backdrop含底栏+图标真折射 */
         vbLens.style.opacity=String(Math.min(1,L));
-        if(!vbGL || L<=0.003) return;
-        const dpr=Math.min(2,window.devicePixelRatio||1);
-        const w=vbLens.clientWidth,h=vbLens.clientHeight;
-        if(vbLens.width!==Math.round(w*dpr)){vbLens.width=Math.round(w*dpr);vbLens.height=Math.round(h*dpr);}
-        const gl=vbGL.gl; gl.viewport(0,0,vbLens.width,vbLens.height);
-        gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform2f(vbGL.uSize,vbLens.width,vbLens.height);
-        gl.uniform2f(vbGL.uCenter,(cx+12)*dpr,(34+32)*dpr);
-        gl.uniform2f(vbGL.uLens,(seg-2)*dpr,56*dpr);
-        gl.uniform1f(vbGL.uProgress,Math.min(1,L));
-        gl.uniform2f(vbGL.uStretch,stretchX,stretchY);
-        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-        vbDock.dataset.webgl='on';
       }
       function vbRender(){
         const seg=(vbDock.clientWidth-8)/3, pw=seg, L=Math.max(0,Math.min(1.15,vbState.lens));
@@ -6349,14 +6318,14 @@
         vbPill.style.transform="translate3d("+(vbState.cx-pw/2)+"px,0,0)";
         const velN=Math.max(-0.2,Math.min(0.2,(vbState.vel/ (seg*3))/10*0.75));
         const velY=Math.max(-0.2,Math.min(0.2,(vbState.vel/(seg*3))/10*0.25));
-        const pressed=78/56, base=1+(pressed-1)*Math.min(1,L);
-        const stretchX=base/(1-velN), stretchY=base*(1-velY);
+        const Lc=Math.min(1,L);
+        const stretchX=(1+0.1*Lc)/(1-velN), stretchY=(1+0.43*Lc)*(1-velY);
         vbDrawLens(vbState.cx,seg,L,stretchX,stretchY);
         const c=vbCenters();
         dockTabs.forEach((tab,i)=>{
           const d=Math.abs(vbState.cx-c[i]);
           const g=Math.exp(-(d*d)/(2*46*46))*Math.min(1,L);
-          tab.style.transform="scale("+(1+0.2*g)+")";
+          tab.style.transform="scale("+(1+0.28*g)+")";
           tab.style.filter="";
           tab.style.zIndex=g>0.3?"3":"1";
         });
@@ -6369,13 +6338,13 @@
         const dt=Math.min(0.016, vbPrevT?(now-vbPrevT)/1000:0.008); vbPrevT=now;
         let active=false;
         // 透镜弹簧 (刚度260 阻尼17, 轻微过冲)
-        const la=1000*(vbState.lensTarget-vbState.lens) - 2*1*Math.sqrt(1000)*vbState.lensVel;
+        const la=420*(vbState.lensTarget-vbState.lens) - 2*0.72*Math.sqrt(420)*vbState.lensVel;
         vbState.lensVel+=la*dt; vbState.lens+=vbState.lensVel*dt;
         if(Math.abs(vbState.lensTarget-vbState.lens)>0.002||Math.abs(vbState.lensVel)>0.01) active=true; else {vbState.lens=vbState.lensTarget; vbState.lensVel=0;}
         // 松手吸附弹簧 (刚度190 阻尼13.5, 过冲回弹)
         if(vbState.snap){
           const tx=vbCenters()[vbState.snapTarget];
-          const sa=1000*(tx-vbState.cx) - 2*1*Math.sqrt(1000)*vbState.snapVel;
+          const sa=260*(tx-vbState.cx) - 2*0.62*Math.sqrt(260)*vbState.snapVel;
           vbState.snapVel+=sa*dt; vbState.cx+=vbState.snapVel*dt; vbState.vel=vbState.snapVel;
           if(Math.abs(tx-vbState.cx)>0.3||Math.abs(vbState.snapVel)>4) active=true;
           else { vbState.cx=tx; vbState.snapVel=0; vbState.vel=0; vbState.snap=false; }
