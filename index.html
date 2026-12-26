@@ -1053,7 +1053,7 @@
     <p style="text-align:center;font-size:12px;color:var(--text-tertiary);margin:26px 8px 0;line-height:1.7">价格随时变动，下单前请核验 · 本站不卖货、不担保</p>
   <!-- ==================== FLOATING BOTTOM DOCK ==================== -->
   <nav class="vb-dock-shell" data-no-swipe="true" aria-label="主导航">
-    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="ccl125-v3-jelly" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div>
+    <div id="vbDock" class="vb-dock" data-voicebridge-dock="true" data-coolapk-dock="ccl125-v4-jelly-slide" data-vb-drag="pointer-follow"><div id="vbPill" class="vb-dock-pill" aria-hidden="true"></div>
 
       <button class="dock-tab" type="button" data-target="0" aria-label="对比">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -6246,6 +6246,7 @@
       const vbLens = document.getElementById("vbLens");
       const vbState = { selected: state.page, preview: state.page, pointer:false, dragging:false, downX:0, cx:0, vel:0, lastX:0, lastT:0,
         lens:0, lensVel:0, lensTarget:0, snap:false, snapTarget:0, snapVel:0, raf:0, suppressClick:false, fromGesture:false,
+        fingerX:0, clickSlide:false, slideArrived:false,
         jelly:0, jellyVel:0, jellyTarget:0 }; /* jelly>0=压扁(scaleX+ scaleY-), <0=回弹拉高 */
       function vbCenters(){ const w=vbDock.clientWidth, seg=(w-8)/3; return [0,1,2].map(i=>4+seg*(i+0.5)); }
       function vbNearest(x){ const c=vbCenters(); let b=0,bd=1e9; c.forEach((v,i)=>{const d=Math.abs(x-v); if(d<bd){bd=d;b=i;}}); return b; }
@@ -6344,13 +6345,28 @@
         const la=420*(vbState.lensTarget-vbState.lens) - 2*0.52*Math.sqrt(420)*vbState.lensVel;
         vbState.lensVel+=la*dt; vbState.lens+=vbState.lensVel*dt;
         if(Math.abs(vbState.lensTarget-vbState.lens)>0.002||Math.abs(vbState.lensVel)>0.01) active=true; else {vbState.lens=vbState.lensTarget; vbState.lensVel=0;}
-        // 松手吸附弹簧 (刚度190 阻尼13.5, 过冲回弹)
+        // 拖动跟手弹簧: cx 滑向手指而非瞬移 (按下远处 tab 再拖也不闪)
+        if(vbState.pointer && vbState.dragging){
+          const fa=340*(vbState.fingerX-vbState.cx) - 2*0.78*Math.sqrt(340)*vbState.snapVel;
+          vbState.snapVel+=fa*dt; vbState.cx+=vbState.snapVel*dt; vbState.vel=vbState.snapVel;
+          const n=vbNearest(vbState.cx);
+          if(n!==vbState.preview){ vbState.preview=n; vbSetActive(n); vbBuzz(10); }
+          active=true;
+        }
+        // 松手吸附/点击滑动弹簧 (刚度300 阻尼比0.46, 过冲回弹)
         if(vbState.snap){
           const tx=vbCenters()[vbState.snapTarget];
-          const sa=300*(tx-vbState.cx) - 2*0.46*Math.sqrt(300)*vbState.snapVel;
+          /* 点击滑动用软弹簧(k130)看得见滑过去; 拖动松手吸附用硬弹簧(k300) */
+          const sk=vbState.clickSlide?130:300, sz=vbState.clickSlide?0.62:0.46;
+          const sa=sk*(tx-vbState.cx) - 2*sz*Math.sqrt(sk)*vbState.snapVel;
           vbState.snapVel+=sa*dt; vbState.cx+=vbState.snapVel*dt; vbState.vel=vbState.snapVel;
+          /* 点击滑动: 透镜全程冒着滑, 接近目标才缩回 + 果冻回弹冲量 */
+          if(vbState.clickSlide && !vbState.slideArrived && Math.abs(tx-vbState.cx)<18){
+            vbState.slideArrived=true; vbState.lensTarget=0; vbState.jellyTarget=0;
+            vbState.jellyVel-=4.6; vbBuzz(12);
+          }
           if(Math.abs(tx-vbState.cx)>0.3||Math.abs(vbState.snapVel)>4) active=true;
-          else { vbState.cx=tx; vbState.snapVel=0; vbState.vel=0; vbState.snap=false; }
+          else { vbState.cx=tx; vbState.snapVel=0; vbState.vel=0; vbState.snap=false; vbState.clickSlide=false; }
         } else if(!vbState.pointer){ vbState.vel*=0.8; }
         /* 果冻弹簧 k190 阻尼比0.32: 欠阻尼, 压扁后过冲拉高再衰减, 克制不晕 */
         const ja=190*(vbState.jellyTarget-vbState.jelly) - 2*0.27*Math.sqrt(190)*vbState.jellyVel;
@@ -6364,29 +6380,32 @@
       function vbKick(){ if(!vbState.raf){ vbPrevT=0; vbState.raf=requestAnimationFrame(vbLoop);} }
       function updateDockUI(targetIdx){
         vbSetActive(targetIdx);
-        if(!vbState.pointer && !vbState.fromGesture){ vbState.snap=true; vbState.snapTarget=targetIdx; vbState.snapVel=0; vbKick(); }
+        if(!vbState.pointer && !vbState.fromGesture && !vbState.clickSlide){
+          /* 非底栏手势触发(滑动切页/键盘点击): 透镜冒出滑过去, 不瞬移 */
+          vbState.clickSlide=true; vbState.slideArrived=false;
+          vbState.lensTarget=1; vbState.jellyTarget=0.45;
+          vbState.snap=true; vbState.snapTarget=targetIdx;
+          vbState.snapVel=Math.sign(vbCenters()[targetIdx]-vbState.cx)*160; vbKick();
+        }
         vbState.selected=targetIdx; vbState.preview=targetIdx;
       }
       function vbLocalX(e){ const r=vbDock.getBoundingClientRect(); return e.clientX-r.left; }
       vbDock.addEventListener("pointerdown",(e)=>{
-        vbState.pointer=true; vbState.dragging=false; vbState.snap=false;
-        vbState.downX=vbLocalX(e); vbState.cx=vbClampX(vbState.downX);
-        vbState.lastX=vbState.cx; vbState.lastT=performance.now(); vbState.vel=0;
-        vbState.preview=vbNearest(vbState.cx); vbSetActive(vbState.preview);
+        vbState.pointer=true; vbState.dragging=false; vbState.snap=false; vbState.clickSlide=false;
+        /* 不瞬移: cx 留在当前 tab, 透镜在原位冒出; 点击远处 tab 松手后弹簧滑过去 */
+        vbState.downX=vbLocalX(e); vbState.fingerX=vbClampX(vbState.downX);
+        vbState.lastX=vbState.fingerX; vbState.lastT=performance.now(); vbState.vel=0; vbState.snapVel=0;
+        vbState.preview=vbState.selected; vbSetActive(vbState.preview);
         vbState.lensTarget=1; vbState.jellyTarget=1; vbState.jellyVel+=2.2; /* 按下 squash 冲量 */ vbDock.classList.add("is-dragging"); vbKick(); vbRender();
         try{vbDock.setPointerCapture(e.pointerId);}catch(_){}
         e.preventDefault();
       });
       vbDock.addEventListener("pointermove",(e)=>{
         if(!vbState.pointer) return;
-        const x=vbClampX(vbLocalX(e)); // 跟手无延迟: 直接赋值
-        const now=performance.now(), dt=Math.max(1,now-vbState.lastT);
-        vbState.vel=0.65*vbState.vel+0.35*((x-vbState.lastX)/dt*1000);
-        vbState.lastX=x; vbState.lastT=now; vbState.cx=x;
+        const x=vbClampX(vbLocalX(e));
+        vbState.fingerX=x;
         if(Math.abs(x-vbState.downX)>4) vbState.dragging=true;
         vbState.jellyTarget=0.35+Math.min(0.75,Math.abs(vbState.vel)/1100); /* 拖越快越拉长压扁 */
-        const n=vbNearest(x);
-        if(n!==vbState.preview){ vbState.preview=n; vbSetActive(n); vbBuzz(10); }
         vbRender(); vbKick();
         e.preventDefault();
       });
@@ -6394,10 +6413,19 @@
         if(!vbState.pointer) return;
         vbState.pointer=false; vbDock.classList.remove("is-dragging");
         vbState.suppressClick=true; setTimeout(()=>vbState.suppressClick=false,350);
-        const target=cancelled?vbState.selected:vbNearest(vbState.cx);
-        vbBuzz(12); vbSetActive(target);
-        vbState.lensTarget=0; vbState.jellyTarget=0; vbState.jellyVel-=5.6+Math.min(3,Math.abs(vbState.vel)/600); /* 松手回弹冲量=过冲拉高 */ vbState.snap=true; vbState.snapTarget=target;
-        vbState.snapVel=vbState.vel*0.55; // 带速度过冲吸附
+        const target=cancelled?vbState.selected:(vbState.dragging?vbNearest(vbState.cx):vbNearest(vbState.downX));
+        vbSetActive(target);
+        vbState.snap=true; vbState.snapTarget=target;
+        if(!cancelled && !vbState.dragging && target!==vbState.selected){
+          /* 点击远处 tab: 透镜保持冒出, 弹簧滑到目标(带初速+过冲), 到达才缩回 */
+          vbState.clickSlide=true; vbState.slideArrived=false;
+          vbState.lensTarget=1; vbState.jellyTarget=0.45;
+          vbState.snapVel=Math.sign(vbCenters()[target]-vbState.cx)*60;
+        } else {
+          vbBuzz(12);
+          vbState.lensTarget=0; vbState.jellyTarget=0; vbState.jellyVel-=5.6+Math.min(3,Math.abs(vbState.vel)/600); /* 松手回弹冲量=过冲拉高 */
+          vbState.snapVel=vbState.vel*0.55; // 带速度过冲吸附
+        }
         const changed=target!==state.page;
         vbState.selected=target; vbState.preview=target; vbKick();
         if(changed&&!cancelled){ vbState.fromGesture=true; switchPage(target); vbState.fromGesture=false; }
