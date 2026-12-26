@@ -1009,7 +1009,7 @@
 
         <!-- iOS 26 Segmented Platform Control + Sort -->
         <div class="controls-row">
-          <div id="platformSegmented" class="segmented liquid-glass" data-glass-lit="true" role="tablist" aria-label="平台筛选">
+          <div id="platformSegmented" class="segmented liquid-glass" data-no-swipe="true" data-glass-lit="true" role="tablist" aria-label="平台筛选">
             <div id="platformLens" class="segmented-lens" aria-hidden="true"></div>
             <button class="seg-btn is-active" type="button" data-platform="全部" data-idx="0">全部</button>
             <button class="seg-btn" type="button" data-platform="16688" data-idx="1">16688</button>
@@ -5962,7 +5962,7 @@
           ta.style.opacity = "0";
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand("copy");
+          if (!document.execCommand("copy")) { ta.remove(); throw new Error("copy failed"); }
           document.body.removeChild(ta);
           showToast("已复制 " + label);
         } catch (err) {
@@ -5997,7 +5997,7 @@
           btn.addEventListener("click", () => {
             if (state.category === cat) return;
             state.category = cat;
-            $$(".cat-pill").forEach((el) => {
+            $$("#categoryBar .cat-pill").forEach((el) => {
               const active = el.dataset.cat === cat;
               el.classList.toggle("is-active", active);
               el.setAttribute("aria-selected", String(active));
@@ -6798,7 +6798,7 @@ body::before{background:
 #promoToast.is-show{opacity:1;transform:translate3d(-50%,0,0)}
 @media(prefers-reduced-motion:reduce){#promoOverlay,#sponsorOverlay,.promo-card,#promoToast{transition:none}}
 </style>
-<div id="promoOverlay" role="dialog" aria-modal="true" aria-label="支持一下">
+<div id="promoOverlay" data-no-swipe="true" role="dialog" aria-modal="true" aria-label="支持一下">
   <div class="promo-card">
     <button class="promo-close" id="promoClose" aria-label="关闭">×</button>
     <div class="promo-star">🌟</div>
@@ -6836,6 +6836,7 @@ body::before{background:
     if(sponsorEl) return;
     sponsorEl=document.createElement("div");
     sponsorEl.id="sponsorOverlay";
+    sponsorEl.setAttribute("data-no-swipe","true");
     sponsorEl.setAttribute("role","dialog");
     sponsorEl.innerHTML='<div class="promo-card"><button class="promo-close" aria-label="关闭">×</button><div class="promo-star">🧋</div><h2>赞助作者</h2><p>先过一下人机验证，防止爬虫抓号码。<br>验证通过后显示微信 / 支付宝号码。</p><div id="turnstileBox"></div><p id="sponsorStatus">正在加载验证…</p><div id="sponsorReveal"></div></div>';
     document.body.appendChild(sponsorEl);
