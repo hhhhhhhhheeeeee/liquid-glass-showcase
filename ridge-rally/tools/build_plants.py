@@ -113,10 +113,10 @@ def broad(H, W, trunkH, nb, cards, size, lod, seed, tl, tall=1., branchy=True):
     global R; R = np.random.default_rng(seed); F, B = Mesh(), Mesh(); tr = H * .021; bend = R.normal(size=2) * .05 * H
     top = np.array([bend[0], H * .72, bend[1]]); P0 = [np.zeros(3), np.array([bend[0] * .02, .25, bend[1] * .02]), np.array([bend[0] * .25, H * .28, bend[1] * .25]), np.array([bend[0] * .6, H * .5, bend[1] * .6]), top]
     trunk(B, P0 if lod == 0 else P0[::2], [tr * 1.5, tr * 1.1, tr * .85, tr * .55, tr * .16] if lod == 0 else [tr * 1.3, tr * .8, tr * .2], 9 if lod == 0 else 5)
-    cc = np.array([bend[0] * .6, trunkH + (H - trunkH) * .52, bend[1] * .6]); blobs = []
+    cc = np.array([bend[0] * .6, trunkH + (H - trunkH) * .52, bend[1] * .6]); blobs = []; lean = R.random() * 6.28
     for i in range(nb):
         g = (i + .5) / nb; ph = math.acos(1 - 1.75 * g); th = i * 2.39996 + R.normal() * .3; d = np.array([math.sin(ph) * math.cos(th), math.cos(ph), math.sin(ph) * math.sin(th)])
-        rr = np.array([W, (H - trunkH) * .5 * tall, W]); c = cc + d * rr * (.60 + .12 * R.random()); br = (.40 + .14 * R.random()) * W * (1.12 - .25 * max(0, d[1])); blobs.append((c, br))
+        rr = np.array([W, (H - trunkH) * .5 * tall, W]); k = R.random(); c = cc + d * rr * (.46 + .50 * k) * (1 + .20 * math.cos(th - lean)); br = (.31 + .27 * R.random()) * W * (1.16 - .30 * max(0, d[1])) * (1.14 - .30 * k); blobs.append((c, br))
         if branchy: s = P0[2] * (1 - .5 * g) + P0[3] * .5 * g; mid = (s + c) / 2 + np.array([0, -.05 * H, 0]); trunk(B, [s, mid, c], [tr * .42, tr * .28, tr * .10], 5 if lod == 0 else 3, flex1=.4)
     blobs.append((cc, W * .52)); per = max(3, cards // len(blobs))
     for c, br in blobs:

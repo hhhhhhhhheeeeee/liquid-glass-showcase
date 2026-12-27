@@ -12,12 +12,12 @@ void main() {
     float n = fb( q ), th = mix( .70, .30, uCloud.x ), den = smoothstep( th, th + uCloud.y, n ), n2 = fb( q + sd ), li = saturate( .52 + ( n - n2 ) * 3.6 ); float thick = smoothstep( th + .05, th + .42, n );
     vec3 cc = mix( uCloudDark, uCloudLit, li * ( 1.0 - .55 * thick ) + .12 ); cc += uFogSun * pow( s, 4.0 ) * ( .30 + .9 * ( 1.0 - thick ) ) * .8; float hz = smoothstep( .0, .22, y ); c = mix( c, mix( uHor, cc, hz ), den * smoothstep( .015, .10, y ) );
   }
-  c += uSunCol * smoothstep( .99945, .99985, s ) * uCloud.z * 14.0;
+  
   #ifdef ENV
     float a = atan( d.z, d.x ), ln = texture2D( uNoise, vec2( a * .55, .3 ) ).r * .55 + texture2D( uNoise, vec2( a * 2.1, .7 ) ).g * .45, th2 = uTree.a * ( .35 + 1.3 * ln ); vec3 tr = mix( uTree.rgb, uFogCol, .22 ) * ( .6 + 1.2 * saturate( y / max( th2, .02 ) ) ); tr += uFogSun * pow( s, 6.0 ) * .25; c = mix( c, tr, smoothstep( .05, -.02, y - th2 ) * step( .001, uTree.a ) );
     c = mix( c, uGround, smoothstep( .0, -.06, y ) );
   #else
-    vec3 f = uFogCol + uFogSun * ( pow( s, 5.0 ) * .55 + pow( s, 40.0 ) * .8 ); float k = max( uFog.z * max( y, .0008 ), 1e-5 ), T = exp( - ( uFog.y * exp( - max( cameraPosition.y - uFog.w, -40.0 ) * uFog.z ) * min( 1.0 / k, 6000.0 ) + uFog.x * 900.0 * exp( - up * 9.0 ) ) ); c = mix( f, c, T );
+    vec3 f = uFogCol + uFogSun * ( pow( s, 5.0 ) * .55 + pow( s, 40.0 ) * .8 ); float k = max( uFog.z * max( y, .0008 ), 1e-5 ), T = exp( - ( uFog.y * exp( - max( cameraPosition.y - uFog.w, -40.0 ) * uFog.z ) * min( 1.0 / k, 6000.0 ) + uFog.x * 900.0 * exp( - up * 9.0 ) ) ); c = mix( f, c, T ); c += uSunCol * ( pow( s, 5200.0 ) * 9.0 + pow( s, 700.0 ) * 1.1 + pow( s, 120.0 ) * .16 ) * uCloud.z * mix( .22, 1.0, T );
   #endif
   gl_FragColor = vec4( min( c, vec3( 60.0 ) ), 1.0 );
 }`;

@@ -9,9 +9,6 @@
     "preview": "vite preview",
     "test:drive": "rolldown tools/drive-test.ts --format esm --platform node -o node_modules/.cache/drive-test.mjs && node node_modules/.cache/drive-test.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "three": "^0.188.0"
   },
