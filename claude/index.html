@@ -86,7 +86,8 @@ button[aria-pressed=true]{color:#14110c;background:var(--ink);border-color:var(-
 #cmd button{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:50px;font-size:12px;color:var(--ink);border-color:rgba(111,232,214,.45)}
 #cmd small{font-size:11px;color:var(--dim)}
 #cmd button::after{content:"";position:absolute;inset:0;background:rgba(5,6,10,.72);transform:scaleY(var(--c,0));transform-origin:bottom;pointer-events:none}
-#cmd button.no{color:var(--dim);border-color:var(--line)} #cmd button.lock{opacity:.45}
+#cmd button.no{color:var(--dim);border-color:var(--line)} #cmd button.lock{opacity:.45} #cmd button.arm{background:rgba(255,222,110,.18);border-color:#ffde6e}
+@media(max-width:350px){#cmd{flex-wrap:wrap} #dock #cmd button{flex:1 1 22%}}
 @media(min-width:701px){#cmd button{min-width:70px}}
 #cmdX #bQ{color:#ff9a78} #bB{color:#8ff0df;border-color:rgba(111,232,214,.55)} #bB[aria-pressed=true]{color:#14110c;background:#8ff0df;border-color:#8ff0df}
 .veil{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,4,8,.62)} .veil.on{display:flex}
@@ -137,7 +138,7 @@ button[aria-pressed=true]{color:#14110c;background:var(--ink);border-color:var(-
     <button data-k="civ" aria-label="高级文明"><i style="background:radial-gradient(circle at 40% 40%,#a9fff0,#1f7f8c 60%);width:10px;height:10px;margin:3px 0;box-shadow:0 0 0 2px #05060a,0 0 0 3.5px #6fe8d6"></i>文明</button>
     <button data-k="belt" aria-label="陨石带袭击"><i style="border-radius:0;background:radial-gradient(circle 2.5px at 3px 12px,#ffb057 98%,#0000),radial-gradient(circle 2px at 8px 8px,#c9a98a 98%,#0000),radial-gradient(circle 2.5px at 13px 4px,#ff8a4a 98%,#0000),radial-gradient(circle 1.3px at 11px 11px,#a08a78 98%,#0000),radial-gradient(circle 1.3px at 4px 5px,#a08a78 98%,#0000)"></i>陨石带</button>
   </div>
-  <div class="g" id="cmd" aria-label="技能"><button data-c="missile">导弹<small></small></button><button data-c="pulse">脉冲<small></small></button><button data-c="slug">质量弹<small></small></button><button data-c="fleet">舰队<small></small></button><button data-c="ray">射线<small></small></button><button data-c="jump">跃迁<small></small></button></div>
+  <div class="g" id="cmd" aria-label="技能"><button data-c="missile">导弹<small></small></button><button data-c="pulse">脉冲<small></small></button><button data-c="slug">质量弹<small></small></button><button data-c="fleet">舰队<small></small></button><button data-c="ray">射线<small></small></button><button data-c="jump">跃迁<small></small></button><button data-c="colony">殖民<small></small></button></div>
   <div class="g" id="civR" aria-label="文明设置"><button data-l="1">Ⅰ级</button><button data-l="2">Ⅱ级</button><button data-l="3">Ⅲ级</button><button data-l="4">Ⅳ级</button><button data-l="5">Ⅴ级</button><button data-w="0">自卫</button><button data-w="1">好战</button></div>
   <div class="g" id="beltR" aria-label="陨石带规模"><button data-b="0">稀疏</button><button data-b="1">密集</button><button data-b="2">毁灭级</button></div>
   <div class="g" id="tools"><button data-t="pan">平移</button><button data-t="sling">弹弓</button></div>
@@ -420,7 +421,7 @@ function forecast(civs){
     const V=c.civ;V.threats=[];V.evade=null;let best=1e9;
     s.forEach((o,j)=>{const b=o.b,r=rec[k][j];if(b===c||(b.own&&b.own.name===V.name))return;
       const small=b.type==='ast'||b.type==='rock'||b.type==='gas',hit=r.d<c.r+b.r+9,tide=b.m>c.m*4&&r.d<roche(c,b)*1.18;
-      if(small&&hit)V.threats.push({b,t:r.t});
+      if(small&&hit&&!(b.civ&&b.civ.name===V.name))V.threats.push({b,t:r.t});
       if((hit&&b.m>.5)||tide){const u=r.t+(tide&&!hit?.6:0);if(u<best){best=u;const l=Math.hypot(r.x,r.y)||1;V.evade={b,t:r.t,x:r.x/l,y:r.y/l,hit};}}
     });
     V.threats.sort((a,b)=>a.t-b.t);
@@ -433,7 +434,7 @@ function civStep(h){
   for(const b of civs){
     if(b.dead||!b.civ)continue; // 本步内可能刚被别的文明消灭
     const V=b.civ;V.st-=h;V.cd-=h;V.lcd-=h;V.hit=Math.max(0,V.hit-h*2.2);V.alert=Math.max(0,V.alert-h);if(V.st<=0)V.state='平静';
-    let gain=.9;for(const s of bodies)if(s.type==='star')gain+=3*Math.min(1.8,36100/((s.x-b.x)**2+(s.y-b.y)**2+1))*s.m/1000;V.e=Math.min(EM[V.lvl],V.e+gain*GAIN[V.lvl]*(1+.35*pk(V,'gain'))*h);V.jcd-=h;
+    let gain=.9;for(const s of bodies)if(s.type==='star')gain+=3*Math.min(1.8,36100/((s.x-b.x)**2+(s.y-b.y)**2+1))*s.m/1000;V.e=Math.min(EM[V.lvl],V.e+gain*GAIN[V.lvl]*(1+.35*pk(V,'gain'))*(b===me?1+.15*bodies.filter(ally).length:1)*h);V.jcd-=h;
     V.xp+=.5*h+(V.kills-V.lk)*.35;V.lk=V.kills;if(V.lvl<5&&V.xp>=NEED[V.lvl+1]){V.lvl++;V.e=Math.min(EM[V.lvl],V.e+40);say(`${V.name}晋升为${LV[V.lvl]}文明`);Snd.born();flash(b.x,b.y,b.r*6,10000);if(b===me)offer(`晋升${LV[V.lvl]}文明，选择一项科技`);}
     pointDefense(b,h);if(b===me)pilot(b,h);else strike(b,h);if(b.dead||b.civ!==V)continue;
     if(V.e<EM[V.lvl]*.14&&!V.low){V.low=true;say(`${V.name}能量告急`);}else if(V.e>EM[V.lvl]*.45)V.low=false;
@@ -499,7 +500,7 @@ function thrust(b,x,y,a,h){b.vx+=x*a*h;b.vy+=y*a*h;b.civ.thr=a;b.civ.tx=x;b.civ.
 function beam(b,x,y,w){if(beams.length<40)beams.push({b,x,y,w,t:0,c:colorOf(b.civ.name)});flash(x,y,5+w*5,9000);}
 function vapor(o){if(o.dead)return;o.dead=true;flash(o.x,o.y,o.r*7,9500);shock(o.x,o.y,o.r*8,.5);for(let i=0;i<9;i++)addDeb(o.x,o.y,o.vx*.7+rnd(-45,45),o.vy*.7+rnd(-45,45),rnd(2500,6500),1e-4,0);if(follow===o){follow=null;ghost={x:o.x,y:o.y,vx:o.vx,vy:o.vy,name:o.name+'残骸'};}}
 function launchArk(b){
-  const V=b.civ;V.ark=true;if(!COLONY)return;let X=0,Y=0;for(const s of bodies)if(s!==b&&s.m>c4(b)){const x=b.x-s.x,y=b.y-s.y,q=s.m/(x*x+y*y+9);X+=x*q;Y+=y*q;}const l=Math.hypot(X,Y);if(l){X/=l;Y/=l;}else{X=1;Y=0;}
+  const V=b.civ;V.ark=true;if(!COLONY&&b!==me)return;let X=0,Y=0;for(const s of bodies)if(s!==b&&s.m>c4(b)){const x=b.x-s.x,y=b.y-s.y,q=s.m/(x*x+y*y+9);X+=x*q;Y+=y*q;}const l=Math.hypot(X,Y);if(l){X/=l;Y/=l;}else{X=1;Y=0;}
   arks.push({x:b.x+X*(b.r+5),y:b.y+Y*(b.r+5),vx:b.vx+X*90,vy:b.vy+Y*90,name:V.name,kills:V.kills,from:b,goal:null,t:0,tr:[],ark:true,lvl:V.lvl,war:V.war});say(`${V.name}发射逃生方舟，寻找新家园`);Snd.ark();
 }
 function doom(b,txt){if(!b.civ)return;if(!b.civ.ark&&b.civ.lvl>=3)launchArk(b);const n=b.civ.name;b.civ=null;if(txt)say(txt);
@@ -527,7 +528,7 @@ const WAVES=[['小行星群',{ast:4}],['更密的小行星群',{ast:7}],['流浪
 function raidStep(h){
   if((raid.t-=h)>0)return;const cs=bodies.filter(b=>b.civ);
   if(!cs.length){if(!arks.length){say(`文明覆灭，共坚持了 ${raid.n} 波`);raid=null;}else raid.t=2;return;}
-  const w=WAVES[raid.n%WAVES.length],mul=(1+(raid.n/WAVES.length|0)*.9)*(raid.me&&raid.n<2?.5+raid.n*.1:1),tg=raid.me&&me?me:pick(cs);raid.n++;raid.t=raid.gap||9.5;say(`第 ${raid.n} 波：${w[0]}来袭`);Snd.alarm();
+  const w=WAVES[raid.n%WAVES.length],mul=(1+(raid.n/WAVES.length|0)*(raid.me?1.4:.9))*(raid.me&&raid.n<2?.5+raid.n*.1:1),tg=raid.me&&me?me:pick(cs);raid.n++;raid.t=raid.gap||9.5;say(`第 ${raid.n} 波：${w[0]}来袭`);Snd.alarm();
   let A=rnd(0,TAU);
   for(const k in w[1])for(let i=0,N=Math.round(w[1][k]*(k==='bh'?1:mul)*(k==='deb'?cap/POOL:1)),v=null,X,Y;i<N;i++){
     if(k==='deb'){if(!v){X=tg.x+Math.cos(A)*520;Y=tg.y+Math.sin(A)*520;v=aimAt(X,Y,140,tg)||[(tg.x-X)*.27,(tg.y-Y)*.27];}addDeb(X+rnd(-34,34),Y+rnd(-34,34),v[0]+rnd(-5,5),v[1]+rnd(-5,5),rnd(1200,3200),.006,0);continue;}
@@ -561,7 +562,7 @@ function drawCivFx(){
   const trail=(tr,c,w)=>{const n=tr.length/2;for(let s=0;s<3;s++){ctx.beginPath();const i0=n*s/3|0,i1=Math.min(n-1,n*(s+1)/3|0);for(let i=i0;i<=i1;i++)i===i0?ctx.moveTo(X(tr[i*2]),Y(tr[i*2+1])):ctx.lineTo(X(tr[i*2]),Y(tr[i*2+1]));ctx.strokeStyle=`rgba(${c},${.18+s*.26})`;ctx.lineWidth=w;ctx.stroke();}};
   for(const m of missiles){trail(m.tr,m.f?colorOf(m.f.name):'150,240,255',1.2);ctx.drawImage(glow(11000),X(m.x)-7,Y(m.y)-7,14,14);}
   for(const q of ships){const c=colorOf(q.f.name),x=X(q.x),y=Y(q.y);trail(q.tr,c,1);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(q.vy,q.vx));ctx.fillStyle=`rgb(${c})`;ctx.beginPath();ctx.moveTo(4.5,0);ctx.lineTo(-3,2.6);ctx.lineTo(-3,-2.6);ctx.fill();ctx.restore();}
-  for(const b of bodies)if(b.civ&&b.civ.charge){const o=b.civ.charge.o,k=1-b.civ.charge.t/1.3;ctx.strokeStyle=`rgba(${colorOf(b.civ.name)},${.2+.5*k})`;ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));ctx.lineTo(X(o.x),Y(o.y));ctx.stroke();ctx.setLineDash([]);const g=10+26*k;ctx.drawImage(glow(13000),X(b.x)-g,Y(b.y)-g,g*2,g*2);}
+  for(const b of bodies)if(b.civ&&b.civ.charge){const C=b.civ.charge,o=C.o||{x:b.x+Math.cos(C.a)*2600,y:b.y+Math.sin(C.a)*2600},k=1-b.civ.charge.t/1.3;ctx.strokeStyle=`rgba(${colorOf(b.civ.name)},${.2+.5*k})`;ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));ctx.lineTo(X(o.x),Y(o.y));ctx.stroke();ctx.setLineDash([]);const g=10+26*k;ctx.drawImage(glow(13000),X(b.x)-g,Y(b.y)-g,g*2,g*2);}
   for(const a of arks){trail(a.tr,colorOf(a.name),1.5);const x=X(a.x),y=Y(a.y);ctx.drawImage(glow(6000),x-15,y-15,30,30);ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(a.vy,a.vx));ctx.fillStyle='#fffbe9';ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(-4,3.2);ctx.lineTo(-2,0);ctx.lineTo(-4,-3.2);ctx.fill();ctx.restore();}
   ctx.globalCompositeOperation='source-over';
 }
@@ -622,8 +623,8 @@ function hurt(b,dmg,f,ang){
   if(V.e>2){V.e=Math.max(0,V.e-dmg*42/shf(V));V.hit=1;V.ha=ang;setState(b,'护盾承受炮火',.5);Snd.shield();return;}
   b.integ-=dmg;b.T=Math.min(2100,b.T+dmg*700);setState(b,'地表遭到轰炸',.8);if(b.integ>.04)return;
   if(!V.ark&&V.lvl>=3)launchArk(b);
-  if(!COLONY&&(f.lvl>=4||Math.random()<.55)){const old=V.name;b.civ=null;b.integ=.6;shock(b.x,b.y,b.r*12,1);flash(b.x,b.y,b.r*6,8000);say(`${f.name}击溃${old}，${b.name}沦为废土`);Snd.crush(.6);credit(f.name,45);}
-  else if(COLONY&&(f.lvl>=4||Math.random()<.55)){const old=V.name;giveCiv(b,f.name,30,Math.max(1,f.lvl-1),f.war);b.integ=.6;b.T=Math.min(b.T,900);shock(b.x,b.y,b.r*12,1);flash(b.x,b.y,b.r*6,8000);say(`${f.name}攻占${b.name}，${old}沦陷`);Snd.born();credit(f.name,45);}
+  const own=COLONY||mine(f);if(!own&&(f.lvl>=4||Math.random()<.55)){const old=V.name;b.civ=null;b.integ=.6;shock(b.x,b.y,b.r*12,1);flash(b.x,b.y,b.r*6,8000);say(`${f.name}击溃${old}，${b.name}沦为废土`);Snd.crush(.6);credit(f.name,45);}
+  else if(own&&(f.lvl>=4||Math.random()<.55)){const old=V.name;giveCiv(b,f.name,30,Math.max(1,f.lvl-1),f.war);b.integ=.6;b.T=Math.min(b.T,900);shock(b.x,b.y,b.r*12,1);flash(b.x,b.y,b.r*6,8000);say(`${f.name}攻占${b.name}，${old}沦陷`);Snd.born();credit(f.name,45);}
   else{b.civ=null;b.sa=rnd(0,TAU);shatter(b,b,`${b.name}在${f.name}的炮火中化为碎片`);credit(f.name,30);}
 }
 function credit(n,x){for(const b of bodies)if(b.civ&&b.civ.name===n)b.civ.xp+=x;}
@@ -692,24 +693,29 @@ PRE.war=()=>{
 
 /* ============ 指挥模式：玩家亲自操控一个文明 ============
    近防激光与护盾自动工作；推进、开火、技能、科技由玩家决定。所有动作共用同一条能量，它同时也是护盾。 */
-let me=null,cur='solar',stick=null,orbs=[],orbT=4,offers=0,speedWas=1,goal=0,placing=false;const held=new Set();
+let me=null,cur='solar',stick=null,orbs=[],orbT=4,offers=0,speedWas=1,goal=0,placing=false,aim=null,exile=null;const held=new Set();
 const PERK={
   gain:['聚变反应堆','能量恢复 +35%'],armor:['相位护盾','护盾承伤 +30%'],load:['自动装填','技能冷却 -20%'],
   eng:['曲率推进','推力 +30%，更省能量'],war:['多弹头','每次齐射多 2 枚导弹'],fix:['纳米修复','星球结构持续自愈']
 };
 const pk=(V,k)=>V.pk&&V.pk[k]||0,shf=V=>SHF[V.lvl]*(1+.3*pk(V,'armor'));
 const SKILL={ // 名称、解锁等级、能量、冷却
-  missile:['导弹',1,8,1.5],pulse:['脉冲',1,14,7],slug:['质量弹',3,14,3.2],fleet:['舰队',4,46,9],ray:['射线',5,80,8],jump:['跃迁',5,95,16]
+  missile:['导弹',1,8,1.5],pulse:['脉冲',1,14,7],slug:['质量弹',3,14,3.2],fleet:['舰队',4,46,9],ray:['射线',5,80,8],jump:['跃迁',5,95,16],colony:['殖民',2,30,12]
 };
-function take(b,txt){
-  if(!b||!b.civ||b.dead)return;me=b;const V=b.civ;V.me=true;V.war=false;V.charge=null;V.pk=V.pk||{};V.cds={};V.tgt=null;V.idle=0;follow=b;ghost=null;stick=null;sling=null;held.clear();
+/* 同名文明就是自己人：殖民地由 AI 自卫，玩家可随时换过去亲自指挥 */
+const ally=b=>!!(me&&me.civ&&b!==me&&b.civ&&!b.dead&&b.civ.name===me.civ.name),mine=f=>!!(me&&me.civ&&f.name===me.civ.name||exile&&f.name===exile.name);
+const barren=q=>(q.type==='rock'||q.type==='gas')&&!q.civ&&!q.dead&&q.integ>.9&&q.near<.85&&q.T<1200;
+const heavy=o=>o.type==='star'||compact(o);
+function take(b,txt,from){
+  if(!b||!b.civ||b.dead)return;if(me&&me.civ){me.civ.me=false;me.civ.charge=null;}exile=null;aim=null;
+  me=b;const V=b.civ;V.me=true;V.war=false;V.charge=null;V.pk=from&&from.pk||V.pk||{};V.cds=from&&from.cds||{};held.keep=V;if(from)V.ark=!!from.ark;V.tgt=null;V.idle=0;follow=b;ghost=null;stick=null;sling=null;held.clear();
   document.body.classList.add('play');resize();cam.tz=clamp(Math.min(W/2,availH/2)/240,.03,8);say(txt||`你接管了${V.name}：拖动推进，点目标开火，想摆天体点“放星球”`);Snd.born();
 }
 /* 放星球：指挥中切换到弹弓，星球仍归玩家，键盘推进与自动稳轨照常 */
-function setPlace(v){placing=!!(v&&me);stick=sling=null;document.body.classList.toggle('placing',placing);pr($('bB'),placing);if(placing){setTool('sling');say('选好天体，向后拖再松手弹出去，或轻点空白处自动入轨');}else if(me)say('回到操控：拖动屏幕推进');resize();}
-function release(){placing=false;document.body.classList.remove('placing');pr($('bB'),false);if(me&&me.civ)me.civ.me=false;me=null;stick=null;orbs=[];goal=0;offers=0;held.clear();document.body.classList.remove('play');$('perk').classList.remove('on');$('over').classList.remove('on');resize();}
+function setPlace(v){placing=!!(v&&me);aim=null;stick=sling=null;document.body.classList.toggle('placing',placing);pr($('bB'),placing);if(placing){setTool('sling');say('选好天体，向后拖再松手弹出去，或轻点空白处自动入轨');}else if(me)say('回到操控：拖动屏幕推进');resize();}
+function release(){placing=false;aim=exile=null;if(me&&me.civ)me.civ.charge=null;document.body.classList.remove('placing');pr($('bB'),false);if(me&&me.civ)me.civ.me=false;me=null;stick=null;orbs=[];goal=0;offers=0;held.clear();document.body.classList.remove('play');$('perk').classList.remove('on');$('over').classList.remove('on');resize();}
 /* 目标：优先玩家锁定的，其次最快撞来的天体，最后是最近的敌对文明 */
-const foeOf=o=>o&&!o.dead&&o!==me&&(o.type==='ast'||o.type==='rock'||o.type==='gas'||o.type==='star');
+const foeOf=o=>o&&!o.dead&&o!==me&&!ally(o);
 /* 射线击中恒星：第一发掀掉外层，第二发引爆成超新星，留下中子星 */
 function rayStar(b,o){
   const V=b.civ;V.kills++;o.rays=(o.rays||0)+1;o.T=16000;
@@ -717,18 +723,20 @@ function rayStar(b,o){
   const n=o.name,m=o.m*.45,R=Math.max(240,o.r*9);burst(o,900,o.m*.02,o.r*1.1,.7,1.9,.12,14000,2);
   flash(o.x,o.y,o.r*16,14000);shock(o.x,o.y,R*1.3,1.6);shock(o.x,o.y,R*.7,1);wave(o.x,o.y,.8);shake=1;Snd.crush(1);
   for(const q of bodies)if(q!==o&&!q.dead){const X=q.x-o.x,Y=q.y-o.y,d=Math.hypot(X,Y)+.01;if(d>R)continue;const k=1-d/R;if(q.type==='ast'){vapor(q);continue;}if(q.type==='rock'||q.type==='gas'){q.vx+=X/d*30*k;q.vy+=Y/d*30*k;q.T=Math.min(2000,q.T+900*k);if(q.civ)hurt(q,.8*k,q===b?{name:'超新星',lvl:4}:fac(V),Math.atan2(-Y,-X));}}
-  if(o.civ)o.civ=null;o.type='ns';o.name='中子星';o.m=m;o.T=o.T0=KIND.ns.T;o.pm=0;o.integ=1;o.near=0;o.r=radiusOf(o);V.tgt=null;accel(bodies);say(`${n}被${V.name}引爆成超新星，只剩一颗中子星`);
+  if(o.civ)o.civ=null;o.type='ns';o.name='中子星';o.m=m;o.T=o.T0=KIND.ns.T;o.pm=0;o.integ=1;o.near=0;o.rays=0;o.r=radiusOf(o);V.tgt=null;accel(bodies);say(`${n}被${V.name}引爆成超新星，只剩一颗中子星`);
 }
 function targets(civOnly,noStar){
-  const V=me.civ;if(!foeOf(V.tgt))V.tgt=null;if(V.tgt&&(!civOnly||V.tgt.civ)&&!(noStar&&V.tgt.type==='star'))return[V.tgt];
+  const V=me.civ;if(!foeOf(V.tgt))V.tgt=null;if(V.tgt&&(!civOnly||V.tgt.civ)&&!(noStar&&heavy(V.tgt)))return[V.tgt];
   if(!civOnly){const t=V.threats.filter(t=>foeOf(t.b)).map(t=>t.b);if(t.length)return t;}
-  const c=bodies.filter(b=>b!==me&&b.civ&&!b.dead&&(b.civ.war||b.civ.foe===V.name||V.foe===b.civ.name)).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y));
+  const c=bodies.filter(b=>b!==me&&!ally(b)&&b.civ&&!b.dead&&(b.civ.war||b.civ.foe===V.name||V.foe===b.civ.name)).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y));
   return c.slice(0,1);
 }
 function cast(k){
   if(!me||!me.civ||$('perk').classList.contains('on'))return;const V=me.civ,[n,l,c,cd]=SKILL[k],b=me;
   if(V.lvl<l){say(`${n}需要${LV[l]}文明`);return;}if(V.cds[k]>0||V.charge)return;if(V.e<c+1){say('能量不足，靠近恒星恢复得更快');return;}
-  let T=[];if(k!=='pulse'&&k!=='jump'){T=targets(k==='slug'||k==='fleet',k==='missile');if(!T.length){say(k==='slug'||k==='fleet'?'先点选一个敌方文明':k==='missile'&&V.tgt?'导弹伤不了恒星，要用射线':'附近没有目标，点天体可以锁定');return;}}
+  if(k==='colony'){sendColony(b);return;}
+  if(k==='ray'&&!foeOf(V.tgt)){if(aim){aim=null;say('已取消瞄准');}else{aim={on:false};say('按住屏幕瞄准，松手开火；再按一次射线取消');}cmdUI();return;}
+  let T=[];if(k!=='pulse'&&k!=='jump'){T=targets(k==='slug'||k==='fleet',k==='missile');if(!T.length){say(k==='slug'||k==='fleet'?'先点选一个敌方文明':k==='missile'&&V.tgt?'导弹伤不了它，要用射线':'附近没有目标，点天体可以锁定');return;}}
   const o=T[0],a=o?Math.atan2(o.y-b.y,o.x-b.x):0,F={...fac(V),me:true};
   if(k==='missile'){
     for(let i=0,N=2+V.lvl+2*pk(V,'war');i<N;i++){const t=T[i%T.length],q=Math.atan2(t.y-b.y,t.x-b.x)+rnd(-.8,.8);missiles.push({x:b.x+Math.cos(q)*(b.r+3),y:b.y+Math.sin(q)*(b.r+3),vx:b.vx+Math.cos(q)*130,vy:b.vy+Math.sin(q)*130,t,c:b,f:t.civ?F:undefined,life:9,tr:[]});}
@@ -749,12 +757,44 @@ function cast(k){
   else{let p=null,f0=0;for(const s of bodies)if(s!==b){const f=s.m/((s.x-b.x)**2+(s.y-b.y)**2);if(f>f0){f0=f;p=s;}}jump(b,V.evade?V.evade.b:p||{x:b.x,y:b.y,name:'险境'});V.e+=95;V.cds[k]=cd;}
   V.e-=c;V.cds[k]=cd*Math.pow(.8,pk(V,'load'));cmdUI();
 }
+function sendColony(b){
+  const V=b.civ,ok=q=>barren(q)&&!arks.some(a=>a.goal===q),g=V.tgt&&!V.tgt.civ&&(V.tgt.type==='rock'||V.tgt.type==='gas')?V.tgt:bodies.filter(ok).sort((p,q)=>Math.hypot(p.x-b.x,p.y-b.y)-Math.hypot(q.x-b.x,q.y-b.y))[0];
+  if(!g){say('附近没有能殖民的无主行星');return;}if(!ok(g)){say(arks.some(a=>a.goal===g)?`殖民船已在前往${g.name}`:`${g.name}现在受损或太热，不适合殖民`);return;}
+  const a=Math.atan2(g.y-b.y,g.x-b.x);arks.push({x:b.x+Math.cos(a)*(b.r+5),y:b.y+Math.sin(a)*(b.r+5),vx:b.vx+Math.cos(a)*80,vy:b.vy+Math.sin(a)*80,name:V.name,kills:0,from:b,goal:g,t:0,tr:[],ark:true,colony:true,lvl:V.lvl,war:false});
+  V.e-=SKILL.colony[2];V.cds.colony=SKILL.colony[3]*Math.pow(.8,pk(V,'load'));if(V.tgt===g)V.tgt=null;setState(b,'派出殖民船',1);say(`殖民船驶向${g.name}`);Snd.ark();cmdUI();
+}
+/* 自由射线：贯穿直线上的行星与碎片，直到撞上恒星、中子星或黑洞 */
+function fireAim(x,y){
+  aim=null;if(!me||!me.civ)return;const V=me.civ,[,,c,cd]=SKILL.ray;if(V.e<c+1||V.charge||V.cds.ray>0){say('能量不足，射线没能启动');return;}
+  V.charge={a:Math.atan2(wy(y)-me.y,wx(x)-me.x),t:1.3};V.e-=c;V.cds.ray=cd*Math.pow(.8,pk(V,'load'));Snd.engine();cmdUI();
+}
+function rayLine(b,a){
+  const V=b.civ,ux=Math.cos(a),uy=Math.sin(a);let L=2600,n=0;const hit=[];
+  for(const o of bodies)if(o!==b&&!o.dead&&!ally(o)){const X=o.x-b.x,Y=o.y-b.y,t=X*ux+Y*uy;if(t>0&&t<L&&Math.abs(X*uy-Y*ux)<o.r+4)hit.push([t,o]);}
+  hit.sort((p,q)=>p[0]-q[0]);const stop=hit.findIndex(q=>heavy(q[1]));if(stop>=0){L=hit[stop][0];hit.length=stop+1;}
+  beams.push({b,x:b.x+ux*L,y:b.y+uy*L,w:3.2,t:-.3,c:colorOf(V.name)});shake=Math.min(1,shake+.4);Snd.crush(.8);
+  for(let i=dn;i--;){const X=dx[i]-b.x,Y=dy[i]-b.y,t=X*ux+Y*uy;if(t>0&&t<L&&Math.abs(X*uy-Y*ux)<7)delDeb(i);}
+  for(const[,o]of hit)if(!o.dead){rayHit(b,o);n++;}
+  if(!n)say('射线划过深空，什么都没打中');
+}
+function rayHit(b,o){
+  const V=b.civ;flash(o.x,o.y,o.r*9,12000);shock(o.x,o.y,o.r*13,1);
+  if(o.civ)hurt(o,1.5,fac(V),Math.atan2(b.y-o.y,b.x-o.x));else if(o.type==='star')rayStar(b,o);else if(o.type==='ns')rayNS(b,o);
+  else if(o.type==='bh'){o.lum=1.6;wave(o.x,o.y,.25);say(`${o.name}把射线一口吞了，毫发无伤`);}
+  else{V.kills++;if(o.type==='ast')vapor(o);else shatter(o,b,`恒星级射线贯穿了${o.name}`);}
+}
+/* 射线击中中子星：第一发引发星震，第二发压垮内核，坍缩成黑洞 */
+function rayNS(b,o){
+  const V=b.civ;V.kills++;o.rays=(o.rays||0)+1;o.lum=1.6;
+  if(o.rays<2){burst(o,220,o.m*.01,o.r*2,.35,1.05,.4,14000,2);wave(o.x,o.y,.4);say(`${o.name}外壳崩裂，引发星震，再来一发会坍缩`);return;}
+  const n=o.name;burst(o,520,o.m*.02,o.r*3,.4,1.15,.5,12000,2);wave(o.x,o.y,1);shock(o.x,o.y,260,1.4);flash(o.x,o.y,110,14000);shake=1;Snd.crush(1);
+  o.type='bh';o.name='黑洞';o.T=o.T0=0;o.pm=0;o.r=radiusOf(o);o.lum=1.4;V.tgt=null;accel(bodies);say(`${n}内核被压垮，坍缩成黑洞`);
+}
 /* 每个物理步：读摇杆推进；松手后自动修回圆轨道 */
 function pilot(b,h){
   const V=b.civ;V.foeT=Math.max(0,V.foeT-h);V.inv=Math.max(0,(V.inv||0)-h);for(const k in V.cds)V.cds[k]=Math.max(0,V.cds[k]-h);
   V.xp+=1.1*h+(V.kills-(V.pkl||0))*1.6;V.pkl=V.kills;if(pk(V,'fix')&&b.near<1)b.integ=Math.min(1,b.integ+.03*pk(V,'fix')*h);
-  if(V.charge){V.charge.t-=h;const o=V.charge.o;if(o.dead)V.charge=null;else if(V.charge.t<=0){V.charge=null;beams.push({b,x:o.x,y:o.y,w:3.2,t:-.3,c:colorOf(V.name)});flash(o.x,o.y,o.r*9,12000);shock(o.x,o.y,o.r*13,1);shake=Math.min(1,shake+.4);Snd.crush(.8);
-    if(o.civ)hurt(o,1.5,fac(V),Math.atan2(b.y-o.y,b.x-o.x));else if(o.type==='star')rayStar(b,o);else{V.kills++;if(o.type==='ast')vapor(o);else shatter(o,b,`恒星级射线贯穿了${o.name}`);}}}
+  if(V.charge){const C=V.charge,o=C.o;C.t-=h;if(o&&o.dead)V.charge=null;else if(C.t<=0){V.charge=null;if(o){beams.push({b,x:o.x,y:o.y,w:3.2,t:-.3,c:colorOf(V.name)});shake=Math.min(1,shake+.4);Snd.crush(.8);rayHit(b,o);}else rayLine(b,C.a);}}
   let x=stick?stick.vx:0,y=stick?stick.vy:0;if(held.size){x=(held.has('r')?1:0)-(held.has('l')?1:0);y=(held.has('d')?1:0)-(held.has('u')?1:0);const l=Math.hypot(x,y);if(l){x/=l;y/=l;}}
   const m=Math.min(1,Math.hypot(x,y)),e=pk(V,'eng');
   if(m>.12&&V.e>1){thrust(b,x/m,y/m,46*(1+.3*e)*m,h);V.e-=5*m*h/(1+.3*e);V.idle=0;setState(b,'行星引擎推进',.2);}
@@ -780,7 +820,7 @@ function offer(txt){offers++;if($('perk').classList.contains('on'))return;speedW
 function showPerk(txt){
   setSpeed(0);stick=null;held.clear();$('perkT').textContent=txt||'选择一项科技';const V=me.civ,L=Object.keys(PERK).sort(()=>Math.random()-.5).slice(0,3);$('perkL').textContent='';
   for(const k of L){const b=document.createElement('button'),s=document.createElement('small');b.textContent=PERK[k][0]+(pk(V,k)?`（已有 ${pk(V,k)} 级）`:'');s.textContent=PERK[k][1];b.append(s);
-    b.onclick=()=>{V.pk[k]=pk(V,k)+1;offers--;if(offers>0)showPerk('再选一项科技');else{offers=0;$('perk').classList.remove('on');setSpeed(speedWas);say(`${PERK[k][0]}已投入使用`);}};$('perkL').append(b);}
+    b.onclick=()=>{V.pk[k]=pk(V,k)+1;offers--;if(offers>0&&me)showPerk('再选一项科技');else{offers=0;$('perk').classList.remove('on');setSpeed(speedWas);say(`${PERK[k][0]}已投入使用`);}};$('perkL').append(b);}
   $('perk').classList.add('on');
 }
 function best(n){try{const o=+localStorage.getItem('bh-best')||0;if(n>o)localStorage.setItem('bh-best',n);return Math.max(o,n);}catch(e){return n;}}
@@ -791,13 +831,22 @@ function over(win,why){
   $('overT').textContent=win?'你赢了':'文明覆灭';$('overP').textContent=t;$('overC').style.display=endless||win?'block':'none';$('overC').firstChild.nodeValue=endless?'继续无尽模式':'继续指挥';
   $('over').classList.add('on');if(win)Snd.born();
 }
-function meCheck(){if(me&&(me.dead||!me.civ)){const w=$('msg').textContent;over(false,w||'家园已经失去');}}
+/* 家园毁灭：先换到最近的殖民地，其次跟着方舟流亡，都没有才算失败 */
+function meCheck(){
+  if(me&&(me.dead||!me.civ)){const w=$('msg').textContent,h=held.keep;exile={name:h.name,pk:h.pk,cds:h.cds,ark:h.ark,x:me.x,y:me.y,why:!w||/方舟|指挥权/.test(w)?h.name+'的家园毁灭了':w,t:0};me=null;stick=null;aim=null;if(placing)setPlace(false);}
+  if(me){held.keep=me.civ;return;}if(!exile)return;
+  const c=bodies.filter(b=>b.civ&&!b.dead&&b.civ.name===exile.name).sort((a,b)=>Math.hypot(a.x-exile.x,a.y-exile.y)-Math.hypot(b.x-exile.x,b.y-exile.y))[0];
+  if(c){const E=exile;take(c,`${E.why}，指挥权转移到${c.name}`,E);return;}
+  const a=arks.find(a=>a.name===exile.name);if(a){follow=null;ghost=a;if(a.goal)exile.t=0;else exile.t+=H;if(exile.t<12)return;}
+  over(false,exile.why+(a?'，方舟找不到可以落脚的行星':''));
+}
 PRE.play=()=>{
   const s=addBody('star',0,0,0,0,{name:'母恒星'});const b=giveCiv(orbit(s,'rock',190,rnd(0,TAU),{name:'曙光星',m:1.5,ks:.7}),'曙光文明',0,2);
   orbit(s,'rock',280,rnd(0,TAU),{name:'沙海星',look:2,m:.5,r:3.6,ks:.6});
   giveCiv(orbit(s,'rock',400,rnd(0,TAU),{name:'赤焰星',m:1.2,ks:.6}),'赤焰帝国',0,2,true);
   orbit(s,'rock',520,rnd(0,TAU),{name:'紫极星',look:6,m:1.2,ks:.6});
-  raid={n:0,t:9,gap:15,me:true};goal=15;take(b,'拖动屏幕推进星球，点来袭天体开火，撑过 15 波');
+  orbit(s,'gas',640,rnd(0,TAU),{name:'远方巨行星',look:7,m:3,r:9.5,ks:.5});
+  raid={n:0,t:9,gap:13,me:true};goal=15;take(b,'拖动屏幕推进星球，点来袭天体开火，撑过 15 波');
 };PNAME.play='';
 /* 波次事件：由 raidStep 在每波开始时调用 */
 function onWave(n){
@@ -820,17 +869,19 @@ function drawMe(now){
   if(V.evade&&!V.evade.b.dead&&!V.threats.some(t=>t.b===V.evade.b)&&V.evade.b.type!=='star')edge(V.evade.b,'255,110,70','躲开');
   if(foeOf(V.tgt))edge(V.tgt,'255,222,110','锁定');
   for(const b of bodies)if(b!==me&&b.civ&&b.civ.war&&b!==V.tgt)edge(b,'255,146,84',b.civ.name);
+  for(const b of bodies)if(ally(b)){const a=X(b.x),q=Y(b.y)-Math.max(pxr(b),shieldR(b)*z)-10;ctx.strokeStyle='rgba(5,6,10,.85)';ctx.lineWidth=3;ctx.strokeText('殖民地',a,q);ctx.fillStyle='rgb(111,232,214)';ctx.fillText('殖民地',a,q);}
+  if(aim&&aim.on){const g=Math.atan2(aim.y-y,aim.x-x),L=W+Hh;ctx.strokeStyle='rgba(255,222,110,.85)';ctx.lineWidth=1.5;ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(x+Math.cos(g)*14,y+Math.sin(g)*14);ctx.lineTo(x+Math.cos(g)*L,y+Math.sin(g)*L);ctx.stroke();ctx.setLineDash([]);}
   for(const o of orbs){edge(o,'111,232,214','');const a=X(o.x),b=Y(o.y),s=5+Math.sin(now*.006+o.a);ctx.drawImage(glow(11000),a-15,b-15,30,30);ctx.fillStyle='#b9fff3';ctx.beginPath();ctx.moveTo(a,b-s*1.4);ctx.lineTo(a+s,b);ctx.lineTo(a,b+s*1.4);ctx.lineTo(a-s,b);ctx.fill();}
   if(V.inv>0){ctx.strokeStyle=`rgba(200,255,246,${Math.min(1,V.inv)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,Math.max(shieldR(me)*z,pxr(me)+4),0,TAU);ctx.stroke();}
   if(stick&&stick.on){ctx.strokeStyle='rgba(143,240,223,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(stick.x0,stick.y0,52,0,TAU);ctx.stroke();ctx.fillStyle='rgba(143,240,223,.4)';ctx.beginPath();ctx.arc(stick.x0+stick.vx*52,stick.y0+stick.vy*52,20,0,TAU);ctx.fill();}
 }
 function cmdUI(){
   if(!me||!me.civ)return;const V=me.civ;
-  $('mN').textContent=`${V.name} · ${LV[V.lvl]}`;$('mW').textContent=raid?(goal?`第 ${raid.n}/${goal} 波`:`第 ${raid.n} 波`)+`，${goal&&raid.n>=goal?'坚持':'下一波'} ${Math.max(0,Math.ceil(raid.t))}s`:V.state;
+  const cn=bodies.filter(ally).length;$('mN').textContent=cn?`${V.name} ${LV[V.lvl].split(' ')[0]}级 殖民地×${cn}`:`${V.name} · ${LV[V.lvl]}`;$('mW').textContent=raid?(goal?`第 ${raid.n}/${goal} 波`:`第 ${raid.n} 波`)+`，${goal&&raid.n>=goal?'坚持':'下一波'} ${Math.max(0,Math.ceil(raid.t))}s`:V.state;
   const e=clamp(V.e/EM[V.lvl],0,1),q=clamp(me.integ,0,1),n0=NEED[V.lvl],n1=NEED[V.lvl+1],xp=n1?clamp((V.xp-n0)/(n1-n0),0,1):1;
   $('tME').textContent=Math.round(V.e)+'/'+EM[V.lvl];$('tMH').textContent=Math.round(q*100)+'%';$('tMX').textContent=n1?Math.round(xp*100)+'%':'满级';
   $('mE').style.transform=`scaleX(${e})`;$('mE').style.background=e<.2?'#ff6e46':'#6fe8d6';$('mH').style.transform=`scaleX(${q})`;$('mX').style.transform=`scaleX(${xp})`;
-  all('#cmd button',b=>{const[,l,c,cd]=SKILL[b.dataset.c],t=V.cds[b.dataset.c]||0,lk=V.lvl<l;b.classList.toggle('lock',lk);b.classList.toggle('no',lk||V.e<c+1);b.style.setProperty('--c',clamp(t/cd,0,1));b.lastElementChild.textContent=lk?LV[l].split(' ')[0]+'级解锁':'能量 '+c;});
+  all('#cmd button',b=>{const[,l,c,cd]=SKILL[b.dataset.c],t=V.cds[b.dataset.c]||0,lk=V.lvl<l;b.classList.toggle('lock',lk);b.classList.toggle('arm',!!aim&&b.dataset.c==='ray');b.classList.toggle('no',lk||V.e<c+1);b.style.setProperty('--c',clamp(t/cd,0,1));b.lastElementChild.textContent=lk?LV[l].split(' ')[0]+'级':'能量 '+c;});
 }
 
 function load(k){wipe();cur=k;PRE[k]();accel(bodies);if(me){cam.x=me.x;cam.y=me.y;cam.z=cam.tz;}else{fit(viewR,true);say(PNAME[k]);}}
@@ -841,7 +892,7 @@ let W=0,Hh=0,DPR=1,qual=1,CX=0,CY=0,availH=300,z=1;
 const cam={x:0,y:0,z:.5,tz:.5,vx:0,vy:0};
 function resize(){
   W=innerWidth;Hh=innerHeight;DPR=Math.min(devicePixelRatio||1,3)*qual;cv.width=Math.round(W*DPR);cv.height=Math.round(Hh*DPR);
-  const t=$(me?'me':'top').getBoundingClientRect(),d=$('dock').getBoundingClientRect();availH=Math.max(100,d.top-t.bottom);CX=W/2;CY=t.bottom+availH/2;
+  const t=$(me||exile?'me':'top').getBoundingClientRect(),d=$('dock').getBoundingClientRect();availH=Math.max(100,d.top-t.bottom);CX=W/2;CY=t.bottom+availH/2;
   $('card').style.top=t.bottom+8+'px';$('msg').style.bottom=Hh-d.top+16+'px';$('msg').style.maxWidth=W-120+'px';$('fit').style.top=d.top-50+'px';$('sheet').style.bottom=Hh-d.top+7+'px';$('sheet').style.maxHeight=d.top-16+'px';
 }
 function fit(r,snap){
@@ -1050,8 +1101,8 @@ cv.addEventListener('pointerdown',e=>{
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   $('sheet').classList.remove('on');$('bP').setAttribute('aria-expanded',false);
   ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});
-  if(ptr.size===1){moved=0;pinch=null;const t=me&&!placing?'cmd':e.button===1||e.button===2?'pan':tool;if(t==='cmd')stick={x0:e.clientX,y0:e.clientY,vx:0,vy:0,on:false};else if(t==='sling'){const X=wx(e.clientX),Y=wy(e.clientY);sling={x0:X,y0:Y,x1:X,y1:Y,on:false};}}
-  else{sling=stick=null;moved=99;const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+  if(ptr.size===1){moved=0;pinch=null;const t=(me||exile)&&!placing?'cmd':e.button===1||e.button===2?'pan':tool;if(t==='cmd'&&aim)aim={x:e.clientX,y:e.clientY,on:true};else if(t==='cmd')stick={x0:e.clientX,y0:e.clientY,vx:0,vy:0,on:false};else if(t==='sling'){const X=wx(e.clientX),Y=wy(e.clientY);sling={x0:X,y0:Y,x1:X,y1:Y,on:false};}}
+  else{sling=stick=null;if(aim)aim.on=false;moved=99;const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
 });
 cv.addEventListener('pointermove',e=>{
   const p=ptr.get(e.pointerId);if(!p)return;const mx=e.clientX-p.x,my=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved=Math.max(moved,Math.hypot(p.x-p.sx,p.y-p.sy));
@@ -1060,17 +1111,17 @@ cv.addEventListener('pointermove',e=>{
     z=cam.z=cam.tz=clamp(cam.z*d/Math.max(10,pinch.d),.03,8);if(!follow&&!ghost){cam.x=X-(cx-CX)/z;cam.y=Y-(cy-CY)/z;}pinch={d,x:cx,y:cy};return;
   }
   if(moved<9)return;
-  if(me&&!placing){if(stick){const X=p.x-stick.x0,Y=p.y-stick.y0,l=Math.hypot(X,Y)+.01,k=Math.min(1,l/52);stick.vx=X/l*k;stick.vy=Y/l*k;stick.on=true;}return;}
+  if((me||exile)&&!placing){if(aim){aim={x:p.x,y:p.y,on:true};return;}if(stick){const X=p.x-stick.x0,Y=p.y-stick.y0,l=Math.hypot(X,Y)+.01,k=Math.min(1,l/52);stick.vx=X/l*k;stick.vy=Y/l*k;stick.on=true;}return;}
   if(sling){sling.on=true;sling.x1=wx(p.x);sling.y1=wy(p.y);}
   else{follow=ghost=null;cam.x-=mx/z;cam.y-=my/z;}
 });
 function up(e){
   const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);
-  const s=sling;if(ptr.size===0)sling=stick=null;if(ptr.size){pinch=null;return;}
+  if(aim&&aim.on&&e.type==='pointerup'&&!ptr.size){fireAim(p.x,p.y);return;}const s=sling;if(ptr.size===0)sling=stick=null;if(ptr.size){pinch=null;return;}
   if(e.type!=='pointerup')return;
   if(s&&s.on){sling=s;const[vx,vy]=slingVel();sling=null;spawn(s.x0,s.y0,vx,vy);return;}
   if(moved>=9)return;
-  if(me&&!placing){let b=null,bd=e.pointerType==='mouse'?20:32;for(const o of bodies)if(foeOf(o)){const d=Math.hypot((o.x-cam.x)*z+CX-p.x,(o.y-cam.y)*z+CY-p.y)-pxr(o);if(d<bd){bd=d;b=o;}}if(b&&b.type==='star'){me.civ.tgt=b;Snd.click();say(me.civ.lvl<5?`已锁定${b.name}，Ⅴ级解锁射线后才能打`:`已锁定${b.name}，按“射线”开火`);}else if(b){me.civ.tgt=b;Snd.click();if(!(me.civ.cds.missile>0))cast('missile');}else me.civ.tgt=null;return;}
+  if(exile)return;if(me&&!placing){let b=null,bd=e.pointerType==='mouse'?20:32;for(const o of bodies)if(o!==me&&!o.dead){const d=Math.hypot((o.x-cam.x)*z+CX-p.x,(o.y-cam.y)*z+CY-p.y)-pxr(o);if(d<bd){bd=d;b=o;}}if(b&&ally(b)){const V=me.civ;take(b,`指挥权转移到${b.name}`,{pk:V.pk,cds:V.cds,ark:V.ark});}else if(b&&barren(b)&&!me.civ.threats.some(t=>t.b===b)){me.civ.tgt=b;Snd.click();say(`已锁定${b.name}，可以殖民，也可以开火`);}else if(b&&heavy(b)){me.civ.tgt=b;Snd.click();say(me.civ.lvl<5?`已锁定${b.name}，Ⅴ级解锁射线后才能打`:`已锁定${b.name}，按“射线”开火`);}else if(b){me.civ.tgt=b;Snd.click();if(!(me.civ.cds.missile>0))cast('missile');}else me.civ.tgt=null;return;}
   const now=performance.now(),dbl=now-tapT<330&&Math.hypot(p.x-tapX,p.y-tapY)<36;tapT=now;tapX=p.x;tapY=p.y;
   const b=pickBody(p.x,p.y,e.pointerType==='mouse'?9:17);
   if(b&&s&&kind==='belt'){const a=rnd(0,TAU),q=Math.max(420,b.r*6);beltAt(b.x+Math.cos(a)*q,b.y+Math.sin(a)*q,b);return;}
