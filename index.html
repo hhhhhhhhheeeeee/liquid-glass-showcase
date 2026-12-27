@@ -7031,6 +7031,7 @@ body>p{position:relative;z-index:1;margin:8px 16px 0!important;padding-bottom:ca
 .cat-pill{padding:9px 17px;font-weight:500;transition:transform .18s var(--ease-ios),color .2s,background-color .2s}
 .cat-pill.is-active,.cat-pill.is-active:hover{color:#1a1917;font-weight:600;background:transparent;box-shadow:none}
 .cat-pill{z-index:1}
+.cat-pill.is-active::before,.cat-pill.is-active::after{display:none} /* 选中态的描边由水滴负责，避免落地时多出一圈 */
 @media(hover:hover){.cat-pill:hover{background:#fffefb;color:var(--text-primary)}}
 .controls-row{margin-bottom:20px}
 
@@ -7039,14 +7040,17 @@ body>p{position:relative;z-index:1;margin:8px 16px 0!important;padding-bottom:ca
 #apiFilterBar{padding-top:6px}
 .at-jelly{
   background:linear-gradient(180deg,rgba(240,160,130,.3),rgba(217,119,87,.4));
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -5px 9px -3px rgba(255,214,196,.9),inset 0 -1px 1px rgba(165,71,42,.3),inset 0 0 0 1px rgba(255,255,255,.4),0 8px 16px -8px rgba(165,71,42,.6)}
+  --in:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -5px 9px -3px rgba(255,214,196,.9),inset 0 -1px 1px rgba(165,71,42,.3),inset 0 0 0 1px rgba(255,255,255,.4);--out:0 8px 16px -8px rgba(165,71,42,.6);
+  box-shadow:var(--in),var(--out)}
+.at-gloss{border-radius:99px!important;box-shadow:var(--in)}
+.at-shade{box-shadow:var(--out)}
 .at-blob{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none}
 .at-blob.is-moving{z-index:4}
-.at-blob::after,.at-drop::after{content:"";position:absolute;left:14%;right:14%;top:2px;height:24%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.at-blob::after,.at-gloss::after,.at-drop::after{content:"";position:absolute;left:14%;right:14%;top:2px;height:24%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
 @supports (backdrop-filter:url("#at-loupe")){.at-drop{backdrop-filter:url("#at-loupe")}}
 /* 抬起的玻璃：停稳后整层收起，不占性能 */
-.at-melt,.at-bend,.at-rim,.at-tint{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.at-melt,.at-rim{display:none}
+.at-melt,.at-bend,.at-rim,.at-tint,.at-gloss,.at-shade{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.at-melt,.at-rim,.at-shade{display:none}
 .at-melt{overflow:hidden}
 .at-bend{border-radius:0;overflow:hidden; /* 必须裁掉溢出，否则滤镜范围会被撑大、位移图错位 */background:#f4f1e8}
 .at-tint{border-radius:0}
@@ -7055,10 +7059,11 @@ body>p{position:relative;z-index:1;margin:8px 16px 0!important;padding-bottom:ca
 .at-twin{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:999px;white-space:nowrap}
 .at-twin.is-on{font-weight:600!important}
 .at-cat .at-twin:not(.is-on){background:rgba(255,253,248,.8);box-shadow:inset 0 0 0 1px rgba(74,48,28,.12)}
-.at-blob.is-moving{background:none;box-shadow:0 10px 20px -9px rgba(120,62,36,.42),0 1px 3px rgba(120,62,36,.14)}
+.at-blob.is-moving{background:none;box-shadow:none}
+.at-shade{z-index:-1}
 .at-blob.is-moving::after{display:none}
-.at-blob.is-moving .at-melt,.at-blob.is-moving .at-rim{display:block}
-.at-rim{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -5px 9px -4px rgba(255,205,184,.95),inset 3px 0 5px -3px rgba(106,155,204,.55),inset -3px 0 5px -3px rgba(217,119,87,.65)}
+.at-blob.is-moving .at-melt,.at-blob.is-moving .at-rim,.at-blob.is-moving .at-shade{display:block}
+.at-rim{box-shadow:0 10px 20px -9px rgba(120,62,36,.42),0 1px 3px rgba(120,62,36,.14),inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -5px 9px -4px rgba(255,205,184,.95),inset 3px 0 5px -3px rgba(106,155,204,.55),inset -3px 0 5px -3px rgba(217,119,87,.65)}
 .at-seg,.at-seg .at-tint{background:linear-gradient(180deg,rgba(247,190,166,.62),rgba(226,140,110,.58))}
 #platformSegmented::after,#platformSegmented::before{z-index:0!important} /* 指针光晕垫在文字下面，不再把字盖灰 */
 .at-seg .at-bend{background:#f8f5ee}
@@ -7261,28 +7266,30 @@ function optics(w,h){
 /* 抬起的玻璃：里面是一份不透明的“镜中世界”（纸色底 + 同位置的按钮副本），放大、染色后整体折射。
    因为折射的是自己的内容而不是背景，文字不会出现重影；不支持折射的浏览器仍有放大和高光。 */
 function meltLens(bar,sel,cls){
-  var n=el("at-blob at-jelly "+cls,bar),melt=el("at-melt",n),bend=el("at-bend",melt),tint=el("at-tint",bend),world=el("at-world",bend),rim=el("at-rim",n),f=null,ds=[],k0=-1;
+  var n=el("at-blob at-jelly "+cls,bar),melt=el("at-melt",n),bend=el("at-bend",melt),tint=el("at-tint",bend),gloss=el("at-gloss",bend),world=el("at-world",bend),shade=el("at-shade",n),rim=el("at-rim",n),f=null,ds=[],k0=-1;
   n.setAttribute("aria-hidden","true");
   return{
     node:n,
-    prepare:function(w,h){ /* w/h：抬起后的目标尺寸 */
+    prepare:function(w,h,cell){ /* w/h：抬起后的目标尺寸 */
       world.textContent="";
-      bar.querySelectorAll(sel).forEach(function(b){
+      bar.querySelectorAll(sel).forEach(function(b,i){
         var t=el("at-twin"+(b.classList.contains("is-active")?" is-on":""),world,"span");t.innerHTML=b.innerHTML;
         var cs=getComputedStyle(b);t.style.font=cs.font;
-        t.style.cssText+=";left:"+b.offsetLeft+"px;top:"+b.offsetTop+"px;width:"+b.offsetWidth+"px;height:"+b.offsetHeight+"px";});
+        t.style.cssText+=";left:"+(cell?4+i*cell:b.offsetLeft)+"px;top:"+b.offsetTop+"px;width:"+(cell||b.offsetWidth)+"px;height:"+b.offsetHeight+"px";});
       world.style.width=bar.scrollWidth+"px";world.style.height=bar.offsetHeight+"px";
       f=optics(w,h);ds=f?[].slice.call(f.querySelectorAll("feDisplacementMap")):[];k0=-1;
       n.classList.add("is-moving");
     },
     rest:function(){n.classList.remove("is-moving");bend.style.filter="";world.textContent="";},
     paint:function(x,y,w,h,k){
+      x=Math.round(x*10)/10;y=Math.round(y*10)/10;
       n.style.width=w.toFixed(1)+"px";n.style.height=h.toFixed(1)+"px";n.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)";
       if(!n.classList.contains("is-moving"))return;
       k=Math.max(0,Math.min(1,k));
       world.style.left=(-x)+"px";world.style.top=(-y)+"px";world.style.transformOrigin=(x+w/2)+"px "+(y+h/2)+"px";world.style.transform="scale("+(1+.13*k).toFixed(3)+")";
       world.style.color="rgb("+(26+139*k|0)+","+(25+46*k|0)+","+(23+19*k|0)+")";
       tint.style.opacity=(1-.72*k).toFixed(3);rim.style.opacity=k.toFixed(3);
+      gloss.style.opacity=shade.style.opacity=(1-k).toFixed(3); /* 静止时的高光和投影随落下渐渐浮现，避免落地瞬间突然出现 */
       var q=Math.round(k*20)/20;if(!f||q===k0)return;k0=q;
       ds.forEach(function(d){d.setAttribute("scale",(d.dataset.s*q).toFixed(2));});
       bend.style.filter=q?"url(#"+f.id+")":"";
@@ -7346,7 +7353,7 @@ function segLens(seg,src){
     draw();raf=requestAnimationFrame(tick);
   }
   function lift(){if(reduced){requestAnimationFrame(function(){requestAnimationFrame(snap);});return;}
-    if(px===null)px=where();lifted=true;lens.prepare(cell()+10,seg.clientHeight+2);draw();if(!raf){last=0;raf=requestAnimationFrame(tick);}}
+    if(px===null)px=where();lifted=true;lens.prepare(cell()+10,seg.clientHeight+2,cell());draw();if(!raf){last=0;raf=requestAnimationFrame(tick);}}
   var on=seg.querySelector(".seg-btn.is-active");
   new MutationObserver(function(){var n=seg.querySelector(".seg-btn.is-active");if(n&&n!==on){on=n;lift();}})
     .observe(seg,{subtree:true,attributes:true,attributeFilter:["class"]});
