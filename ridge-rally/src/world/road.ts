@@ -47,7 +47,7 @@ export class Road {
         if ( mud + sno > .01 ) {
           vec2 u1 = uvR * vec2( .43, .43 ), u2 = rot2( .9 ) * q * .31; vec3 m1 = A( ${L.mud}.0, u1 ), g1 = A( ${L.gravel}.0, u2 ), mn = Nm( ${L.mud}.0, u1 ), gn = Nm( ${L.gravel}.0, u2 );
           vec3 r1 = texture2D( uRuts, vec2( lat * .22, sv * .115 ) ).rgb, r2 = texture2D( uRuts, vec2( lat * .41 + .37, sv * .21 ) ).rgb; float gr = smoothstep( .44, .62, n1.r + ( al / vRd.z ) * .22 - lane * .16 - .02 ); hgt = ( r1.b - .5 ) * .9 + ( r2.b - .5 ) * .45 - lane * .16 + ( n1.g - .5 ) * .5;
-          alb = mix( m1 * vec3( .80, .74, .70 ), g1 * vec3( .72, .66, .60 ), gr ); alb *= .74 + .5 * n0.r; alb = mix( alb, alb * vec3( 1.10, 1.04, .94 ) + .012, smoothstep( .1, .5, hgt ) );
+          alb = mix( m1 * vec3( 1.05, .95, .87 ), g1 * vec3( .90, .82, .73 ), gr ); alb *= .74 + .5 * n0.r; alb = mix( alb, alb * vec3( 1.10, 1.04, .94 ) + .012, smoothstep( .1, .5, hgt ) );
           rgh = mix( mn.b, gn.b, gr ); dn = ( mix( mn, gn, gr ).rg * 2.0 - 1.0 ) * .75 + ( ( r1.rg * 2.0 - 1.0 ) * 1.25 + ( r2.rg * 2.0 - 1.0 ) * .7 ) * ( 1.0 - .4 * smoothstep( 30.0, 120.0, vd ) );
         }
         if ( sno > .01 ) {
@@ -67,8 +67,8 @@ export class Road {
         }
         // water film -> puddles
         float wetZ = uWet * ( 1.0 - sno * .55 ) * ( 1.0 - tun * .45 ), big = texture2D( uNoise, vec2( lat * .055 + 3.1, sv * .016 ) ).b; float lvl = mix( -.62, .22, wetZ ) + ( big - .5 ) * 1.3 * step( .001, wetZ ) - asp * .42 - deck * .38 - smoothstep( -.6, .3, off ) * .9;
-        float film = smoothstep( -.30, .16, lvl - hgt + .16 ), pud = smoothstep( -.05, .20, lvl - hgt - .07 ); film = max( film, wetZ * .62 ) * step( .01, wetZ ); pud *= smoothstep( .15, .4, wetZ );
-        alb *= mix( 1.0, mix( .50, .66, max( asp, sno ) ), film ); alb = mix( alb, alb * vec3( .50, .46, .42 ), pud * .85 * ( 1.0 - sno * .6 ) ); rgh = mix( rgh, mix( .34, .22, asp ), film * .93 ); rgh = mix( rgh, .035, pud ); dn *= mix( 1.0, .72, film * ( 1.0 - .4 * mud ) ) * ( 1.0 - pud * .985 ); dn += ripple( uvR, uTime ).xy * uRain * ( .06 + .30 * pud ) * smoothstep( 34.0, 6.0, vd );
+        float film = smoothstep( -.55, .30, lvl - hgt + .12 ), pud = smoothstep( -.06, .30, lvl - hgt - .08 ); film = max( film, wetZ * .62 ) * step( .01, wetZ ); pud *= smoothstep( .15, .4, wetZ );
+        alb *= mix( 1.0, mix( .66, .68, max( asp, sno ) ), film ); alb = mix( alb, alb * vec3( .50, .46, .42 ), pud * .85 * ( 1.0 - sno * .6 ) ); rgh = mix( rgh, mix( .40, .24, asp ), film * .93 ); rgh = mix( rgh, .05, pud * pud ); dn *= mix( 1.0, .72, film * ( 1.0 - .4 * mud ) ) * ( 1.0 - pud * .985 ); dn += ripple( uvR, uTime ).xy * uRain * ( .06 + .30 * pud ) * smoothstep( 34.0, 6.0, vd );
         // melt into the verge
         float ed = smoothstep( -.55, .95, off + ( n2.r - .5 ) * 1.5 + ( n1.g - .5 ) * 1.5 ) * ( 1.0 - deck ) * ( 1.0 - step( .5, tun ) ); Gnd gd; gd.n = vec3( 0.0 );
         if ( ed > .003 ) { gd = ground( vWPos, Nw, mapAt( vWPos ), vd ); float gm = smoothstep( .0, .5, ed ) * smoothstep( 1.0, .55, ed ); alb = mix( alb, gd.a, ed ); alb = mix( alb, A( ${L.gravel}.0, q * .45 ) * .55 * mix( 1.0, .7, uWet ), gm * .5 * ( 1.0 - sno ) ); rgh = mix( rgh, gd.r, ed ); dn *= 1.0 - ed; pud *= 1.0 - ed; film *= 1.0 - ed; }
