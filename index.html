@@ -7041,21 +7041,14 @@ body>p{position:relative;z-index:1;margin:8px 16px 0!important;padding-bottom:ca
   background:linear-gradient(180deg,rgba(240,160,130,.3),rgba(217,119,87,.4));
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -5px 9px -3px rgba(255,214,196,.9),inset 0 -1px 1px rgba(165,71,42,.3),inset 0 0 0 1px rgba(255,255,255,.4),0 8px 16px -8px rgba(165,71,42,.6)}
 .at-blob{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none}
-.at-blob.is-moving{z-index:0}
+.at-blob.is-moving{z-index:4}
 .at-blob::after,.at-drop::after{content:"";position:absolute;left:14%;right:14%;top:2px;height:24%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
 @supports (backdrop-filter:url("#at-soft")){
+  .at-blob.is-moving{backdrop-filter:url("#at-soft")} /* 停稳后不折射，保证文字清晰 */
   .at-drop{backdrop-filter:url("#at-loupe")}}
 #platformSegmented .segmented-lens{background:linear-gradient(180deg,rgba(247,190,166,.62),rgba(226,140,110,.58));
   box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -5px 9px -3px rgba(255,220,204,.95),inset 0 0 0 1px rgba(255,255,255,.4),0 6px 14px -7px rgba(165,71,42,.6)}
 #platformSegmented,#platformSegmented .segmented-lens{border-radius:999px}
-/* 平台筛选文字残影修复：文字层不参与任何缩放/合成层动画 */
-#platformSegmented{transform:none;scale:none}
-#platformSegmented .seg-btn{transform:none!important;transition:color .18s var(--ease-ios);will-change:auto;-webkit-font-smoothing:antialiased;backface-visibility:hidden}
-#platformSegmented .segmented-lens{will-change:transform}
-/* 分类 chips 文字残影修复：文字不缩放、不折射、不进合成层，水滴只在背景动 */
-#categoryBar .cat-pill,#apiFilterBar .cat-pill{transform:none!important;scale:none!important;translate:none!important;filter:none!important;text-shadow:none!important;will-change:auto;backface-visibility:hidden;-webkit-font-smoothing:antialiased;transition:color .2s,background-color .2s;font-weight:600}
-#categoryBar .cat-pill:active,#apiFilterBar .cat-pill:active{transform:none!important}
-#categoryBar .cat-pill.fl-elastic::after,#apiFilterBar .cat-pill.fl-elastic::after{display:none}
 .at-drop{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s;
   background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.5),rgba(255,255,255,.06) 42%,rgba(217,119,87,.14) 100%);
   box-shadow:inset 0 2px 2px rgba(255,255,255,.95),inset 0 -5px 10px -3px rgba(255,205,184,.95),inset 0 0 0 1px rgba(255,255,255,.55),0 12px 20px -9px rgba(120,62,36,.6)}
@@ -7151,6 +7144,12 @@ body>p{position:relative;z-index:1;margin:8px 16px 0!important;padding-bottom:ca
 .fd-inside{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);padding:0 4px}
 .fd-inside .fd-copy{color:#a5472a;font-weight:700}
 .fd-rim{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none}
+.fd-bend{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+/* 斜向受光的亮边：左上与右下亮，两侧暗下去 */
+.fd-bar::after,.fd-rim::after{content:"";position:absolute;inset:0;padding:1.2px;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,#fff,rgba(255,255,255,.1) 32%,rgba(255,255,255,.1) 68%,rgba(255,255,255,.95));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.fd.is-glass .fd-bar::before{background:rgba(253,250,243,.56);-webkit-backdrop-filter:blur(5px) saturate(180%) url(#fd-bend-bar);backdrop-filter:blur(5px) saturate(180%) url(#fd-bend-bar)}
+.fd.is-bent .fd-lens{-webkit-backdrop-filter:url(#fd-bend-lens);backdrop-filter:url(#fd-bend-lens)}
+.fd.is-glass.is-crossing .fd-bend{filter:url(#fd-bend-ink)}
 @media(max-width:1023px){.at-hero{column-gap:32px}.at-radar{--R:170px}}
 @media(max-width:767px){
   .hero-head{gap:0 12px;margin:6px 0 22px}
@@ -7260,7 +7259,7 @@ function jelly(){
   var seg=document.getElementById("platformSegmented"),lens=document.getElementById("platformLens");
   if(!seg||!lens)return;
   var on=seg.querySelector(".seg-btn.is-active");
-  new MutationObserver(function(){var n=seg.querySelector(".seg-btn.is-active");if(n&&n!==on){on=n;wobble(lens,.24,900);/* 不缩放整个筛选条：容器带 backdrop-filter，缩放文字在安卓上会留残影 */}})
+  new MutationObserver(function(){var n=seg.querySelector(".seg-btn.is-active");if(n&&n!==on){on=n;wobble(lens,.24,900);wobble(seg,.018,800);}})
     .observe(seg,{subtree:true,attributes:true,attributeFilter:["class"]});
   /* 拖动用的指针捕获会让鼠标的 click 落在外框而不是按钮上，这里转交给对应按钮；拖动过的不处理 */
   seg.addEventListener("click",function(e){
@@ -7440,7 +7439,7 @@ function dock(){
   var old=[].slice.call(document.querySelectorAll("#vbDock .dock-tab"));if(old.length!==3)return;
   var nav=el("fd",document.body,"nav");nav.setAttribute("aria-label","主导航");nav.setAttribute("data-no-swipe","true");
   var bar=el("fd-bar",nav);el("fd-glow",bar);var glow=bar.lastChild,hov=el("fd-hover",bar),base=el("fd-row",bar);
-  var lens=el("fd-lens",bar),inside=el("fd-inside",lens),rim=el("fd-rim",bar);
+  var lens=el("fd-lens",bar),melt=el("fd-bend",lens),inside=el("fd-inside",melt),rim=el("fd-rim",bar);
   var tabs=old.map(function(o,i){
     var b=el("fd-tab",base,"button");b.type="button";b.innerHTML=o.innerHTML;b.dataset.i=i;
     el("fd-copy",inside,"span").innerHTML=o.innerHTML;inside.setAttribute("aria-hidden","true");
@@ -7453,16 +7452,49 @@ function dock(){
   var pos=S(sel),lift=S(0),jel=S(0),swell=S(0),pull=S(0),light=S(0);
   function to(s,t,k,z){s.t=t;s.k=k;s.z=z;if(reduced){s.x=t;s.v=0;}kick();}
   var W=0,H=54,cell=86,lensW=94,raf=0,last=0,dropping=false;
-  function measure(){W=bar.offsetWidth;cell=(W-16)/3;lensW=cell+8;paint();}
+  /* 折射：只在离边 band px 的一圈里，把采样点往里推，越靠边推得越多（圆弧剖面），中间保持清晰。
+     位移图按胶囊的距离场生成；只有 Chromium 会把 SVG 滤镜用在 backdrop-filter 上，其余浏览器保留毛玻璃。 */
+  var glassy=/Chrom(e|ium)\//.test(navigator.userAgent)&&!!window.CSS&&CSS.supports("backdrop-filter","url(#a)"),bends=[],bent=-1,madeW=0;
+  function bendMap(w,h,band){
+    var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d"),im=g.createImageData(w,h),r=h/2,i=0,x,y;
+    for(y=0;y<h;y++)for(x=0;x<w;x++){
+      var px=x+.5-w/2,py=y+.5-h/2,cx=Math.max(0,Math.abs(px)-(w/2-r))*(px<0?-1:1),m=Math.hypot(cx,py)||1;
+      var t=Math.max(0,Math.min(1,1-(r-m)/band)),d=1-Math.sqrt(1-t*t);
+      im.data[i++]=Math.round(127.5-127*d*cx/m);im.data[i++]=128;im.data[i++]=Math.round(127.5-127*d*py/m);im.data[i++]=255;}
+    g.putImageData(im,0,0);return c.toDataURL();
+  }
+  function bendFilter(id,map,push,split){
+    var ch=["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"];
+    var move=function(s,out){return '<feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="B" scale="'+s+'" data-s="'+s+'" result="'+out+'"/>';};
+    var s='<filter id="'+id+'" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feImage href="'+map+'" preserveAspectRatio="none" result="m"/>';
+    if(!split)s+=move(push*2,"o")+(id==="fd-bend-ink"?'<feGaussianBlur in="o" stdDeviation=".4"/>':"");
+    else s+=ch.map(function(v,i){return move(push*2*(1+(1-i)*split),"d"+i)+'<feColorMatrix in="d'+i+'" values="'+v+'" result="c'+i+'"/>';}).join("")+
+      '<feBlend in="c0" in2="c1" mode="screen" result="a"/><feBlend in="a" in2="c2" mode="screen"/>';
+    return s+"</filter>";
+  }
+  function glassUp(){
+    if(!glassy||!W||madeW===W)return;madeW=W;
+    var old=document.getElementById("fd-optics");if(old)old.remove();
+    var v=document.createElementNS(NS,"svg");v.id="fd-optics";v.setAttribute("aria-hidden","true");v.setAttribute("width",0);v.setAttribute("height",0);v.style.position="absolute";
+    v.innerHTML=bendFilter("fd-bend-bar",bendMap(W,62,20),20,0)+bendFilter("fd-bend-lens",bendMap(Math.round(lensW+16),70,17),17,.14)+bendFilter("fd-bend-ink",bendMap(Math.round(lensW+16),70,15),11,0);
+    document.body.appendChild(v);bends=[].slice.call(v.querySelectorAll("#fd-bend-lens feDisplacementMap,#fd-bend-ink feDisplacementMap"));bent=-1;nav.classList.add("is-glass");
+  }
+  /* 折射强度跟着透镜抬起的程度走；落下后整个关掉，静止时不花性能 */
+  function bendBy(k){
+    if(!bends.length)return;k=Math.round(k*20)/20;if(k===bent)return;bent=k;
+    bends.forEach(function(d){d.setAttribute("scale",(d.dataset.s*k).toFixed(2));});nav.classList.toggle("is-bent",k>0);
+  }
+  function measure(){W=bar.offsetWidth;cell=(W-16)/3;lensW=cell+8;glassUp();paint();}
   function center(p){return 8+cell*(p+.5);}
   function paint(){
     if(!W)return;
-    var l=Math.max(0,lift.x),j=jel.x,w=(lensW+16*l)*(1+j),h=(H+16*l)*(1-1.4*j),x=center(pos.x)-w/2,y=4+(H-h)/2;
+    var l=Math.max(0,lift.x),j=jel.x,w=(lensW+16*l)*(1+j),h=(H+16*l)*(1-1.4*j),x=center(pos.x)-w/2-Math.tanh(pos.v/3)*Math.max(0,j)*w*.4,y=4+(H-h)/2; /* 前缘先到，尾巴拖后 */
     var box="translate("+x.toFixed(2)+"px,"+y.toFixed(2)+"px)";
     lens.style.width=rim.style.width=w.toFixed(2)+"px";lens.style.height=rim.style.height=h.toFixed(2)+"px";
     lens.style.transform=rim.style.transform=box;
-    var k=Math.min(1,l);
-    lens.style.background="rgba("+(244+11*k|0)+","+(196+54*k|0)+","+(174+66*k|0)+","+(.62-.22*k).toFixed(3)+")";
+    var k=Math.min(1,l);bendBy(k);
+    nav.classList.toggle("is-crossing",k>.05&&Math.abs(pos.x-Math.round(pos.x))>.07); /* 图标贴近边缘时才弯，停稳后文字保持锐利 */
+    lens.style.background="rgba("+(244+11*k|0)+","+(196+54*k|0)+","+(174+66*k|0)+","+(.62-(bends.length?.4:.22)*k).toFixed(3)+")";
     rim.style.boxShadow="inset 0 1.5px 1px rgba(255,255,255,"+(.7+.3*k)+"),inset 0 -6px 10px -4px rgba(255,205,184,"+(.6+.4*k)+"),inset 0 0 0 1px rgba(255,255,255,"+(.25+.5*k)+"),inset 3px 0 6px -3px rgba(106,155,204,"+(.7*k)+"),inset -3px 0 6px -3px rgba(217,119,87,"+(.8*k)+"),0 "+(10*k).toFixed(1)+"px "+(22*k).toFixed(1)+"px -8px rgba(120,62,36,"+(.45*k)+")";
     /* 透镜里是同一排图标的染色放大版；下面那排挖掉透镜的形状，避免重影 */
     inside.style.left=(4-x)+"px";inside.style.top=(4-y)+"px";inside.style.width=(W-8)+"px";inside.style.height=H+"px";
