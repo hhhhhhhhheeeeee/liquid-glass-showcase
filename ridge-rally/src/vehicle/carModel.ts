@@ -13,7 +13,8 @@ export class CarModel {
   }
   /** the wheel ships in car space; give it a pivot on its column axis */
   private hingeSteering(o: THREE.Object3D) { const box = new THREE.Box3(); o.updateMatrixWorld(true); o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) box.expandByObject(m, true); }); const P = new THREE.Vector3(.34, .77, .27), ext = (a: number) => { const n = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(1, 0, 0), a); let lo = 1e9, hi = -1e9; const v = new THREE.Vector3(); o.traverse(c => { const m = c as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 3) { const d = v.fromBufferAttribute(p, i).dot(n); lo = Math.min(lo, d); hi = Math.max(hi, d); } }); return hi - lo; }, A = .349, a = ext(A) < ext(-A) ? A : -A, M = new THREE.Matrix4().makeRotationX(a).setPosition(P), I = M.clone().invert(); o.traverse(c => { const m = c as THREE.Mesh; if (m.isMesh) { m.geometry = m.geometry.clone().applyMatrix4(I); } }); o.position.copy(P); o.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), a); }
-  private badge() { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d')!; g.fillStyle = '#d8dcdc'; g.font = '900 44px "Arial Black", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; const s = this.spec.tag.split('').join(' '); g.fillText(s, 256, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.44, .055), this.wrap(new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .3, metalness: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 'badge')); m.rotation.y = Math.PI; m.position.set(0, .755, -2.137); return m; }
+  private plate: THREE.Mesh | null = null;
+  private badge() { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d')!; g.fillStyle = '#d8dcdc'; g.font = '900 44px "Arial Black", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; const s = this.spec.tag.split('').join(' '); g.fillText(s, 256, 34); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.44, .055), this.wrap(new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .3, metalness: .6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 'badge')); this.plate = m; m.rotation.y = Math.PI; m.position.set(0, .755, -2.137); return m; }
   /** all car surfaces share dirt, rain beads, tunnel lamps and the pixel mask that keeps the car sharp in motion blur */
   private wrap<T extends THREE.MeshStandardMaterial>(m: T, key: string): T {
     const paint = key === 'paint', glass = key === 'glass'; return world(m, 'car' + key + (this.low ? 'L' : ''), s => {
@@ -46,7 +47,12 @@ export class CarModel {
   /** lights + weathering + tunnel state */
   shade(dt: number, brake: boolean, reverse: boolean, dirt: number, snow: number, tun: number, s: number, fwd: THREE.Vector3) { this.brake = damp(this.brake, brake ? 1 : 0, 22, dt); this.brakeL.emissiveIntensity = .10 + 7 * this.brake; this.tailL.emissiveIntensity = 2.1 + 4.2 * this.brake; this.revL.emissiveIntensity = reverse ? 5 : .03; this.u.uDirt.value = dirt; this.u.uSnowy.value = snow; this.u.uTunC.value = tun; this.u.uTunS.value = s; this.u.uTunF.value.set(fwd.x, 0, fwd.z, 0); }
   steering(a: number) { if (this.steer) this.steer.quaternion.copy(this.steerRot).multiply(TQ.setFromAxisAngle(TZ, a)); }
-  dispose() { this.paintM.map?.dispose(); this.paintM.bumpMap?.dispose(); }
+  /** part geometry is shared between cars; only what this instance created is released */
+  dispose() {
+    this.paintM.map?.dispose(); this.paintM.bumpMap?.dispose(); for (const w of this.wheels) { w.blur.geometry.dispose(); (w.blur.material as THREE.Material).dispose(); }
+    this.steer?.traverse(o => (o as THREE.Mesh).geometry?.dispose());
+    if (this.plate) { const m = this.plate.material as THREE.MeshStandardMaterial; this.plate.geometry.dispose(); m.map?.dispose(); m.dispose(); } for (const k in this.mats) this.mats[k].dispose();
+  }
 }
 const TQ = new THREE.Quaternion(), TZ = new THREE.Vector3(0, 0, 1);
 export const carUniformG = G;
