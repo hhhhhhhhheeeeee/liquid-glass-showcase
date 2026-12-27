@@ -15,7 +15,7 @@ let patched = false;
 export function patchChunks() {
   if (patched) return; patched = true;
   C.common += /* glsl */`
-float gSky = 1.0, gSpecOcc = 1.0, gSunVis = 1.0, gWrap = 0.0, gTrans = 0.0; vec3 gLocal = vec3( 0.0 );`;
+float gSky = 1.0, gSpecOcc = 1.0, gSunVis = 1.0, gWrap = 0.0, gTrans = 0.0, gFogK = 1.0, gSunK = 1.0; vec3 gLocal = vec3( 0.0 );`;
   C.fog_pars_vertex = /* glsl */`
 #ifdef USE_FOG
   varying vec3 vWPos; uniform mat4 uCamMat;
@@ -29,12 +29,12 @@ float gSky = 1.0, gSpecOcc = 1.0, gSunVis = 1.0, gWrap = 0.0, gTrans = 0.0; vec3
   varying vec3 vWPos; uniform mat4 uCamMat; uniform vec3 uSunDir, uSunCol, uFogCol, uFogSun; uniform vec4 uFog; uniform sampler2D uMap, uNoise; uniform vec4 uMapT; uniform float uTime, uTunnel, uFrame;
   ${NOISE_GLSL}
   vec4 mapAt( vec3 p ) { return texture2D( uMap, ( p.xz - uMapT.xy ) * uMapT.zw ); }
-  float skyVisAt( vec3 p ) { vec4 m = mapAt( p ); return mix( 1.0, .34, m.b ) * mix( 1.0, .72, m.a ); }
+  float skyVisAt( vec3 p ) { vec4 m = mapAt( p ); return mix( 1.0, .52, m.b ) * mix( 1.0, .80, m.a ); }
   vec3 fogMix( vec3 col, vec3 wp ) {
     vec3 cam = uCamMat[ 3 ].xyz, d = wp - cam; float L = length( d ); d /= max( L, 1e-4 );
     float k = uFog.z * d.y, h0 = exp( - max( cam.y - uFog.w, -40.0 ) * uFog.z ), hi = abs( k ) > 1e-5 ? ( 1.0 - exp( - k * L ) ) / k : L;
     float drift = .75 + .5 * texture2D( uNoise, wp.xz * .0021 + vec2( uTime * .0016, uTime * .0007 ) ).r;
-    float t = exp( - ( uFog.x * L + uFog.y * h0 * min( hi, 6000.0 ) * drift ) * ( 1.0 - uTunnel * exp( - L * .03 ) ) );
+    float t = exp( - ( uFog.x * L + uFog.y * h0 * min( hi, 6000.0 ) * drift ) * gFogK * ( 1.0 - .94 * uTunnel ) );
     float s = max( dot( d, uSunDir ), 0.0 ); vec3 f = uFogCol + uFogSun * ( pow( s, 5.0 ) * .55 + pow( s, 40.0 ) * .8 );
     return mix( f, col, t );
   }
@@ -70,7 +70,7 @@ float gSky = 1.0, gSpecOcc = 1.0, gSunVis = 1.0, gWrap = 0.0, gTrans = 0.0; vec3
       #endif
     }
   #endif
-  directLight.color *= gSunVis;
+  directLight.color *= gSunVis * gSunK;
   RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 #endif
 ` + b.slice(z);

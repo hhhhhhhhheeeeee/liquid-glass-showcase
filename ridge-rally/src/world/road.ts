@@ -66,8 +66,8 @@ export class Road {
           vec3 ck = A( ${L.concrete}.0, uvR * .4 ) * .30; vec2 dp = fract( uvR * vec2( 9.0, 4.5 ) ) - .5; float tr = smoothstep( .28, .20, abs( dp.x + dp.y * .8 ) ) * smoothstep( .42, .3, abs( dp.y ) ); alb = mix( alb, ck * ( .75 + .5 * tr ), run ); dn = mix( dn, dp * tr * .7, run ); rgh = mix( rgh, .42, run ); float js = smoothstep( .10, .04, abs( jo - .05 ) ); alb = mix( alb, vec3( .20, .21, .22 ), js ); rgh = mix( rgh, .35, js ); hgt = ( n1.r - .5 ) * 1.6 + ( gap - 1.0 ) * .5;
         }
         // water film -> puddles
-        float wetZ = uWet * ( 1.0 - sno * .55 ) * ( 1.0 - tun * .45 ), big = texture2D( uNoise, vec2( lat * .055 + 3.1, sv * .016 ) ).b; float lvl = mix( -.62, .30, wetZ ) + ( big - .5 ) * 1.3 * step( .001, wetZ ) - asp * .42 - deck * .15 - smoothstep( -.6, .3, off ) * .9;
-        float film = smoothstep( -.30, .16, lvl - hgt + .16 ), pud = smoothstep( -.02, .085, lvl - hgt ); film = max( film, wetZ * .62 ) * step( .01, wetZ ); pud *= smoothstep( .15, .4, wetZ );
+        float wetZ = uWet * ( 1.0 - sno * .55 ) * ( 1.0 - tun * .45 ), big = texture2D( uNoise, vec2( lat * .055 + 3.1, sv * .016 ) ).b; float lvl = mix( -.62, .22, wetZ ) + ( big - .5 ) * 1.3 * step( .001, wetZ ) - asp * .42 - deck * .38 - smoothstep( -.6, .3, off ) * .9;
+        float film = smoothstep( -.30, .16, lvl - hgt + .16 ), pud = smoothstep( -.05, .20, lvl - hgt - .07 ); film = max( film, wetZ * .62 ) * step( .01, wetZ ); pud *= smoothstep( .15, .4, wetZ );
         alb *= mix( 1.0, mix( .50, .66, max( asp, sno ) ), film ); alb = mix( alb, alb * vec3( .50, .46, .42 ), pud * .85 * ( 1.0 - sno * .6 ) ); rgh = mix( rgh, mix( .34, .22, asp ), film * .93 ); rgh = mix( rgh, .035, pud ); dn *= mix( 1.0, .72, film * ( 1.0 - .4 * mud ) ) * ( 1.0 - pud * .985 ); dn += ripple( uvR, uTime ).xy * uRain * ( .06 + .30 * pud ) * smoothstep( 34.0, 6.0, vd );
         // melt into the verge
         float ed = smoothstep( -.55, .95, off + ( n2.r - .5 ) * 1.5 + ( n1.g - .5 ) * 1.5 ) * ( 1.0 - deck ) * ( 1.0 - step( .5, tun ) ); Gnd gd; gd.n = vec3( 0.0 );
@@ -75,11 +75,11 @@ export class Road {
         dn *= 1.0 - .45 * smoothstep( 40.0, 160.0, vd ); vec3 Np = normalize( Nw * mix( 1.0, 1.0, pud ) + T * dn.x + B * dn.y + gd.n * ed ); Np = normalize( mix( Np, vec3( 0.0, 1.0, 0.0 ), pud * .25 ) ); 
         vec3 rel = vWPos - uCarP; float ax = dot( rel.xz, uCarF.xz ), sd = rel.x * uCarF.z - rel.z * uCarF.x; float cs = smoothstep( 1.35, .55, abs( sd ) ) * smoothstep( 2.75, 1.7, abs( ax ) ) * smoothstep( .9, .2, abs( rel.y ) ); alb *= 1.0 - .8 * cs * uCarLit.z; diffuseColor.rgb = alb;`, 'replace');
       inject(s, 'f', 'roughnessmap_fragment', 'float roughnessFactor = clamp( rgh, .03, 1.0 );', 'replace'); inject(s, 'f', 'normal_fragment_begin', 'vec3 normal = normalize( ( viewMatrix * vec4( Np, 0.0 ) ).xyz ); vec3 nonPerturbedNormal = normal; float faceDirection = 1.0;', 'replace');
-      inject(s, 'f', 'lights_fragment_begin', 'gSky = skyVisAt( vWPos ) * ( 1.0 - tun ) * ( 1.0 - .75 * cs * uCarLit.z ); gSpecOcc = gSky; gLocal = tun * TUNC * lampRow( sv ) * 1.25;', 'before');
+      inject(s, 'f', 'lights_fragment_begin', 'gFogK = 1.0 - .85 * tun; gSunK = 1.0 - tun; gSky = skyVisAt( vWPos ) * ( 1.0 - tun ) * ( 1.0 - .75 * cs * uCarLit.z ); gSpecOcc = gSky; gLocal = tun * TUNC * lampRow( sv ) * 1.25;', 'before');
       s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', /* glsl */`
         { vec3 V = normalize( vViewPosition ), Rv = reflect( -V, normal ); Rv = normalize( mix( Rv, normal, roughnessFactor * roughnessFactor * .5 ) ); float gate = smoothstep( .55, .30, roughnessFactor ); vec4 r = vec4( 0.0 ); if ( gate > .01 && vd < 170.0 ) r = traceSSR( - vViewPosition + normal * .03, Rv, roughnessFactor ); radiance = mix( radiance + tun * TUNC * .10 * lampRow( sv + 4.0 ), r.rgb, r.a * gate ); }
         #include <lights_fragment_end>
-        { float back = -ax - 2.1; float gl = smoothstep( 3.8, 0.0, back ) * smoothstep( -.4, .3, back ) * exp( - sd * sd * .55 ); reflectedLight.directDiffuse += vec3( 1.0, .045, .02 ) * uCarLit.x * gl * ( .10 + alb * 1.3 ); float fr = ax - 2.0, cone = smoothstep( 0.0, 3.0, fr ) * exp( - fr * .045 ) * exp( - pow( abs( sd ) / ( 1.6 + fr * .24 ), 2.0 ) ); reflectedLight.directDiffuse += vec3( 1.0, .93, .80 ) * uCarLit.y * cone * alb * 1.6; }`);
+        { float back = -ax - 2.1; float gl = smoothstep( 3.8, 0.0, back ) * smoothstep( -.4, .3, back ) * exp( - sd * sd * .55 ); reflectedLight.directDiffuse += vec3( 1.0, .05, .02 ) * uCarLit.x * gl * ( .035 + alb * .55 ) * ( .35 + .65 * film ); float fr = ax - 2.0, cone = smoothstep( 0.0, 3.0, fr ) * exp( - fr * .045 ) * exp( - pow( abs( sd ) / ( 1.6 + fr * .24 ), 2.0 ) ); reflectedLight.directDiffuse += vec3( 1.0, .93, .80 ) * uCarLit.y * cone * alb * 1.6; }`);
     }, { uAlb: { value: a.albedo }, uNor: { value: a.normal }, uRuts: { value: a.ruts }, ...SCENE, ...CARL });
   }
 }

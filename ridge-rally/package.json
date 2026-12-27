@@ -1,10 +1,13 @@
 {
   "name": "ridge-rally",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Browser rally game: three.js + WebGL2",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:drive": "rolldown tools/drive-test.ts --format esm --platform node -o node_modules/.cache/drive-test.mjs && node node_modules/.cache/drive-test.mjs"
   },
   "keywords": [],
   "author": "",
@@ -19,5 +22,7 @@
     "@types/three": "^0.188.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
-  }
+  },
+  "private": true,
+  "type": "module"
 }

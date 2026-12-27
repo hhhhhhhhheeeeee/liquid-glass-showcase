@@ -51,6 +51,8 @@ export class Vegetation {
     for (let i = 0; i < P.n; i++) { const x = P.f[i * 4], z = P.f[i * 4 + 2], k = this.key(x, z); let c = this.cells.get(k); if (!c) this.cells.set(k, c = []); c.push(i); const ty = P.b[i * 16 + 14]; if (ty < 7) { const s = P.b[i * 16 + 13] / 100, h = [19, 24, 12, 18, 13, 16, 17][ty]; const j = this.trunks.push({ x, z, r: h * .02 * s + .06, y: P.f[i * 4 + 1] }) - 1, tk = Math.floor(x / 16) * 8192 + Math.floor(z / 16); let tc = this.trunkCells.get(tk); if (!tc) this.trunkCells.set(tk, tc = []); tc.push(j); } }
     this.impostors(r, f0, sky.length);
   }
+  /** which cascades each LOD ring can fall into */
+  shadowRules(f: (o: THREE.Object3D, skip: number[]) => void) { for (const b of this.b0) b.forEach(q => f(q.mesh, [])); for (const b of this.b1) b.forEach(q => f(q.mesh, [0])); for (const k in this.under) this.under[k].forEach((q, i) => f(q.mesh, i ? [0, 2] : [2])); this.rocks.forEach(r => r.forEach((q, i) => f(q.mesh, i ? [0] : []))); }
   setOpts(o: VegOpts) { this.opt = o; this.lodA.value.set(0, o.l0, .001, o.l0 * .16); this.lodB.value.set(o.l0, o.l1, o.l0 * .16, o.l1 * .10); this.lodI.value.set(o.l1, o.far, o.l1 * .10, o.far * .15); const u = 26 + 14 * o.density; this.lodU0.value.set(0, u, .001, 5); this.lodU1.value.set(u, u * 4.2, 5, u); this.last.x = 1e9; }
   private key(x: number, z: number) { return Math.floor(x / 32) * 8192 + Math.floor(z / 32); }
   private rockMat(l: THREE.IUniform) { return world(new THREE.MeshStandardMaterial({ roughness: .9 }), 'rock', s => {

@@ -15,7 +15,7 @@ Gnd ground( vec3 p, vec3 N, vec4 m, float dist ) {
   vec3 lush = mix( vec3( .175, .27, .075 ), vec3( .30, .37, .10 ), n1.r ), gold = mix( vec3( .40, .34, .12 ), vec3( .52, .38, .13 ), n1.g );
   vec3 grass = mix( lush, gold, au * .8 ) * ( .25 + gl * 2.7 ) * ( .72 + .56 * n2.g );
   float lit = smoothstep( .52, .66, n3.g + n2.r * .25 - .1 ); vec3 litter = mix( vec3( .33, .19, .075 ), vec3( .62, .33, .07 ), n3.b ) * ( .5 + fl );
-  vec3 floorc = mix( fa * vec3( .58, .47, .37 ), litter, lit * ( .30 + .55 * au ) ); floorc = mix( floorc, vec3( .10, .165, .045 ) * ( .5 + 2.4 * gl ), smoothstep( .45, .62, n2.b + n1.b * .3 - .12 ) * .8 );
+  vec3 floorc = mix( fa * vec3( .46, .36, .24 ), litter, lit * ( .26 + .5 * au ) ); floorc = mix( floorc, mix( vec3( .10, .175, .040 ), vec3( .17, .235, .055 ), n3.g ) * ( .45 + 2.5 * gl ), smoothstep( .30, .52, n2.b + n1.b * .3 - .12 ) * .88 );
   float under = smoothstep( .30, .75, m.b + ( n2.r - .5 ) * .9 ); under = mix( under, m.b * .5, far );
   g.a = mix( grass, floorc, under ); vec3 nn = mix( gn, fn, under ); vec2 d = nn.rg * 2.0 - 1.0; g.r = mix( .92, nn.b, .6 );
   float rk = smoothstep( .235, .345, steep + ( n2.r - .5 ) * .16 + ( n3.r - .5 ) * .07 );
