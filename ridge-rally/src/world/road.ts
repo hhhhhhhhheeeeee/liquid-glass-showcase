@@ -17,21 +17,26 @@ export const SCENE = { uScene: { value: null as THREE.Texture | null }, uProj: {
 export const TUNNEL_LIGHT = /* glsl */`float lampRow( float s ) { float q = abs( fract( s / 9.0 ) - .5 ) * 9.0; return .55 + 1.1 * exp( - q * q * .16 ); } const vec3 TUNC = vec3( 2.5, 1.72, .86 );`;
 export const CARL = { uCarP: { value: new THREE.Vector3(0, -99, 0) }, uCarF: { value: new THREE.Vector3(0, 0, 1) }, uCarLit: { value: new THREE.Vector4(0, 0, 0, 0) } };      // x brake glow, y head lamps, z contact shadow
 export class Road {
-  readonly group = new THREE.Group(); readonly mat: THREE.Material;
+  readonly group = new THREE.Group(); readonly mat: THREE.Material; private ix = new Map<string, THREE.BufferAttribute>();
   constructor(a: Assets) {
     const t = a.track, m = a.meta; this.mat = this.material(a); const STEP = 1, ROWS = 80, cols: number[] = []; const CN = 34; for (let c = 0; c <= CN; c++) cols.push(-1 + 2 * c / CN);
     for (let s0 = 0; s0 < m.length - 1; s0 += ROWS * STEP) this.group.add(this.chunk(t, s0, Math.min(ROWS, Math.floor((m.length - s0) / STEP)), STEP, cols));
   }
   private chunk(t: Track, s0: number, rows: number, step: number, cols: number[]) {
-    const W = cols.length, n = (rows + 1) * W, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), rd = new Float32Array(n * 4), mx = new Uint8Array(n * 4), ix: number[] = [], [t0, t1] = t.m.tunnel;
+    const W = cols.length, n = (rows + 1) * W, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), rd = new Float32Array(n * 4), mx = new Uint8Array(n * 4), [t0, t1] = t.m.tunnel;
     for (let r = 0; r <= rows; r++) {
       const s = s0 + r * step, p = t.at(s), cx = Math.cos(p.h), sx = -Math.sin(p.h), M = t.mix(s), deck = M[3] > .5, half = deck ? 5.05 : p.hw + RIB, tn = smooth(t0 - 2, t0 + 22, s) * (1 - smooth(t1 - 22, t1 + 2, s));
       const H = (q: number, l: number) => { const P = q === s ? p : t.at(q), al = Math.abs(l) - P.hw; let y = t.roadY(P, q, l, t.mix(q)); if (!deck && !(q > t0 && q < t1)) { const x = P.x + Math.cos(P.h) * l, z = P.z - Math.sin(P.h) * l; y = y + (t.gridY(x, z) - y) * smooth(1.6, RIB, al); } return y; };
       for (let c = 0; c < W; c++) { const lat = cols[c] * half, k = r * W + c, y = H(s, lat), e = .16, gx = (H(s, lat + e) - H(s, lat - e)) / (2 * e), gs = (H(Math.min(s + .5, t.m.length), lat) - H(Math.max(0, s - .5), lat)) / 1; pos[k * 3] = p.x + cx * lat; pos[k * 3 + 1] = y - (Math.abs(cols[c]) === 1 && !deck ? .05 : 0); pos[k * 3 + 2] = p.z + sx * lat; const fx = Math.sin(p.h), fz = Math.cos(p.h), nx = -gx * cx - gs * fx, nz = -gx * sx - gs * fz, l = 1 / Math.hypot(nx, 1, nz); nor[k * 3] = nx * l; nor[k * 3 + 1] = l; nor[k * 3 + 2] = nz * l; rd[k * 4] = lat; rd[k * 4 + 1] = s; rd[k * 4 + 2] = p.hw; rd[k * 4 + 3] = tn; for (let q = 0; q < 4; q++) mx[k * 4 + q] = clamp(M[q]) * 255; }
     }
-    for (let r = 0; r < rows; r++) for (let c = 0; c < W - 1; c++) { const k = r * W + c; ix.push(k, k + W, k + 1, k + 1, k + W, k + W + 1); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aRd', new THREE.BufferAttribute(rd, 4)); g.setAttribute('aMx', new THREE.BufferAttribute(mx, 4, true)); g.setIndex(ix); g.computeBoundingSphere(); const mesh = new THREE.Mesh(g, this.mat); mesh.receiveShadow = true; mesh.layers.set(1); mesh.matrixAutoUpdate = false; return mesh;
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aRd', new THREE.BufferAttribute(rd, 4)); g.setAttribute('aMx', new THREE.BufferAttribute(mx, 4, true)); g.setIndex(this.rows(rows, W, 1)); g.computeBoundingSphere(); const mesh = new THREE.Mesh(g, this.mat); mesh.receiveShadow = true; mesh.layers.set(1); mesh.matrixAutoUpdate = false; mesh.userData = { rows, W, k: 1 }; return mesh;
   }
+  /** far chunks skip cross rows; first and last row always stay, so neighbours still meet exactly */
+  private rows(rows: number, W: number, k: number) {
+    const key = rows + '/' + k, old = this.ix.get(key); if (old) return old; const o: number[] = []; for (let r = 0; r < rows; r += k) { const q = Math.min(rows, r + k); for (let c = 0; c < W - 1; c++) { const a = r * W + c, b = q * W + c; o.push(a, b, a + 1, a + 1, b, b + 1); } }
+    const b = new THREE.BufferAttribute(new Uint16Array(o), 1); this.ix.set(key, b); return b;
+  }
+  update(cam: THREE.Camera, view: number) { for (const c of this.group.children as THREE.Mesh[]) { const g = c.geometry, B = g.boundingSphere!, d = (B.center.distanceTo(cam.position) - B.radius) / view, k = d < 45 ? 1 : d < 130 ? 2 : d < 320 ? 4 : 8; if (k !== c.userData.k) { c.userData.k = k; g.setIndex(this.rows(c.userData.rows, c.userData.W, k)); } } }
   private material(a: Assets) {
     return world(new THREE.MeshStandardMaterial({ roughness: 1 }), 'road', s => {
       inject(s, 'v', 'common', 'attribute vec4 aRd, aMx; varying vec4 vRd, vMx; varying vec3 vNw;'); inject(s, 'v', 'begin_vertex', 'vRd = aRd; vMx = aMx; vNw = normal;');
