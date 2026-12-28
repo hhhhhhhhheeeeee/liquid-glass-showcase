@@ -6,6 +6,10 @@
 <meta name="claude:search" content="网页大战略游戏：1918、1939、2025 三个时代任选，国界逐格自然推进，国策树、无条件宣战、点击生产与炮击。">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14181a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9a24a'/%3E%3Cpath d='M0 7a7 7 0 0 1 7-7h9c-3 5 4 7 1 12s3 8-1 12 1 6 0 8H7a7 7 0 0 1-7-7z' fill='%2323271f'/%3E%3Cpath d='M16 0c-3 5 4 7 1 12s3 8-1 12 1 6 0 8' fill='none' stroke='%23f2532e' stroke-width='3'/%3E%3C/svg%3E">
 <style>:root{--ui:"Noto Sans SC","PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",sans-serif;--dis:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif}
 body[data-era="18"]{--bg:#e9dcbf;--bg2:#ddcda9;--ink:#2b1f13;--mut:#6b5638;--ln:#b49a6c;--ac:#8c2f1f;--acink:#fff6e4;--gd:#7a5a17;--ok:#4c6b2f;--bad:#a3281a;--sh:rgba(50,30,10,.35);--rad:2px}
@@ -75,6 +79,24 @@ select,input,textarea{font:inherit;color:var(--ink);background:var(--bg2);border
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .time .fast{display:none}@media (max-width:760px){.time .fast{display:block}}
+#title .tf{position:absolute;right:clamp(10px,4vw,56px);top:max(22px,env(safe-area-inset-top));min-height:44px;padding:5px 18px;box-shadow:0 4px 14px var(--sh)}.time .fs{padding:4px 10px;white-space:nowrap}
+@media (max-width:760px){#title .tf{top:auto;bottom:calc(100% - 172px)}.time .fs{min-height:40px;padding:4px 7px}}
+/* 手机横屏：高度只有三百多像素，全部压扁，保证开始按钮始终在屏内 */
+@media (max-height:520px) and (min-width:560px){
+ #title{padding:8px 10px;gap:0;overflow:hidden}.tt{padding:5px 14px;border-left-width:4px}.tt h1{font-size:24px}.tt p{display:none}#title .tf{top:8px;right:10px;bottom:auto;min-height:40px}
+ .eras button{padding:5px 14px 6px;display:flex;align-items:baseline;gap:10px}.eras b{font-size:26px}.eras span{margin:0;font-size:14px;white-space:nowrap}.eras small{display:none}
+ .pick{grid-template-columns:minmax(0,1fr) minmax(220px,38%);padding:8px 12px;gap:12px;max-height:none;overflow:visible}.pick .intro{font-size:13px;line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pick .mut{font-size:13px;margin-top:4px!important}.cl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cl button{white-space:nowrap;flex:none}
+ .sel{padding:0 0 0 12px;border-left:1px solid var(--ln);gap:5px}.sel>p{display:none}.sel h2{font-size:16px}.sel .row>div{min-width:0}.sel .row .mut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important}.sel .pri{min-height:44px}.sel label{font-size:13px;white-space:nowrap}
+ #top{flex-wrap:nowrap;min-height:44px;padding:2px 8px;gap:10px}.me{flex:none;min-height:40px}.me small{display:none}.res{order:0;flex:1 1 0;gap:4px 12px}.time button{min-width:36px;min-height:38px}.time .s{display:none}.time .fast{display:block}.time .d{font-size:14px}
+ #rail{top:44px;bottom:0;right:auto;left:0;flex-direction:column;overflow-y:auto;scrollbar-width:none;border-top:0;border-right:1px solid var(--ln);padding:0}#rail button{flex:1 0 36px;width:54px;min-height:36px;font-size:14px;border-top:0;border-left:4px solid transparent}#rail button.on{border-left-color:var(--ac)}
+ #panel{left:54px;right:auto;top:44px;bottom:0;width:min(340px,46vw);max-height:none;border-top:0}#card{left:auto;right:8px;bottom:8px;width:290px;max-height:calc(100% - 60px);padding:8px 12px;border-top:1px solid var(--ln)}
+ #card h2{font-size:16px}#card .kv{grid-template-columns:auto 1fr auto 1fr;gap:0 10px;margin:3px 0!important;font-size:13px}#card .row{padding-top:4px!important}#card .fl{width:28px!important;height:21px!important}#card .x{min-height:28px}#card .g3{gap:5px}
+ #dock{left:54px;right:auto;bottom:8px;justify-content:flex-start;padding:0 8px;gap:6px}#dock .prod{min-height:44px;min-width:112px;font-size:15px;padding:3px 10px}#dock .prod small{font-size:13px}#dock .t,.selbar{min-height:44px;flex-wrap:nowrap}
+ #modes{top:50px;right:8px;left:auto;bottom:auto}#modes button{min-height:36px;padding:3px 8px}#toasts{top:92px;width:min(360px,44vw)}
+ body[data-sheet="1"] #dock{display:flex}body[data-panel="1"] #dock{display:none}body[data-sheet="1"] #modes{display:none}
+ .th{padding:4px 12px}.th h2{font-size:17px}.th .mut{display:none}.fi{flex-direction:row;align-items:center;min-height:0;padding:6px 12px;gap:12px}.fi h3{font-size:16px}.fi p{font-size:13px;line-height:1.35}
+ #modal{padding:8px}.mb{padding:12px 16px;gap:8px}.mb h2{font-size:19px}
+}
 </style>
 </head>
 <body data-era="39" data-screen="load">
@@ -2930,6 +2952,11 @@ const me = () => G && G.me ? C(G.me) : null, btn = (act, txt, cls = '', dis = ''
 const cl = c => `<button class="lk" data-do="goC:${c.i}">${esc(c.short)}</button>`;
 function put(el, h) { if (el._h !== h) { el._h = h; el.innerHTML = h; } }
 
+// ---------------------------- 全屏（藏掉手机浏览器的地址栏） ----------------------------
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement, fsOK = () => document.fullscreenEnabled || document.webkitFullscreenEnabled;
+function goFull() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f || fsEl()) return; try { const p = f.call(d, {navigationUI: 'hide'}); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+const touch = () => matchMedia('(pointer:coarse)').matches, fsBtn = cls => fsOK() ? btn('full', fsEl() ? '退出全屏' : '全屏', 'fs ' + (cls || '')) : '';
+for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, () => { resize(); if (S.screen === 'title') drawTitle(); else refresh(true); });
 // ---------------------------- 标题页 ----------------------------
 function showTitle(era) {
   S.mq.length = 0; S.resume = 0; $('#modal').hidden = true; $('#tree').hidden = true; S.screen = 'title'; S.era = era; document.body.dataset.era = era; document.body.dataset.screen = 'title'; $('#hud').hidden = true; $('#title').hidden = false; S.speed = 0; sel.r = 0; sel.a.clear();
@@ -2937,14 +2964,14 @@ function showTitle(era) {
 }
 function drawTitle() {
   const E = ERAS[S.era], c = C(T(S.pickT)), F = FOCUS[S.era][c.t]; const nF = Object.keys(focusTree(c)).length, sv = S.hasSave;
-  put($('#title'), `<div class="tt"><h1>疆界</h1><p>战线像水一样漫过地图。选一个年份，选一个国家，想打谁就打谁。</p></div>
+  put($('#title'), `<div class="tt"><h1>疆界</h1><p>战线像水一样漫过地图。选一个年份，选一个国家，想打谁就打谁。</p></div>${fsBtn('tf')}
   <div class="eras">${[18, 39, 25].map(k => `<button data-do="era:${k}" class="${k === S.era ? 'on' : ''}" aria-pressed="${k === S.era}"><b>${ERAS[k].title}</b><span>${ERAS[k].name}</span><small>${ERAS[k].sub}</small></button>`).join('')}</div>
   <div class="pick"><div class="sp"><p class="intro">${E.intro}</p><div class="cl">${[...new Set([...E.pick, S.pickT])].map(t => { const x = C(T(t)); return `<button data-do="pickC:${t}" class="${t === S.pickT ? 'on' : ''}">${flag(x, 28)}${esc(x.short)}</button>`; }).join('')}</div><p class="mut" style="margin-top:8px">列表只是推荐，直接点地图上的任何国家也能选。</p></div>
   <div class="sel"><div class="row">${flag(c, 48)}<div><h2>${esc(c.name)}</h2><span class="mut">${esc(c.lead)}，${E.ideo[c.ideo]}${c.fac ? '，' + c.fac : ''}</span></div></div><p>工厂 ${Math.round(c.nciv)} 民用 / ${Math.round(c.nmil)} 军用，陆军 ${c.inf0 + c.mob0 + c.arm0} 个师。${F ? '专属国策树，' : '通用国策树，'}共 ${nF} 项。</p>
   <label class="row">世界局势 <select data-ch="chaos" class="sp">${[['0', '克制：别国很少主动开战'], ['1', '常态：按国策和野心行事'], ['2', '乱世：谁都想动手']].map(o => `<option value="${o[0]}" ${+o[0] === S.opt.chaos ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>
   <div class="row">${sv ? btn('load', '继续上次') : ''}<button class="pri sp" data-do="start">执掌${esc(c.short)}</button></div></div></div>`);
 }
-function start() { setPlayer(T(S.pickT)); G.opt = {...S.opt}; S.screen = 'game'; enterGame(); modal({title: `${ERAS[S.era].title}，${C(G.me).short}`, body: `<ul><li>点<b>生产</b>攒资金、装备和人力。造军队、修工厂、宣战都从左侧菜单或国家卡片进入。</li><li>开战后<b>点击敌方前沿</b>就是炮火支援，会直接啃下一小块地。</li><li>军团默认<b>自动进攻</b>。想亲自指挥：点选军团，再${matchMedia('(pointer:coarse)').matches ? '点目的地' : '右键目的地（按住 Shift 拖动可框选）'}。</li><li>绕过城市、掐断补给，被围的敌军会自己垮掉。</li><li>停战时国界就按当时的战线划定，一格不差。</li></ul>`, opt: [['开始', () => setSpeed(2)]]}); }
+function start() { if (touch()) goFull(); setPlayer(T(S.pickT)); G.opt = {...S.opt}; S.screen = 'game'; enterGame(); modal({title: `${ERAS[S.era].title}，${C(G.me).short}`, body: `<ul><li>点<b>生产</b>攒资金、装备和人力。造军队、修工厂、宣战都从左侧菜单或国家卡片进入。</li><li>开战后<b>点击敌方前沿</b>就是炮火支援，会直接啃下一小块地。</li><li>军团默认<b>自动进攻</b>。想亲自指挥：点选军团，再${matchMedia('(pointer:coarse)').matches ? '点目的地' : '右键目的地（按住 Shift 拖动可框选）'}。</li><li>绕过城市、掐断补给，被围的敌军会自己垮掉。</li><li>停战时国界就按当时的战线划定，一格不差。</li></ul>`, opt: [['开始', () => setSpeed(2)]]}); }
 function enterGame() { document.body.dataset.era = G.era; document.body.dataset.screen = 'game'; S.screen = 'game'; $('#title').hidden = true; $('#hud').hidden = false; S.panel = null; S.focSel = null; sel.r = 0; sel.a.clear(); drawRail(); drawPanel(); drawCard(); refresh(true); const c = me(); calcLabels(); if (c && c.cap) { const R = W.R[c.cap]; fly(R.x, R.y, 1.7); } }
 
 // ---------------------------- HUD ----------------------------
@@ -2952,10 +2979,10 @@ function refresh(force) {
   if (S.screen !== 'game' || !G) return; const c = me(); if (!c) return; if (!force && pdown) return; const d = dateOf(G.day), sg = (v, k = 1) => `<i class="${v < 0 ? 'bad' : 'ok'}">${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(k)}</i>`;
   put($('#top'), `<button class="me" data-do="goC:${c.i}">${flag(c, 40)}<span><b>${esc(c.short)}</b><small>${esc(c.lead)}</small></span></button>
   <div class="res"><div><small>资金</small><b>${fmt(c.$)}</b>${sg(c.in$ || 0)}</div><div><small>装备</small><b>${fmt(c.eq)}</b>${sg(c.inEq || 0)}</div><div><small>人力</small><b>${men(c.mp)}</b></div><div><small>政治点</small><b>${Math.floor(c.pp)}</b></div><div><small>稳定</small><b class="${c.st < 35 ? 'bad' : ''}">${Math.round(c.st)}%</b></div><div><small>战意</small><b class="${c.ws < 20 ? 'bad' : ''}">${Math.round(c.ws)}%</b></div><div class="o"><small>工厂</small><b>${Math.round(c.nciv)}/${Math.round(c.nmil)}</b></div><div class="o"><small>师</small><b>${c.dv || 0}</b></div>${c.nuk ? `<div class="o"><small>核弹</small><b>${c.nuk}</b></div>` : ''}${c.sur > .05 && enemies(c.i).length ? `<div><small>崩溃</small><b class="bad">${Math.round(c.sur * 100)}%</b></div>` : ''}</div>
-  <div class="time"><span class="d">${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}</span>${btn('pause', S.speed ? '暂停' : '继续', 'p ' + (S.speed ? '' : 'pri'))}${[1, 2, 3, 4].map(i => btn('speed:' + i, i + '×'.replace('×', ''), 's ' + (S.speed === i ? 'on' : ''))).join('')}<span class="fast">${btn('cyc', '速' + (S.speed || S.last), 'm')}</span></div>`);
+  <div class="time"><span class="d">${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}</span>${btn('pause', S.speed ? '暂停' : '继续', 'p ' + (S.speed ? '' : 'pri'))}${[1, 2, 3, 4].map(i => btn('speed:' + i, i + '×'.replace('×', ''), 's ' + (S.speed === i ? 'on' : ''))).join('')}<span class="fast">${btn('cyc', '速' + (S.speed || S.last), 'm')}</span>${fsBtn()}</div>`);
   const W_ = enemies(c.i).length; for (const b of document.querySelectorAll('#rail button')) { const k = b.dataset.do.split(':')[1]; b.classList.toggle('on', S.panel === k); b.classList.toggle('al', (k === 'foc' && !c.foc) || (k === 'tech' && !Object.keys(c.rs).length) || (k === 'war' && W_ > 0)); }
   const g = clickGain(c), n = sel.a.size; put($('#dock'), n ? `<div class="selbar"><b>${n} 个军团</b>${[[0, '手动'], [1, '防守'], [2, '进攻']].map(([k, t]) => btn('auto:' + k, t, [...sel.a].every(i => G.A.find(a => a.id === i)?.auto === k) ? 'on' : '')).join('')}${btn('halt', '停下')}${btn('desel', '取消')}</div>` : `${btn('prod', `生产<small>+${g.$.toFixed(1)} 资金 +${g.eq.toFixed(1)} 装备</small>`, 'prod pri')}${W_ ? btn('fire', '点击炮击' + (S.fire ? '：开' : '：关'), 't ' + (S.fire ? 'on' : '')) : ''}${btn('boxsel', '框选', 't ' + (S.box ? 'on' : ''))}`);
-  put($('#modes'), [['pol', '政治'], ['fac', '阵营'], ['rel', '关系'], ['ideo', '政体'], ['ind', '工业'], ['ter', '地形']].map(m => btn('mode:' + m[0], m[1], mode === m[0] ? 'on' : '')).join('')); drawPanel(); drawCard(); document.body.dataset.sheet = S.panel || !$('#card').hidden ? 1 : 0;
+  put($('#modes'), [['pol', '政治'], ['fac', '阵营'], ['rel', '关系'], ['ideo', '政体'], ['ind', '工业'], ['ter', '地形']].map(m => btn('mode:' + m[0], m[1], mode === m[0] ? 'on' : '')).join('')); drawPanel(); drawCard(); document.body.dataset.panel = S.panel ? 1 : 0; document.body.dataset.sheet = S.panel || !$('#card').hidden ? 1 : 0;
 }
 const RAIL = [['foc', '国策'], ['army', '军队'], ['tech', '科技'], ['gov', '内政'], ['dip', '外交'], ['war', '战争'], ['log', '战报'], ['sys', '系统']];
 function drawRail() { put($('#rail'), RAIL.map(r => btn('panel:' + r[0], r[1])).join('')); }
@@ -3007,7 +3034,7 @@ function drawTree(cent) {
 function modal(m) { S.mq.push(m); if (S.mq.length === 1) showM(); }
 function showM() { const m = S.mq[0], el = $('#modal'); if (!m) { el.hidden = true; if (S.resume) { const s = S.resume; S.resume = 0; if (!S.panel || S.panel !== 'foc') setSpeed(s); } return; } if (S.speed) { S.resume = S.speed; setSpeed(0); } el.hidden = false; el.innerHTML = `<div class="mb" role="dialog" aria-modal="true"><h2>${m.title}</h2><div>${m.body}</div><div class="op">${m.opt.map((o, i) => `<button data-do="mo:${i}" class="${i ? '' : 'pri'}">${o[0]}${o[2] ? `<small>${o[2]}</small>` : ''}</button>`).join('')}</div></div>`; el.querySelector('.op button')?.focus({preventScroll: true}); }
 function closeM(i) { const m = S.mq[0], f = m && m.opt[i][1]; S.mq.shift(); if (f) f(); showM(); refresh(true); }
-function toast(s, r, lv, mine) { const b = document.createElement('button'); b.className = `to l${lv} ${mine ? 'me' : ''}`; b.textContent = s; b.dataset.do = 'goR:' + (r || 0); const box = $('#toasts'); box.append(b); while (box.children.length > (VW < 760 ? 2 : 4)) box.firstChild.remove(); setTimeout(() => b.remove(), 5200); }
+function toast(s, r, lv, mine) { const b = document.createElement('button'); b.className = `to l${lv} ${mine ? 'me' : ''}`; b.textContent = s; b.dataset.do = 'goR:' + (r || 0); const box = $('#toasts'); box.append(b); while (box.children.length > (VH < 520 ? 1 : VW < 760 ? 2 : 4)) box.firstChild.remove(); setTimeout(() => b.remove(), 5200); }
 hooks.news = n => { if (S.screen === 'game' && (n.me ? n.lv > 0 : n.lv > 1)) toast(n.s, n.r, n.lv, n.me); };
 hooks.map = () => { palKey = ''; S.dirtyL = 1; for (const k in _trees) delete _trees[k]; }; hooks.war = () => { palKey = ''; }; hooks.focus = F => { toast(`国策「${F.name}」完成`, 0, 1, 1); }; hooks.tech = k => toast(`${TECH.find(t => t[0] === k)[1]}升至 ${me().tech[k]} 级`, 0, 1, 1); hooks.army = a => toast(`${a.name}编成，部署在首都`, regAt(a.x, a.y), 1, 1); hooks.built = b => toast(`${cname(b.r)}的${COST[b.k].n}完工`, b.r, 1, 1);
 hooks.boom = ({r}) => fx.push({k: 'boom', x: W.R[r].x, y: W.R[r].y, r: 16, t: performance.now(), d: 600}); hooks.nuke = ({r}) => fx.push({k: 'boom', x: W.R[r].x, y: W.R[r].y, r: 60, t: performance.now(), d: 2200});
@@ -3022,6 +3049,7 @@ function askPeace(e) { const c = me(), E = C(e), adv = (E.sur || 0) - (c.sur || 
 // ---------------------------- 操作 ----------------------------
 const setSpeed = s => { S.speed = s; if (s) S.last = s; acc = 0; };
 const DO = {
+  full: () => { if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else goFull(); },
   era: k => showTitle(+k), pickC: t => { S.pickT = t; const R = W.R[C(T(t)).cap]; if (R) fly(R.x, R.y + (VW < 760 ? 60 : 40), Math.max(cam.z, .9)); drawTitle(); }, start, pause: () => setSpeed(S.speed ? 0 : S.last), speed: i => setSpeed(+i), cyc: () => setSpeed((S.speed || S.last) % 4 + 1),
   panel: k => { if (k === 'foc') return openTree(); S.panel = S.panel === k ? null : k; if (S.panel && VW < 760) sel.r = 0; $('#pb').scrollTop = 0; palKey = ''; }, closeT: closeTree, foc: id => { S.focSel = id; drawTree(); }, focgo: () => { const F = focusTree(me())[S.focSel]; if (canFocus(me(), F)) { me().foc = {id: F.id, left: F.days}; drawTree(); } }, focx: () => { me().foc = null; drawTree(); },
   mode: m => { mode = m; palKey = ''; }, prod: (_, e) => { const c = me(), g = produce(c), r = $('.prod').getBoundingClientRect(); fx.push({k: 'txt', sx: r.left + r.width * (.2 + rnd() * .6), sy: r.top - 4, txt: '+' + g.$.toFixed(1), t: performance.now(), d: 800}); }, fire: () => S.fire = !S.fire, boxsel: () => S.box = !S.box,
@@ -3030,7 +3058,7 @@ const DO = {
   dow: i => { declare(G.me, +i); if (!S.speed) toast('已宣战。点“继续”让时间走起来', 0, 1, 1); }, peace: i => askPeace(+i), rel: i => { me().pp -= 25; addRel(G.me, +i, 15); }, aid: i => { me().$ -= 120; C(i).$ += 120; C(i).eq += 60; addRel(G.me, +i, 18); }, guar: i => me().guar.push(+i), nap: i => { if (relation(G.me, +i) + rnd() * 30 > 0) { me().nap[i] = C(i).nap[G.me] = G.day + 730; toast(`与${C(i).short}签订互不侵犯条约`, 0, 1, 1); } else toast(`${C(i).short}拒绝了条约`, 0, 1, 1); },
   inv: i => { const c = me(); if (!c.fac) DO.mkfac(); if (!invite(G.me, +i)) toast(`${C(i).short}不想结盟。先改善关系`, 0, 1, 1); }, mkfac: () => { const c = me(), n = c.short + '同盟'; G.fac[n] = {name: n, lead: c.i}; c.fac = n; for (const p of puppets(c.i)) C(p).fac = n; relink(); palKey = ''; }, leave: () => leaveFac(G.me), indep: () => one(G.me, 'indep'), vas: i => { if (demandOK(G.me, +i)) makePuppet(+i, G.me); else { addRel(G.me, +i, -25); toast(`${C(i).short}断然拒绝臣服`, 0, 1, 1); } }, annex: i => { if (me().pp >= 100) { me().pp -= 100; absorb(+i, G.me); } }, free: i => liberate(+i, G.me), switch: i => { setPlayer(+i); enterGame(); }, joinw: a => { const [x, y] = a.split(':').map(Number); if (ally(G.me, y)) leaveFac(G.me); callToArms(G.me, y); news(`${me().short}加入对${C(y).short}的战争`, C(y).cap, 2, [G.me]); },
   bomb: () => { const q = bomb(G.me, sel.r); if (q === 2) toast('机群被拦截，损失一个联队', 0, 1, 1); }, nuke: () => nuke(G.me, sel.r), closeR: () => { sel.r = 0; palKey = ''; }, goC: i => { const R = W.R[C(i).cap]; if (R) { sel.r = R.id; palKey = ''; if (VW < 760) S.panel = null; fly(R.x, R.y); } }, goR: r => { if (+r) { const R = W.R[r]; sel.r = +r; palKey = ''; fly(R.x, R.y); } }, goA: i => { const a = G.A.find(a => a.id === +i); if (a) { sel.a = new Set([a.id]); fly(a.x, a.y, Math.max(cam.z, 2)); } },
-  mo: i => closeM(+i), save: () => save(1), load: () => load(), quit: () => { save(); showTitle(G.era); }, export: async () => { const s = await saveText(); try { await navigator.clipboard.writeText(s); toast('存档文本已复制', 0, 1, 1); } catch (e) { modal({title: '存档文本', body: `<textarea readonly rows="6" style="width:100%">${s}</textarea>`, opt: [['好']]}); } }, import: () => modal({title: '粘贴存档', body: '<textarea id="imp" rows="6" style="width:100%" aria-label="存档文本"></textarea>', opt: [['读取', () => { const s = $('#imp').value.trim(); loadText(s).catch(() => toast('这段文本不是有效存档', 0, 2, 1)); }], ['取消']]})
+  mo: i => closeM(+i), save: () => save(1), load: () => { if (touch()) goFull(); load(); }, quit: () => { save(); showTitle(G.era); }, export: async () => { const s = await saveText(); try { await navigator.clipboard.writeText(s); toast('存档文本已复制', 0, 1, 1); } catch (e) { modal({title: '存档文本', body: `<textarea readonly rows="6" style="width:100%">${s}</textarea>`, opt: [['好']]}); } }, import: () => modal({title: '粘贴存档', body: '<textarea id="imp" rows="6" style="width:100%" aria-label="存档文本"></textarea>', opt: [['读取', () => { const s = $('#imp').value.trim(); loadText(s).catch(() => toast('这段文本不是有效存档', 0, 2, 1)); }], ['取消']]})
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b || b.disabled) return; const s = b.dataset.do, i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i); DO[k](i < 0 ? '' : s.slice(i + 1), e); needDraw = true; if (S.screen === 'game') refresh(true); });
 document.addEventListener('change', e => { const k = e.target.dataset?.ch; if (k === 'chaos') S.opt.chaos = +e.target.value; if (k === 'chaosG') G.opt.chaos = +e.target.value; });
