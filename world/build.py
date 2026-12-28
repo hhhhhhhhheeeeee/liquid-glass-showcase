@@ -8,4 +8,4 @@ ec = '// earcut (ISC, Mapbox)\nconst earcut=(()=>{const module={exports:{}};\n' 
 js = '\n'.join([ec] + [rd(src/f) for f in ('data-countries.js','focus-1918.js','focus-1939.js','focus-2025.js','data-common.js','sim.js','render.js','ui.js')])
 html = rd(src/'shell.html')
 for k, v in (('/*CSS*/', rd(src/'style.css')), ('/*MAP*/', rd(work/'map.json').replace('</', '<\\/')), ('/*DATA*/', data), ('/*JS*/', js.replace('</script', '<\\/script'))): html = html.replace(k, v, 1)
-out = here / 'war-eras.html'; out.write_text(html, encoding='utf8'); print(out, round(out.stat().st_size / 1e6, 2), 'MB')
+out = here / 'index.html'; out.write_text(html, encoding='utf8'); print(out, round(out.stat().st_size / 1e6, 2), 'MB')
