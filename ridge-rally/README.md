@@ -5,11 +5,10 @@ three.js + TypeScript + WebGL2，车辆物理自研，所有模型是真实网�
 
 ## 直接玩
 
-`play/` 是构建好的成品，任何静态服务器都能托管，可以放在子目录：
+构建好的成品在仓库根目录的 `car/`，随网站发布在 `/car/`。任何静态服务器都能托管，可以放在子目录。本地试玩：
 
 ```
-cd ridge-rally
-npx vite preview        # 打开终端里显示的地址，加上 /ridge-rally.html
+python3 -m http.server 8000   # 在仓库根目录运行，打开 http://127.0.0.1:8000/car/
 ```
 
 不能双击 HTML 直接打开：浏览器不允许 `file://` 页面加载模型和贴图。
@@ -23,7 +22,7 @@ npm install
 npm run dev             # 开发服务器 http://127.0.0.1:5199/ridge-rally.html
 npm run check           # 类型检查
 npm run test:drive      # 无画面的驾驶物理测试
-npm run build           # 输出到 play/
+npm run build           # 输出到仓库根目录的 car/
 ```
 
 地址后可加 `?q=0` 到 `?q=3` 指定画质（低、中、高、极致）。
