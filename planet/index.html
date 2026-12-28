@@ -442,7 +442,7 @@ const hk=p=>!region||!ear||dist(p,ear.p)<ear.r?1:0,news=t=>{if(simT-newsT>4){new
 const shipCol=s=>s.rb?[1.9,.95,.25]:FAC[s.sy].c,facW=i=>FS[i]?FS[i].w:[],capOf=i=>home&&!home.dead&&home.sy===i?home:facW(i).reduce((a,b)=>!a||b.pop>a.pop?b:a,null);
 function newCraft(cls,fac,p,sq,name){const C=CL[cls],c={craft:true,type:'craft',id:++uid,cls,sy:fac,name:name||FAC[fac].n+C.n,p:p.slice(),v:[0,0,0],d:rdir(),r:C.r,hp:C.hp,mhp:C.hp,tough:1,shOn:false,shield:0,dys:0,pop:0,gm:0,ai:{},fuse:null,flat:0,dead:false,scars:[],rb:!!sq.rb,cd:rnd(1),ph:rnd(TAU),ax:norm(add([0,1,0],rdir(),.55)),k:rnd(1,1.35),slot:0,sq,tr:[],foe:null,fT:rnd(.3),info:fac===MERCH?'中立商队，停靠时替星球补满护盾':fac===PIRATE?'见谁抢谁的第三方':fac===ARK?'古老的中立巨舰，只压制最强的势力':''};sq.m.push(c);crafts.push(c);sq.m.sort((a,b)=>b.cls-a.cls);sq.m.forEach((m,i)=>m.slot=i);return c;}
 function newSquad(kind,fac,at,p,list){const q={kind,fac,m:[],at,tgt:null,mode:'hold',t:0,wp:null,near:[],nT:0};squads.push(q);for(const c of list)newCraft(c,fac,add(p,rdir(),2.4),q,c===3?'巡天者方舟':'');return q;}
-function warInit(){crafts=[];squads=[];routes=[];colT=FAC.map(()=>rnd(22,60));civT=rnd(32,46);civQ=[];ramT=rnd(80,115);engT=0;FS=FAC.slice(0,6).map((f,i)=>({i,foe:-1,foeT:rnd(3,12),gr:new Array(9).fill(0),shot:rnd(4,12),raid:rnd(12,34),build:rnd(8,14),w:[],out:true,n0:0,civ:null}));wT=0;wLas=rnd(8,14);wRail=rnd(60,90);pirT=rnd(18,28);arkT=rnd(26,36);newsT=-9;united=-1;atk=-1;if(!region)return;warList();
+function warInit(){crafts=[];squads=[];routes=[];civT=rnd(32,46);civQ=[];ramT=rnd(80,115);engT=0;FS=FAC.slice(0,6).map((f,i)=>({i,foe:-1,foeT:rnd(3,12),gr:new Array(9).fill(0),shot:rnd(4,12),raid:rnd(12,34),build:rnd(8,14),w:[],out:true,n0:0,civ:null}));wT=0;wLas=rnd(8,14);wRail=rnd(60,90);pirT=rnd(18,28);arkT=rnd(26,36);newsT=-9;united=-1;atk=-1;if(!region)return;warList();
   for(const F of FS){F.out=!F.w.length;F.n0=F.w.length;if(F.out)continue;const c=capOf(F.i);newSquad('guard',F.i,c,add(c.p,rdir(),c.r*2.4),[0,0,0]);newSquad('strike',F.i,c,add(c.p,rdir(),c.r*3),[1,0,0,0,0]);}
   if(FS.filter(F=>!F.out).length>1){spawnTrade();spawnTrade();const a=rnd(TAU);newSquad('ark',ARK,null,[Math.cos(a)*225,rnd(20,50),Math.sin(a)*225],[3]);}}
 function warList(){for(const F of FS)F.w=bodies.filter(b=>b.sy===F.i&&isWorld(b)&&!b.dead&&!b.flat&&b.pop>0);}
@@ -584,8 +584,8 @@ function civStep(h){if(aiOn&&(civT-=h)<=0){if(!civQ.length)civQ=[0,1,2,3,4,5].so
 const rbs=(a,b)=>a.concat(b);
 
 /* ================= 殖民路线 =================
-   先开路线，民型殖民船才会运移民过去；军型护卫舰护航。落地后无人星球归入本势力 */
-let routes=[],colT=[];const settlable=b=>!!b&&isWorld(b)&&!b.dead&&!b.flat&&b.fuse===null&&b.pop<=0&&b.temp<1500,colCap=b=>3e8*b.r*b.r,isMil=s=>!!CL[s.cls].mil,typeN=s=>isMil(s)?'军型':'民型';
+   只有玩家能开路线，AI 势力不会殖民。先开路线，民型殖民船才会运移民过去；军型护卫舰护航。落地后无人星球归入本势力 */
+let routes=[];const settlable=b=>!!b&&isWorld(b)&&!b.dead&&!b.flat&&b.fuse===null&&b.pop<=0&&b.temp<1500,colCap=b=>3e8*b.r*b.r,isMil=s=>!!CL[s.cls].mil,typeN=s=>isMil(s)?'军型':'民型';
 function colFrom(fac,T){return facW(fac).filter(b=>b!==T&&b.fuse===null).sort((a,b)=>dist(a.p,T.p)-(a.dome?0:20)-dist(b.p,T.p)+(b.dome?0:20))[0]||null;}
 function openRoute(fac,T,mine,from){if(!region||fac<0||fac>5)return null;const old=routes.find(r=>r.fac===fac&&r.to===T);if(old){if(mine)old.mine=true;return old;}if(!settlable(T))return null;const a=from&&from.sy===fac&&from.pop>0?from:colFrom(fac,T);if(!a)return null;const r={fac,from:a,to:T,mine:!!mine,cd:0,n:0,q:null};routes.push(r);if(mine)say(`殖民路线开启：${a.name}到${T.name}`);else if(T.sy!==fac||hk(T.p))news(`${FAC[fac].n}开启殖民路线，目标${T.name}`);return r;}
 const closeRoute=r=>{const i=routes.indexOf(r);if(i>=0)routes.splice(i,1);};
@@ -595,8 +595,7 @@ function routeStep(h){for(const b of bodies)if(b.dome&&b.pop>0&&b.fuse===null)b.
   for(const r of routes.slice()){const T=r.to;if(T.dead||T.flat||T.pop>0&&T.sy!==r.fac){if(r.mine)say(T.dead||T.flat?`${T.name}已毁灭，殖民路线中断`:`${T.name}被${FAC[T.sy].n}抢先殖民`);closeRoute(r);continue;}if(r.from.dead||r.from.flat||r.from.pop<=0||r.from.sy!==r.fac){r.from=colFrom(r.fac,T);if(!r.from){closeRoute(r);continue;}}
     if(r.n>=6){if(r.mine)say(`${T.name}已经自给自足，路线完成`);closeRoute(r);continue;}
     if(r.q&&!r.q.m.some(c=>!c.dead&&c.cls===4)){if(r.lost!==r.q&&!r.q.done&&r.mine)say(`前往${T.name}的船队遇袭沉没，下一批正在集结`);r.lost=r.q;r.q=null;r.cd=Math.max(r.cd,8);}
-    if(!r.q&&(r.cd-=h)<=0){const a=r.from,q=newSquad('colony',r.fac,a,add(a.p,rdir(),a.r*1.6),r.mine?[4,4,0,0]:[4,0]);q.route=r;q.tgt=T;q.mode='go';r.q=q;r.cd=r.mine?14:26;}}
-  if(!aiOn)return;for(const F of FS){if(!F.w.length||F.civ)continue;if((colT[F.i]-=h)>0)continue;colT[F.i]=rnd(45,80);if(routes.filter(r=>!r.mine).length>=3||routes.some(r=>r.fac===F.i))continue;const c=capOf(F.i),T=bodies.filter(b=>settlable(b)&&b!==home&&b.hp>25&&!b.mig&&!b.ram).map(b=>[b,dist(b.p,c.p)+(b.gs===F.i?0:260)]).sort((a,b)=>a[1]-b[1])[0];if(T)openRoute(F.i,T[0]);}}
+    if(!r.q&&(r.cd-=h)<=0){const a=r.from,q=newSquad('colony',r.fac,a,add(a.p,rdir(),a.r*1.6),r.mine?[4,4,0,0]:[4,0]);q.route=r;q.tgt=T;q.mode='go';r.q=q;r.cd=r.mine?14:26;}}}
 function colonyStep(q,L){const r=q.route,live=r&&routes.includes(r);if(!live){if(!q.back){q.back=true;q.tgt=capOf(q.fac);q.mode='go';}if(!q.tgt||q.tgt.dead||q.tgt.flat){q.tgt=capOf(q.fac);if(!q.tgt){for(const c of q.m)c.dead=true;return;}}if(dist(L.p,q.tgt.p)<q.tgt.r*3+3)disband(q);return;}
   q.tgt=r.to;q.mode='go';if(!q.m.some(c=>c.cls===4)){disband(q);return;}const T=r.to;if(settlable(T)||T.pop>0)for(const c of q.m)if(c.cls===4&&dist(c.p,T.p)<T.r*3+3){settle(T,q.fac,r.mine);r.n++;c.dead=true;q.done=true;}}
 /* 船队解散：护卫舰归队 */
