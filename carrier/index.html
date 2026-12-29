@@ -94,12 +94,14 @@ body.def #arms button[aria-pressed=true]{background:none;box-shadow:none;color:#
 #yard{position:fixed;z-index:6;left:calc(var(--sl) + 12px);top:calc(var(--st) + 64px);bottom:calc(var(--sb) + 14px);width:min(344px,calc(100vw - 24px));display:none;flex-direction:column;background:rgba(11,16,21,.82)}
 body.yard #yard{display:flex}body.yard #ppi,body.yard #log,body.yard #dock,body.yard #threats,body.yard #banner{display:none}
 #yard header{display:flex;align-items:center;justify-content:space-between;padding:7px 6px 5px 14px}#yard header b{font-size:15px;font-weight:600}#yard header button{height:36px;min-width:52px;border-radius:6px;color:var(--dim)}#yard header button:hover{color:#fff;background:var(--pane2)}
+#yEsc{display:flex;align-items:center;gap:2px;margin-left:auto;margin-right:6px;color:var(--dim);font-size:12.5px}#yEsc button{min-width:34px!important;height:32px!important;font:500 13px var(--num)}#yEsc button:disabled{opacity:.3}#yEsc button[aria-pressed=true]{background:var(--pane2);color:#fff}
 #yList{flex:1 1 auto;min-height:110px;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(190,210,222,.25) transparent}
 #yList h3{font-size:12px;font-weight:500;color:var(--dim);padding:10px 4px 4px}
 #yList div{display:flex;flex-wrap:wrap;gap:4px}
 #yList button{height:36px;padding:0 10px;border-radius:6px;background:rgba(190,210,222,.06);color:#c9d3d9}#yList button:hover{background:var(--pane2)}
 #yList button[aria-pressed=true]{background:var(--pane2);color:#fff;box-shadow:inset 0 -2px 0 var(--hot)}
 #yList small{font:500 11.5px var(--num);color:var(--dim);margin-left:5px}
+#yInfo dd small{font:500 11.5px var(--num);color:var(--dim);margin:0 3px}
 #yInfo{flex:0 0 auto;border-top:1px solid var(--line);padding:11px 14px 13px}
 #yInfo h2{font-size:18px;font-weight:600;line-height:1.25}#yInfo h2 small{font:500 14px var(--num);color:var(--dim);margin-left:4px}
 #yInfo p{color:var(--dim);margin:1px 0 8px}#yInfo em{font-style:normal;color:var(--ok)}#yInfo em.w{color:var(--amber)}
@@ -156,7 +158,7 @@ body.yard #yard{display:flex}body.yard #ppi,body.yard #log,body.yard #dock,body.
   </div>
   <div id="stat" class="pane" role="status">
     <div id="sHp"><i>航母完整度</i><b>100<small>%</small></b><span id="hpbar"><s></s></span></div>
-    <div id="sSh"><i>存活舰艇</i><b>4<small>/ 4</small></b></div>
+    <div id="sSh"><i>存活舰艇</i><b>7<small>/ 7</small></b></div>
     <div id="sIr"><i>实时拦截率</i><b>—</b></div>
     <div id="sAm"><i>垂发余弹</i><b>112</b></div>
   </div>
@@ -180,7 +182,7 @@ body.yard #yard{display:flex}body.yard #ppi,body.yard #log,body.yard #dock,body.
 <div id="banner"><b></b><span></span></div>
 <canvas id="ppi" aria-hidden="true"></canvas>
 
-<section id="yard" class="pane" aria-label="选舰"><header><b>选舰</b><button id="yClose">完成</button></header><div id="yList"></div><div id="yInfo"></div></section>
+<section id="yard" class="pane" aria-label="选舰"><header><b>选舰</b><span id="yEsc">护航<button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button></span><button id="yClose">完成</button></header><div id="yList"></div><div id="yInfo"></div></section>
 
 <footer id="dock">
   <div id="hint"></div>
@@ -240,7 +242,7 @@ const HEAD=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DShadow;
 layout(std140) uniform F{mat4 VP;mat4 IVP;mat4 SVP;
 vec4 cam,tm,res,sun,sunC,zen,hor,glo,deep,amb,wnd,cl,cr,cu,mx;
-vec4 L[32];vec4 R[8];vec4 S[8];};
+vec4 L[32];vec4 R[8];vec4 S[16];};
 `;
 const G_SKY=`
 uniform sampler2D uNoi;
@@ -298,7 +300,7 @@ void main(){vec2 w=p.xz+vec2(tm.z,0);vec3 V=cam.xyz-p;float D=length(V);V/=D;flo
  float nr=smoothstep(900.,120.,D);vec2 gs=g*mix(.9,.55,far)+a*mix(1.05,.62,nr)+b*mix(1.1,.75,nr)+c*.42*(1.-far)+e*1.05;
  /* 舰艇尾迹 */
  float fo=0.,slick=0.;vec4 nz=texture(uNoi,w*.0135);vec4 nf=texture(uNoi,w*.051+a*.12);
- for(int i=0;i<4;i++){vec4 s=S[i*2],u=S[i*2+1];if(s.w<.01)continue;vec2 d=p.xz-s.xy;float lx=dot(d,u.yz),lz=dot(d,vec2(-u.z,u.y));float q=s.z-lx,z=abs(lz),Ln=s.z*2.;
+ for(int i=0;i<8;i++){vec4 s=S[i*2],u=S[i*2+1];if(s.w<.01)continue;vec2 d=p.xz-s.xy;float lx=dot(d,u.yz),lz=dot(d,vec2(-u.z,u.y));float q=s.z-lx,z=abs(lz),Ln=s.z*2.;
   if(q<-14.||q>Ln*9.)continue;float bm=u.x*smoothstep(-6.,Ln*.42,q)*(1.-.12*smoothstep(Ln*.7,Ln,q));
   float n=nf.r*.6+nz.g*.4;
   float hug=exp(-max(z-bm,0.)/(1.6+q*.012))*step(q,Ln+4.)*(.4+.8*exp(-q/(Ln*.22)));
@@ -467,7 +469,7 @@ class Mesh{
 }
 const GRAY=[.30,.335,.36],GRAY2=[.25,.28,.305],DARK=[.055,.06,.066],DECK=[.9,.92,.95],WHITE=[.62,.64,.64],WARM=[1,.62,.28],WIN=[.35,.75,.62],HULLC={us:[.27,.305,.33],cn:[.37,.405,.43],jp:[.235,.255,.27],uk:[.33,.37,.4],fr:[.33,.36,.375],in:[.35,.385,.41]};
 /* 甲板贴图图集：航母、驱逐舰、护卫舰、舷号 */
-const AT={W:4096,H:1560,cv:[{x:0,y:0,w:4096,h:900,X:172,Z:44}],dd:{x:0,y:910,w:2800,h:420,X:80,Z:12},ff:{x:0,y:1340,w:1400,h:210,X:80,Z:12},num:[{x:2820,y:910,w:256,h:100}]};
+const AT={W:4096,H:1640,cv:[{x:0,y:0,w:4096,h:900,X:172,Z:44}],esc:[0,1,2,3,4,5].map(i=>({x:i%2*2048,y:910+(i>>1)*200,w:2048,h:190,X:98,Z:12.5})),num:[...Array(16)].map((_,i)=>({x:i*256,y:1520,w:256,h:100}))};
 const uvOf=(r,s=1)=>(x,z)=>[(r.x+(x/s+r.X)/(2*r.X)*r.w)/AT.W,(r.y+(z/s+r.Z)/(2*r.Z)*r.h)/AT.H];
 let ATC=null;const ATS=COARSE?.5:1;
 function atlas(){if(!ATC){ATC=document.createElement('canvas');ATC.width=AT.W*ATS;ATC.height=AT.H*ATS;const g=ATC.getContext('2d');g.setTransform(ATS,0,0,ATS,0,0);g.fillStyle='#5b6167';g.fillRect(0,0,AT.W,AT.H)}return ATC}
@@ -727,42 +729,110 @@ function islNum(m,C,cell){const r=AT.num[cell],w=ISW[C.isl]*(C.isl=='cav'&&C.L<2
   for(const x0 of xs)for(const k of[1,-1]){const x=x0+(k>0?-4:-3),z=C.iz+k*w,y=C.top+(C.top<16?1.4:1.8),h=5,l=6.5,u=t=>(r.x+4+(k>0?t:1-t)*(r.w-8))/AT.W,a=[x-l,y+h,z],b=[x-l,y,z],d=[x+l,y,z],e=[x+l,y+h,z],T0=(r.y+3)/AT.H,T1=(r.y+r.h-3)/AT.H;for(const[p,q,t]of[[a,0,T0],[b,0,T1],[d,1,T1],[a,0,T0],[d,1,T1],[e,1,T0]])m.v.push(...p,0,0,k,u(q),t,...c,0)}}
 const ISW={nim:4.3,ford:4.5,fuj:4.5,lia:5.75,sdg:5.25,vik:4.75,vkr:5,qe:5,cdg:4.5,cav:4,two:4.5,izu:4.25,lhd:4.5,t75:4.75,jc:4,mst:4,sml:3.5};
 const HULLS=[];for(const nat in NAV)for(const h of NAV[nat].cv)HULLS.push({nat,cls:h[0],n:h[1],no:h[2],st:h[3]||'现役',id:nat+':'+(h[2]||h[1])});
-function paintEscorts(){
-  const esc=(r,num)=>paintIn(r,(g,ln)=>{g.fillStyle='#54595f';g.fillRect(-80,-12,160,24);grime(g,80,12,130);
-    const vls=(x,z,nx,nz)=>{g.fillStyle='#3a3f44';g.fillRect(x-nx*.75-.5,z-nz*.75-.5,nx*1.5+1,nz*1.5+1);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){g.fillStyle='#7b8389';g.fillRect(x-nx*.75+i*1.5+.14,z-nz*.75+j*1.5+.14,1.22,1.22)}};
-    vls(37,0,8,8);vls(-19,0,4,8);
-    g.strokeStyle='#dfe3e2';g.lineWidth=.45;g.beginPath();g.arc(-63,0,6,0,TAU);g.stroke();ln(-76,0,-50,0,.35,'#dfe3e2');ln(-63,-7.5,-63,7.5,.35,'#dfe3e2');g.strokeRect(-75.4,-7.6,25,15.2);
-    g.fillStyle='rgba(226,231,231,.85)';g.font='700 4.2px Arial';g.textAlign='center';g.fillText(num,-71,6.4)});
-  esc(AT.dd,'173');esc(AT.ff,'538')}
+/* ============================================================
+   护航舰
+   ============================================================ */
+/* 近防炮外形：模型名与俯仰轴高度 */
+const GV={phx:['phx',4.4],goal:['goal',4.4],h1130:['h11',4.2],h1030:['h11',4.2],h730:['h11',4.2],ak630:['ak',2.6],kortik:['kor',3.8],dardo:['twin',3],gok:['twin',3],c20:['c20',3]};
+function gunModels(){
+  const B=(k,f,g)=>{const a=new Mesh();f(a);MODEL['b_'+k]=a;const b=new Mesh();g(b);MODEL['g_'+k]=b},brl=(m,n,r,x0,x1,y,z,w=.1)=>{for(let i=0;i<n;i++){const a=i/n*TAU;m.cyl([x0,y+Math.sin(a)*r,z+Math.cos(a)*r],[x1,y+Math.sin(a)*r,z+Math.cos(a)*r],w,w*.9,4,DARK)}};
+  const ped=(m,r=2)=>m.cyl([0,0,0],[0,1.4,0],r,r*.92,12,GRAY2);
+  B('phx',m=>{ped(m);m.box(-.3,1.4,0,2.8,2.6,3.4,GRAY,{tx:.8});for(const k of[1,-1])m.box(0,3.4,1.5*k,1.8,2.4,.5,GRAY)},m=>{m.cyl([-.2,.4,0],[-.2,3.6,0],1.25,1.25,14,WHITE);m.dome(-.2,3.6,0,1.25,1.2,WHITE);m.box(.2,-.9,0,3.4,1.5,1.7,GRAY2);m.cyl([-1.8,-.4,0],[-1.8,1,0],.7,.7,8,GRAY2);brl(m,6,.3,1.6,5.4,-.2,0);m.cyl([4.6,-.2,0],[4.9,-.2,0],.5,.5,8,DARK);m.box(.6,-1.6,.9,1.6,.6,.5,DARK)});
+  B('goal',m=>{ped(m,2.3);m.box(-.4,1.4,0,4,3.2,3.2,GRAY,{tx:.7})},m=>{m.box(-.4,-.4,0,3.6,2,2.6,GRAY,{tx:.8});brl(m,7,.32,1.5,5.4,0,0,.12);m.cyl([4.4,0,0],[4.7,0,0],.52,.52,8,DARK);m.cyl([-.6,1.6,0],[-.6,2.6,0],.5,.5,8,GRAY2);m.box(-.4,2.6,0,.5,1.7,2.6,WHITE)});
+  B('h11',m=>{ped(m,2.4);m.box(-.6,1.4,0,4.4,2.4,3.8,GRAY,{tx:.78,tz:.86})},m=>{m.box(-.8,-.6,0,4.6,2.5,2.9,GRAY,{tx:.7,tz:.8});m.cyl([-1.4,1.9,0],[-1.4,2.7,0],.55,.55,8,GRAY2);m.dome(-1.4,2.7,0,1.05,1.6,WHITE);m.box(.2,1.9,-1,.9,.9,.8,DARK);brl(m,11,.38,1.4,5.8,.1,0,.085);m.cyl([4.9,.1,0],[5.2,.1,0],.56,.56,10,DARK);m.cyl([1,.1,0],[2.4,.1,0],.66,.56,10,GRAY2)});
+  B('ak',m=>{m.cyl([0,0,0],[0,.6,0],2,1.9,12,GRAY2);m.cyl([0,.6,0],[0,2.4,0],1.75,1.2,14,GRAY);m.dome(0,2.4,0,1.2,.7,GRAY)},m=>{m.cyl([.6,0,0],[3.6,0,0],.42,.36,8,GRAY2);brl(m,6,.2,3.4,4.6,0,0,.08)});
+  B('kor',m=>{ped(m,2);m.box(0,1.4,0,2.4,3,2,GRAY,{tx:.8});m.cyl([0,4.4,0],[0,5.4,0],.3,.3,6,GRAY2);m.dome(0,5.3,0,1,1,WHITE)},m=>{for(const k of[1,-1]){m.box(.2,-.9,1.7*k,3,1.4,1,GRAY2);brl(m,6,.24,1.7,5,-.2,1.7*k,.08);for(let i=0;i<4;i++)m.cyl([-1.4,.8+(i>>1)*.5,(1.5+(i&1)*.5)*k],[1.6,.8+(i>>1)*.5,(1.5+(i&1)*.5)*k],.22,.22,6,GRAY)}});
+  B('twin',m=>{ped(m,2);m.box(-.3,1.4,0,4.2,2.6,3.6,GRAY,{tx:.55,tz:.7,ox:-.4})},m=>{for(const k of[1,-1])m.cyl([.6,0,.6*k],[6.2,0,.6*k],.13,.1,6,DARK)});
+  B('c20',m=>{m.cyl([0,0,0],[0,1.8,0],1,.7,10,GRAY2);m.box(0,1.8,0,1.6,1.2,2,GRAY,{tx:.7})},m=>{m.box(-.2,-.3,0,1.8,.7,.5,DARK);m.cyl([.6,0,0],[4.4,0,0],.09,.07,5,DARK);m.box(.2,.4,.7,.7,.6,.6,DARK)});
+  B('mg',m=>{m.cyl([0,0,0],[0,.7,0],2.6,2.5,14,GRAY2);m.box(-.4,.7,0,6.2,3.1,4.4,GRAY,{tx:.55,tz:.58,ox:-.7})},m=>{m.cyl([1,0,0],[4,0,0],.42,.34,8,GRAY2);m.cyl([4,0,0],[10.4,0,0],.22,.17,8,GRAY2)});
+  B('mg76',m=>{m.cyl([0,0,0],[0,.5,0],2,1.9,14,GRAY2);m.box(-.3,.5,0,4.6,2.8,3.4,GRAY,{tx:.6,tz:.6,ox:-.5})},m=>{m.cyl([1,0,0],[7.4,0,0],.24,.13,8,GRAY2)});
+}
+
+const ESC={
+burke:{n:'阿利·伯克级 IIA 型',ty:'宙斯盾驱逐舰',L:155,B:10,fb:6.8,t:'9,200 吨',vls:96,ho:[13,29,6.6,18.6],mast:'tri',arr:'spy',fun:[-8,-29.5],hg:-43,vlsAt:[[37,8,4],[-20.5,8,8,1]],tur:[['mg',54,8.2,0],['phx',-41,14.2,0]],ssm:0,hp:430,ch:7},
+burke3:{like:'burke',n:'阿利·伯克级 III 型',t:'9,700 吨',arr:'spy6'},
+tico:{n:'提康德罗加级',ty:'宙斯盾巡洋舰',L:173,B:8.4,fb:7.6,t:'9,800 吨',vls:122,ho:[20,24,8,17],mast:'tico',arr:'tico',fun:[0,-17],hg:-34,vlsAt:[[42,8,8],[-54,8,8]],tur:[['mg',58,8.3,0],['mg',-66,6.6,0],['phx',-7,16.5,8.4],['phx',-7,16.5,-8.4]],hp:450,ch:8},
+t055:{n:'055 型',ty:'万吨级驱逐舰',L:180,B:10.4,fb:7.4,t:'1.2 万余吨',vls:112,ho:[14,32,7.2,18.4],mast:'int',arr:'cn',fun:[-11,-29],hg:-42,vlsAt:[[37,8,8],[-20,8,6,1]],tur:[['mg',53,8.2,0],['h1130',29.5,9.4,0]],lau:[['h10',-38,15.2,0]],hp:480,ch:8},
+d052:{n:'052D 型',ty:'防空驱逐舰',L:157,B:8.8,fb:6.6,t:'7,500 吨',vls:64,ho:[15,26,6.8,18.4],mast:'cn',arr:'cn',fun:[-9],hg:-44,dome:-25,vlsAt:[[38,8,4],[-33,8,4,1]],tur:[['mg',53,8.2,0],['h1130',28,8.9,0]],lau:[['h10',-41,14.4,0]],hp:410,ch:6},
+f054:{n:'054A 型',ty:'导弹护卫舰',L:134,B:8,fb:6.4,t:'4,000 吨',vls:32,ho:[15,26,6.4,18],mast:'pyr',fun:[-16],hg:-43,vlsAt:[[37,8,4]],tur:[['mg76',53,8.2,0],['h730',-34,13.2,6.6],['h730',-34,13.2,-6.6]],ssm:-4,hp:310,ch:4,picket:1},
+t45:{n:'45 型（勇敢级）',ty:'防空驱逐舰',L:152,B:10.6,fb:7,t:'8,500 吨',vls:48,ho:[15,30,7,18.6],mast:'t45',fun:[-14],hg:-41,aft:'slab',vlsAt:[[39,8,6]],tur:[['mg',55,8.2,0],['phx',-4,13.6,8.4],['phx',-4,13.6,-8.4]],hp:420,ch:7},
+t23:{n:'23 型（公爵级）',ty:'反潜护卫舰',L:133,B:8,fb:6.4,t:'4,900 吨',vls:32,ho:[15,24,6.2,17],mast:'pyr',fun:[-14],hg:-40,vlsAt:[[38,8,4]],tur:[['mg',54,8.2,0],['c20',2,13,8.2],['c20',2,13,-8.2]],ssm:32,hp:310,ch:4},
+hor:{n:'地平线级',ty:'防空驱逐舰',L:153,B:10.1,fb:6.8,t:'7,000 吨',vls:48,ho:[14,30,6.8,18.6],mast:'sph',fun:[-12,-30],hg:-44,aft:'slab',vlsAt:[[37,8,6]],tur:[['mg76',52,8.2,4.4],['mg76',52,8.2,-4.4],['mg76',-41,14.2,0]],hp:410,ch:7,picket:0},
+fremm:{n:'FREMM 级',ty:'多用途护卫舰',L:142,B:10,fb:6.8,t:'6,000 吨',vls:32,ho:[15,30,7,18.4],mast:'cone',fun:[-13],hg:-40,vlsAt:[[37,8,4]],tur:[['mg76',53,8.2,0],['c20',-34,14.2,6.8],['c20',-34,14.2,-6.8]],ssm:-2,hp:360,ch:5},
+f100:{n:'F100 型',ty:'宙斯盾护卫舰',L:147,B:9.3,fb:6.6,t:'6,000 吨',vls:48,ho:[14,27,6.6,18.2],mast:'f100',arr:'none',fun:[-7,-29],hg:-42,vlsAt:[[37,8,6]],tur:[['mg',54,8.2,0],['c20',-6,13.4,8.2],['c20',-6,13.4,-8.2]],ssm:-18,hp:390,ch:6},
+kol:{n:'加尔各答级 / 维沙卡帕特南级',ty:'导弹驱逐舰',L:163,B:8.7,fb:6.8,t:'7,500 吨',vls:32,ho:[16,28,6.8,18.4],mast:'mfs',fun:[-3,-24],hg:-42,dome:-33,vlsAt:[[34,8,2],[-31,8,2,1]],tur:[['mg76',54,8.2,0],['ak630',-14,13.4,8.2],['ak630',-14,13.4,-8.2],['ak630',-37,14.2,7],['ak630',-37,14.2,-7]],hp:410,ch:6},
+maya:{n:'摩耶级 / 爱宕级',ty:'宙斯盾驱逐舰',L:170,B:11,fb:7.2,t:'1.03 万吨',vls:96,ho:[14,30,8,18.8],mast:'pyr',arr:'spy',fun:[-10,-29],hg:-43,vlsAt:[[38,8,8],[-20,8,4,1]],tur:[['mg',55,8.2,0],['phx',29.5,10.4,0],['phx',-40,14.8,0]],ssm:-18,hp:460,ch:8},
+aki:{n:'秋月级 / 朝日级',ty:'通用驱逐舰',L:151,B:9.2,fb:6.8,t:'6,800 吨',vls:32,ho:[15,26,7,18.4],mast:'cn',arr:'cn',fun:[-10,-28],hg:-43,vlsAt:[[38,8,4]],tur:[['mg',54,8.2,0],['phx',28,9.4,0],['phx',-40,14.4,0]],ssm:-18,hp:380,ch:5},
+mog:{n:'最上级',ty:'多用途护卫舰',L:133,B:8.2,fb:7,t:'5,500 吨',vls:16,ho:[10,38,8,18.8],mast:'uni',fun:[-22],hg:-42,vlsAt:[[37,8,2]],tur:[['mg',53,8.2,0]],lau:[['ram',-40,15,0]],hp:320,ch:4,picket:1},
+meko:{n:'轻型护卫舰',ty:'导弹护卫舰',L:120,B:7.4,fb:6.4,t:'3,300 至 3,900 吨',vls:16,ho:[15,27,6.6,18],mast:'pyr',fun:[-15],hg:-40,vlsAt:[[37,8,2]],tur:[['mg76',53,8.2,0],['gok',-37,13.8,0]],ssm:-2,hp:290,ch:4},
+cor:{n:'轻型护卫舰',ty:'护卫舰',L:98,B:6.8,fb:6,t:'2,000 至 2,500 吨',vls:0,ho:[13,30,6.6,18],mast:'pyr',fun:[-14],hg:-39,vlsAt:[],tur:[['mg76',52,8.2,0],['c20',-4,13,8],['c20',-4,13,-8]],lau:[['ram',-38,13.8,0]],ssm:-2,hp:240,ch:3,picket:1}};
+for(const k in ESC){const c=ESC[k];if(c.like)ESC[k]={...ESC[c.like],...c,like:0}}
+for(const k in ESC){const e=ESC[k];e.k=k;e.sx=e.L/156;e.sz=e.B/10;e.sy=e.fb/6.8;const p=(x,y,z)=>[x*e.sx,y*e.sy,z*e.sz];e.turR=e.tur.map(t=>[t[0],...p(t[1],t[2],t[3])]);e.lauR=(e.lau||[]).map(t=>[t[0],...p(t[1],t[2],t[3])]);
+  /* 垂发单元的实际坐标：每单元 1.5 米见方 */
+  e.cellR=[];for(const[x,nx,nz,up]of e.vlsAt||[]){const a=Math.min(nx,8),b=nz,y=up?e.fb+6.2*e.sy*(up<1?.12:1):e.fb+1.5*e.sy;for(let i=0;i<a;i++)for(let j=0;j<b;j++)e.cellR.push([x*e.sx+(i-(a-1)/2)*1.5,y,(j-(b-1)/2)*1.5])}}
+
+const escHull=E=>[[-77,-76,6.5,8.8,8.2],[-50,-50,6.5,10,9.7],[-20,-20,6.6,10.2,10],[8,8,6.8,10.2,9.9],[30,30,7.2,10,8.6],[52,50.5,8.3,8,5.3],[66,62,9.4,5,2.3],[78,71,10.6,.5,.15]].map(s=>[s[0]*E.sx,s[1]*E.sx,s[2]*E.sy,s[3]*E.sz,s[4]*E.sz]);
+function buildEscort(E,slot,hc){
+  const m=new Mesh(),X=E.sx,Y=E.sy,Z=E.sz,g=hc,g2=hc.map(v=>v*.82),uv=uvOf(AT.esc[slot]),st=escHull(E);
+  const b=(x,y,z,l,h,w,c=g,o={})=>m.box(x*X,y*Y,z*Z,l*X,h*Y,w*Z,c,{...o,ox:(o.ox||0)*X,oz:(o.oz||0)*Z});
+  const I=isle(m,0,0,0,g),win=(x,y,l,w,em=.5)=>I.W(x*X,y*Y,0,l*X,w*Z,1.05*Y,em,1.35),dome=(x,y,z,r,h)=>I.D(x*X,y*Y,z*Z,r,h);
+  const cy=(x,y,z,x1,y1,z1,r,r1,c=GRAY2,n=6)=>m.cyl([x*X,y*Y,z*Z],[x1*X,y1*Y,z1*Z],r,r1,n,c);
+  m.hull(st,g,DECK,uv);
+  /* 栏杆与舷墙 */
+  for(const k of[1,-1])for(let i=0;i<st.length-1;i++){const a=st[i],c=st[i+1];m.plate([[a[0],a[2],a[3]*k*.985],[c[0],c[2],c[3]*k*.985],[c[0],c[2]+(i>4?1.1:.12),c[3]*k*1],[a[0],a[2]+(i>4?.9:.12),a[3]*k*1]],g,.05);if(i<5)for(const h of[.55,1.05])m.cyl([a[0],a[2]+h,a[3]*k*.98],[c[0],c[2]+h,c[3]*k*.98],.035,.035,3,WHITE)}
+  /* 垂发甲板 */
+  for(const[x,nx,nz,up]of E.vlsAt||[]){const a=Math.min(nx,8)*1.5+1.4,w=nz*1.5+1.4,y=up?E.fb+(up<1?.1:5.9*Y):E.fb+.3*Y,h=up?.35:1.15*Y;if(up&&up>=1)b(x,6.6,0,(a+4)/X,5.9,15.6,g2,{tz:.92});m.box(x*X,y,0,a,h,w,g2);const q=y+h+.02;m.quad([x*X-a/2,q,-w/2],[x*X-a/2,q,w/2],[x*X+a/2,q,w/2],[x*X+a/2,q,-w/2],DECK,0,uv)}
+  /* 舰桥 */
+  const[hx,hl,hh,hw]=E.ho,y0=6.9,y1=y0+hh;b(hx,y0-.3,0,hl,hh+.3,hw,g,{tx:.94,tz:.88,ox:-.400});I.P(hx*X,(y0+2.4)*Y,0,hl*.93*X,hw*.955*Z,8).P(hx*X,(y0+hh-1.9)*Y,0,hl*.9*X,hw*.9*Z,7);
+  const big=E.arr=='spy'||E.arr=='spy6'||E.arr=='cn',b2l=hl*.7,b2w=hw*.78;b(hx+1,y1,0,b2l,big?7:5.2,b2w,g,{tx:big?.8:.9,tz:big?.76:.88,ox:-.900});const y2=y1+(big?7:5.2);
+  const wy=big?y1+5.1:y1+2.4;win(hx+.5,wy,b2l*(big?.86:.93),b2w*(big?.84:.94),.52);b(hx+(big?0:-1),y2,0,b2l*.6,1.9,b2w*.64,g2,{tx:.95,tz:.94});
+  if(big)for(const k of[1,-1]){const sg=E.arr=='cn'?-.0:.0,r=E.arr=='cn'?2.35:2.05;I.A((hx+b2l*.42)*X,(y1+2.6)*Y,k*b2w*.32*Z,k*.68,r*Y,.2,[.13,.145,.155]).A((hx-b2l*.46)*X,(y1+2.6)*Y,k*b2w*.32*Z,PI-k*.68,r*Y,.2,[.13,.145,.155]);b(hx-hl*.3,y1,k*hw*.36,2.4,2.4,2.4,g2)}
+  for(const k of[1,-1]){dome(hx+hl*.24,y2+1.9,k*2.8,1.1*Y,1.6*Y);cy(hx-hl*.42,y1,k*hw*.3,hx-hl*.42-1,y1+9,k*hw*.36,.09,.04);b(hx-2,y1-.2,k*hw*.43,4,1.1,1.4,g2)}
+  /* 桅杆 */
+  const mx=hx-5,my=y2,mt=E.mast,yard=(x,y,w,n=1)=>{for(let i=0;i<n;i++)b(x,y+i*3.2,0,.8,.45,w-i*3,GRAY2)},whip=(x,y,h)=>cy(x,y,0,x-.4,y+h,0,.22*Y,.06);
+  let mtop=my+20;
+  if(mt=='tri'){b(mx,my,0,4.6,13,4.6,GRAY2,{tx:.34,tz:.34,ox:-2.6});for(const k of[1,-1])cy(mx-5,my-1,k*3,mx-2.6,my+11,k*.6,.34*Y,.24*Y);yard(mx-1.6,my+6,12.5,2);yard(mx-2.3,my+11.6,5);whip(mx-2.4,my+12.8,9);dome(mx-1.7,my+8.6,0,.8);mtop=my+22}
+  else if(mt=='tico'){for(const x of[mx-3,-25]){b(x,my-1.5,0,4.6,16,4.6,GRAY2,{tx:.3,tz:.3});yard(x,my+7,12,3);whip(x,my+14,8)}b(-28,6.6,0,17,14.5,15.5,g,{tx:.9,tz:.84});I.A(-37*X,17*Y,0,PI,2.2*Y,.12).A(-29*X,17*Y,-6.9*Z,-PI/2,2.2*Y,.12);b(-28,21,0,8,2.2,8,g2);mtop=my+22}
+  else if(mt=='int'){b(mx+2,my,0,9.5,9,8.2,g,{tx:.62,tz:.62});for(const k of[1,-1])I.A((mx+5.2)*X,(my+5)*Y,k*1.9*Z,k*.7,1.25*Y,.3).A((mx-1.2)*X,(my+5)*Y,k*1.9*Z,PI-k*.7,1.25*Y,.3);b(mx+2,my+9,0,5.2,6,4.6,g,{tx:.6,tz:.6});win(mx+2,my+10.5,4.3,3.9,.12);b(mx+2,my+15,0,2.4,3.5,2.4,g2,{tx:.6,tz:.6});whip(mx+2,my+18,6);yard(mx+2,my+16,6);mtop=my+24}
+  else if(mt=='cn'){b(mx+1,my,0,5.5,8,5.5,g,{tx:.7,tz:.7});b(mx+1,my+8,0,3.6,8,3.6,GRAY2,{tx:.5,tz:.5});dome(mx+4,my+4,0,1.5*Y,2.1*Y);yard(mx+1,my+9.5,11,3);b(mx+1,my+16,0,.8,2.3,5.6,DARK,{rot:.5});whip(mx,my+16.5,6);mtop=my+22.5}
+  else if(mt=='t45'){b(mx+2,my-1,0,11,17,10,g,{tx:.42,tz:.42});b(mx+2,my+16,0,4.4,2.4,4.2,g2);m.dome((mx+2)*X,(my+20.3)*Y,0,2.9*Y,2.9*Y,WHITE,0,true);I.P((mx+2)*X,(my+5)*Y,0,6*X,8*Z,3);cy(-2,17,0,-2,34,0,.9*Y,.4*Y,g2,8);yard(-2,26,10,3);whip(-2,33,8);mtop=my+24}
+  else if(mt=='sph'){b(mx+2,my-.500,0,8.5,13,7.6,g,{tx:.4,tz:.4});b(mx+2,my+12.5,0,3.4,1.6,3.4,g2);m.dome((mx+2)*X,(my+16)*Y,0,2.5*Y,2.5*Y,WHITE,0,true);cy(-4,16,0,-4,32,0,.8*Y,.35*Y,g2,8);yard(-4,25,10,3);whip(-4,31,7);dome(mx+7,my,0,1.8*Y,2.6*Y);mtop=my+20}
+  else if(mt=='cone'){b(mx+2,my-.500,0,8.2,10,7.6,g,{tx:.5,tz:.5});cy(mx+2,my+9.5,0,mx+2,my+13.5,0,2*Y,1.8*Y,WHITE,12);m.dome((mx+2)*X,(my+13.5)*Y,0,1.8*Y,1.3*Y,WHITE);cy(-1,15,0,-1,33,0,1.2*Y,.4*Y,g2,8);yard(-1,24,9,3);whip(-1,32,8);mtop=my+17}
+  else if(mt=='f100'){b(mx+3,my-1.5,0,12,11,12,g,{tx:.86,tz:.86});for(const k of[1,-1])I.A((mx+8)*X,(my+4.5)*Y,k*3.6*Z,k*.75,2.2*Y,.12,[.13,.145,.155]).A((mx-2)*X,(my+4.5)*Y,k*3.6*Z,PI-k*.75,2.2*Y,.12,[.13,.145,.155]);b(mx+3,my+9.5,0,4,8,4,GRAY2,{tx:.4,tz:.4});yard(mx+3,my+12,9,2);whip(mx+3,my+17,7);dome(mx+7,my+9.5,2.6,1*Y);mtop=my+24}
+  else if(mt=='mfs'){b(mx+2,my-.500,0,8,12,7.6,g,{tx:.6,tz:.6});for(const k of[1,-1])I.A((mx+4.3)*X,(my+7.5)*Y,k*1.7*Z,k*.75,1.9*Y,.18).A((mx-.300)*X,(my+7.5)*Y,k*1.7*Z,PI-k*.75,1.9*Y,.18);b(mx+2,my+11.5,0,2.6,5,2.6,g2,{tx:.5,tz:.5});yard(mx+2,my+13,8,2);whip(mx+2,my+16,7);cy(-14,18,0,-14,30,0,.8*Y,.4*Y);mtop=my+23}
+  else if(mt=='slava'){b(mx+1,my-1,0,9,12,8,g,{tx:.5,tz:.5});b(mx+1,my+10.5,0,3.5,8,3.5,GRAY2,{tx:.4,tz:.4});b(mx+1,my+12,0,1.4,4.5,9.5,DARK,{rot:.4});yard(mx+1,my+5,12,2);whip(mx+1,my+18,7);b(-15,7,0,8,14,7.5,g,{tx:.5,tz:.5});whip(-15,20,9);dome(mx+7,my-1,0,1.9*Y,2.7*Y);mtop=my+25;
+    if(E.k=='slava')for(const k of[1,-1])for(let i=0;i<4;i++)for(let j=0;j<2;j++)cy(4+i*8.5-3.5,8+j*2.6,(8.7+j*.200)*k,4+i*8.5+5.5,10.2+j*2.6,(8.7+j*.200)*k,1.25*Y,1.25*Y,g2,9)}
+  else if(mt=='uni'){b(mx+4,my-1,0,12,5,11,g,{tx:.72,tz:.6});cy(mx+4,my+3.5,0,mx+4,my+17,0,1.05*Y,.900*Y,WHITE,10);yard(mx+4,my+4.5,6);mtop=my+19}
+  else{b(mx+1,my,0,5,12,5,g,{tx:.4,tz:.4});yard(mx+.600,my+5.5,11,3);b(mx+.6,my+12,0,.7,2.2,5,DARK,{rot:.6});whip(mx+.4,my+13,8);dome(mx+5,my+.200,0,1.3*Y,2*Y);mtop=my+22}
+  /* 照射雷达 */
+  for(const[x,y]of[[hx+hl*.1,y2+1.9],[(E.hg||-43)+7,14]])if(E.arr=='spy'||E.arr=='spy6'||E.arr=='tico'||mt=='f100'){cy(x,y,0,x,y+1.8,0,.55*Y,.45*Y);m.cyl([(x+.300)*X,(y+2.6)*Y,0],[(x+1)*X,(y+2.9)*Y,0],.6*Y,1.2*Y,10,WHITE)}
+  /* 烟囱 */
+  for(const x of E.fun){b(x,6.6,0,13,6.4,14.2,g,{tx:.95,tz:.86});b(x,13,0,9.5,7.2,8.4,g,{tx:.74,tz:.74,ox:-.900});b(x-.900,20,0,6.5,.8,5.6,DARK);for(const k of[1,-1]){for(let i=0;i<2;i++)cy(x-2.6+i*3,20.2,k*1.3,x-2.9+i*3,21.9,k*1.3,.75*Y,.7*Y,DARK,8);for(let i=0;i<4;i++)b(x-3+i*2,14.2,k*3.95,1.3,2.2,.25,DARK);b(x+1,13,k*6,3.6,1.2,1.5,[.42,.16,.05],{tx:.8});cy(x+4,12.9,k*6.2,x+6.5,12.9,k*6.2,.42,.42,WHITE,7);cy(x-4,12.9,k*6.2,x-1.5,12.9,k*6.2,.42,.42,WHITE,7)}}
+  /* 反舰导弹发射筒 */
+  if(E.ssm!==undefined)for(const k of[1,-1])for(let i=0;i<4;i++)cy(E.ssm+(i&1)*2.2-1,(E.ssm>20?9.6:13.2)+(i>>1)*1.05,-3.6*k,E.ssm+(i&1)*2.2-1,(E.ssm>20?11.3:15.5)+(i>>1)*1.05,4*k,.42,.42,g2,8);
+  if(E.dome)dome(E.dome,14.6,0,2.6*Y,3.6*Y);
+  if(E.aft=='slab'){cy(-28,13,0,-28,17,0,1.8*Y,1.3*Y,g2,10);b(-28,17,0,2,5,12.5,DARK,{tz:.86,rot:.5})}
+  /* 机库 */
+  const hg=E.hg,hgh=7.5;b(hg,6.5,0,14.5,hgh,16.8,g,{tx:.96,tz:.88});for(const k of[1,-1]){b(hg-7.25,7,k*4,.4,5.4,6,[.34,.2,.1],{em:.35});dome(hg+3,14.2,k*5,.9*Y,1.3*Y)}b(hg-7,14,0,1.5,.9,7,GRAY2);I.P(hg*X,9.5*Y,0,12*X,16.3*Z,4);
+  m.box((hg-6.9)*X,13.3*Y,0,.2,.35,10*Z,[1,.75,.45],{em:1.1});
+  /* 舷窗、救生筏、缆桩 */
+  for(const k of[1,-1]){for(let i=0;i<13;i++)if(i%4!=1){const p=hullPt(st,(-66+i*9.3)*X,.62,k);m.box(p[0],p[1],p[2],.5,.42,.35,WARM,{em:.8})}for(let i=0;i<6;i++){const p=hullPt(st,(-34+i*3)*X,1,k);m.cyl([p[0]-.8,p[1]+1,p[2]*.93],[p[0]+.8,p[1]+1,p[2]*.93],.42,.42,7,WHITE)}const a=hullPt(st,64*X,.7,k);m.box(a[0],a[1]-.6,a[2],1.8,1.5,.6,DARK)}
+  /* 飞行甲板边网与直升机 */
+  const px=(-77+(hg+77-7)/2)*X;for(const k of[1,-1])m.box(px,E.fb*.965,8.9*Z*k,(hg+66)*X,.1,1.6,g2);m.add(MODEL.helo,TM(px+1,E.fb*.965,0,.02,.92));
+  for(let i=0;i<8;i++)for(const k of[1,-1])m.box(px-9+i*2.6,E.fb*.96,k*5.4*Z,.4,.14,.4,[.4,1,.6],{em:1});
+  /* 主炮与固定发射装置：只作外形 */
+  for(const[k,x,y,z]of E.turR)if(k=='mg'||k=='mg76'){const a=x<0?PI:0;m.add(MODEL['b_'+k],TM(x,y,z,a,1.1));m.add(MODEL['g_'+k],TM(x,y+2.6*1.1,z,a,1.1))}
+  for(const[k,x,y,z]of E.lauR)launcher(m,x,y,z,x<0?PI:0,k);
+  E.itop=mtop*Y;E.mxr=mx*X;return m}
+function paintEscort(E,slot,hcK){paintIn(AT.esc[slot],(g,ln)=>{const W='#dfe3e2';g.fillStyle=hcK=='cn'?'#5a4a48':'#54595f';g.fillRect(-98,-12.5,196,25);grime(g,98,12.5,150);
+  for(const c of E.cellR){g.fillStyle='#33383c';g.fillRect(c[0]-.75,c[2]-.75,1.5,1.5);g.fillStyle='#838b90';g.fillRect(c[0]-.61,c[2]-.61,1.22,1.22);g.fillStyle='rgba(30,33,36,.5)';g.fillRect(c[0]-.5,c[2]+.45,1,.08)}
+  const px=(-77+(E.hg+70)/2)*E.sx,l=(E.hg+66)*E.sx,w=16*E.sz;g.fillStyle='rgba(60,65,70,.9)';g.fillRect(px-l/2,-w/2,l,w);g.strokeStyle=W;g.lineWidth=.4;g.strokeRect(px-l/2,-w/2,l,w);g.beginPath();g.arc(px,0,Math.min(5.8,w*.36),0,TAU);g.stroke();ln(px-l/2,0,px+l/2,0,.3,W);ln(px,-w/2,px,w/2,.3,W);ln(px-5,-4,px+5,4,.25,W);ln(px-5,4,px+5,-4,.25,W);
+  for(let x=20;x<90;x+=9)ln(x,-12,x,12,.08,'rgba(20,22,25,.5)')})}
 function buildModels(){
   const helo=MODEL.helo=heloMesh(),T=TM;for(const k in JETS){MODEL['j_'+k]=jetMesh(k);if(!JETS[k].uav&&!JETS[k].fly)MODEL['p_'+k+'f']=jetMesh(k,true)}
 
-  /* —— 护航舰通用外形 —— */
-  const escort=(s,kind)=>{const m=new Mesh(),dd=kind=='dd',U=uvOf(dd?AT.dd:AT.ff,s),b=(x,y,z,lx,h,lz,c,o={})=>m.box(x*s,y*s,z*s,lx*s,h*s,lz*s,c,{...o,ox:(o.ox||0)*s,oz:(o.oz||0)*s});
-    m.hull([[-77,-76,6.5,8.8,8.2],[-50,-50,6.5,10,9.7],[0,0,6.8,10.2,10],[30,30,7.2,10,8.6],[52,50.5,8.3,8,5.3],[66,62,9.4,5,2.3],[79,71,10.6,.5,.15]].map(a=>a.map(v=>v*s)),GRAY,DECK,U);
-    b(37,7.3,0,12.6,.9,12.6,GRAY2,{uv:undefined});m.quad([31*s,8.25*s,-6.3*s],[31*s,8.25*s,6.3*s],[43.2*s,8.25*s,6.3*s],[43.2*s,8.25*s,-6.3*s],DECK,0,U);
-    /* 主炮 */
-    b(54,8.4,0,6.5,3.4,4.6,GRAY,{tx:.6,tz:.6,ox:-.5});m.cyl([56*s,10.6*s,0],[64.5*s,11.9*s,0],.34*s,.24*s,6,GRAY2);
-    /* 前舰桥，带大倾角面与相控阵面 */
-    b(13,6.9,0,29,6.6,18.6,GRAY,{tx:.93,tz:.88,ox:-.4});b(14,13.5,0,20,7.2,14.4,GRAY,{tx:.8,tz:.74,ox:-1});b(12.6,20.7,0,13,2.4,9.6,GRAY2,{tx:.94,tz:.94});
-    b(13,18.6,0,17.7,1.05,11.7,WIN,{em:.42});
-    for(const[k,j]of[[1,1],[1,-1],[-1,1],[-1,-1]])if(dd){const x=k>0?22.2:5.2,z=5.4*j;m.cyl([x*s-k*.6,15.8*s,z*s-j*.4],[x*s+k*.35,16*s,z*s+j*.35],2.25*s,2.25*s,8,[.09,.1,.11])}
-    /* 桅杆 */
-    b(8,23,0,5.4,13,5.4,GRAY2,{tx:.3,tz:.3,ox:-2.2});b(6.6,29,0,1.2,.5,12.5,GRAY2);b(6.2,32.5,0,1,.4,8,GRAY2);m.cyl([5.8*s,35*s,0],[5.4*s,43*s,0],.3*s,.1*s,5,GRAY2);
-    m.dome(11*s,23*s,2.6*s,1.3*s,1.9*s,WHITE);m.dome(11*s,23*s,-2.6*s,1.3*s,1.9*s,WHITE);
-    /* 烟囱 */
-    const fun=x=>{b(x,6.6,0,13,6.4,14,GRAY,{tx:.95,tz:.86});b(x,13,0,9.5,7.4,8.2,GRAY,{tx:.72,tz:.72,ox:-.9});b(x-.9,20.3,0,6,.9,5.2,DARK)};fun(-8);if(dd)fun(-29.5);
-    b(-19,6.6,0,9,6,15.6,GRAY2,{tz:.92});m.quad([-22.2*s,12.7*s,-6.3*s],[-22.2*s,12.7*s,6.3*s],[-15.8*s,12.7*s,6.3*s],[-15.8*s,12.7*s,-6.3*s],DECK,0,U);
-    b(-42,6.5,0,13.5,7.6,16.6,GRAY,{tx:.96,tz:.9});b(-48.9,7,0,.6,5.6,10,WARM,{em:.3});b(-39.5,14,0,6,2.4,7,GRAY2,{tx:.8,tz:.8});
-    if(!dd){m.box(-33*s,14*s,0,4*s,8*s,4*s,GRAY2,{tx:.4,tz:.4})}
-    for(const k of[1,-1]){m.cyl([-1*s,14*s,7.4*k*s],[5*s,16*s,8.6*k*s],.7*s,.7*s,6,GRAY2);b(-13,13,7*k,5,1.6,2,[.5,.18,.05],{tx:.8});for(let i=0;i<9;i++)if(i%3!=1)b(-60+i*12,4.6,(9.6-(i>6?1.4:0))*k,.6,.5,.5,WARM,{em:.8})}
-    m.add(helo,T(-62*s,6.6*s,0,.02,.95));
-    return m};
-  MODEL.dd=escort(1,'dd');MODEL.ff=escort(.86,'ff');
+  gunModels();
   const rot=new Mesh();rot.box(0,0,0,1,2.4,1,GRAY2);rot.box(0,2,0,1,3,9.5,DARK,{tz:.85});MODEL.radar=rot;
-  /* 近防炮：座圈随方位转动，炮身随俯仰 */
-  const cb=new Mesh();cb.cyl([0,0,0],[0,1.4,0],2.1,1.9,10,GRAY2);cb.box(-.3,1.4,0,2.8,2.6,3.4,GRAY,{tx:.8});for(const k of[1,-1])cb.box(0,3.4,1.5*k,1.8,2.4,.5,GRAY);MODEL.cbase=cb;
-  const cg=new Mesh();cg.cyl([-.2,.4,0],[-.2,3.6,0],1.25,1.25,10,WHITE);cg.dome(-.2,3.6,0,1.25,1.2,WHITE);cg.box(.2,-.9,0,3.4,1.5,1.7,GRAY2);for(let i=0;i<6;i++){const a=i/6*TAU;cg.cyl([1.6,-.2+Math.sin(a)*.3,Math.cos(a)*.3],[5.4,-.2+Math.sin(a)*.3,Math.cos(a)*.3],.11,.1,4,DARK)}cg.cyl([4.6,-.2,0],[4.9,-.2,0],.5,.5,8,DARK);MODEL.cgun=cg;
   /* 弹体，前向 +x，实际绘制时放大 */
   const body=(L,r,c,fin,nose=.28)=>{const m=new Mesh();m.cyl([-L/2,0,0],[L/2-L*nose,0,0],r,r,8,c);m.cyl([L/2-L*nose,0,0],[L/2,0,0],r,.02,8,c,0,false);for(let i=0;i<4;i++){const a=i*PI/2+PI/4,y=Math.sin(a),z=Math.cos(a);const q=[[-L/2,y*r,z*r],[-L/2,y*fin,z*fin],[-L/2+L*.1,y*fin,z*fin],[-L/2+L*.2,y*r,z*r]];m.quad(...q,c);m.quad(...q.slice().reverse(),c)}m.cyl([-L/2-.05,0,0],[-L/2+.05,0,0],r*.75,r*.75,8,[1,.6,.3],3);return m};
   MODEL.ashm=body(7,.42,[.4,.42,.42],1.25);{const m=MODEL.ashm;m.box(.2,-.04,0,1.3,.08,4.2,[.4,.42,.42],{tx:.7,ox:-.3})}
@@ -827,7 +897,7 @@ function makeGL(cv){
     const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);gl.useProgram(p);const TU={uNoi:0,uWav:1,uRef:2,uTex:3,uSh:4,uT:5,uB:6};
     for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i),nm=a.name.replace('[0]',''),l=gl.getUniformLocation(p,a.name);if(l){u[nm]=l;if(nm in TU)gl.uniform1i(l,TU[nm])}}
     const b=gl.getUniformBlockIndex(p,'F');if(b!==gl.INVALID_INDEX)gl.uniformBlockBinding(p,b,0);PR[k]={p,u}}
-  const U=new Float32Array(300),ub=gl.createBuffer();gl.bindBuffer(gl.UNIFORM_BUFFER,ub);gl.bufferData(gl.UNIFORM_BUFFER,U.byteLength,gl.DYNAMIC_DRAW);gl.bindBufferBase(gl.UNIFORM_BUFFER,0,ub);
+  const U=new Float32Array(332),ub=gl.createBuffer();gl.bindBuffer(gl.UNIFORM_BUFFER,ub);gl.bufferData(gl.UNIFORM_BUFFER,U.byteLength,gl.DYNAMIC_DRAW);gl.bindBufferBase(gl.UNIFORM_BUFFER,0,ub);
   const evao=gl.createVertexArray();
   const tex=(w,h,i,f,t,filt,wr,mip)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filt);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wr);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wr);return x};
   const fbo=t=>{const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);if(t)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return f};
@@ -842,7 +912,7 @@ function makeGL(cv){
   const tSh=tex(2048,2048,gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.LINEAR,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);const fSh=fbo();gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tSh,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
   const attr=(l,n,st,of,dv)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,st*4,of*4);gl.vertexAttribDivisor(l,dv||0)};
   const GM={},upM=k=>{if(GM[k]){gl.deleteVertexArray(GM[k].v);gl.deleteBuffer(GM[k].b)}const a=new Float32Array(MODEL[k].v),v=gl.createVertexArray();gl.bindVertexArray(v);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);attr(0,3,12,0);attr(1,3,12,3);attr(2,2,12,6);attr(3,4,12,8);GM[k]={v,b,n:a.length/12};gl.bindVertexArray(null)};for(const k in MODEL)if(!/^[jp]_/.test(k))upM(k);
-  const sync=()=>{upM('cv');upM('cvn');gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tDeck);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,atlas());gl.generateMipmap(gl.TEXTURE_2D)}
+  const sync=ks=>{for(const k of ks)upM(k);gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tDeck);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,atlas());gl.generateMipmap(gl.TEXTURE_2D)}
   /* 海面：以相机为圆心、半径指数增长的极坐标网格 */
   const sea={};{const A=COARSE?160:224,N=COARSE?120:170,v=[],ix=[];for(let j=0;j<=N;j++)for(let i=0;i<=A;i++)v.push(i/A*TAU,j?.12*Math.pow(1.0665*(COARSE?1.0275:1),j)-.1:0);
     for(let j=0;j<N;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i;ix.push(a,a+1,a+A+1,a+1,a+A+2,a+A+1)}
@@ -961,24 +1031,47 @@ const TY={
   torp:{n:'潜射鱼雷',v:128,hp:1e9,dmg:310,det:0,pk:0,turn:.55,r:0,sed:0,cd:8,far:2300,icon:'<path d="M2 4c4-3 7-3 11 0s7 3 11 0 7-3 11 0 7 3 11 0" opacity=".55"/><path class="f" d="M14 10h27c5 0 7 1.500 7 3s-2 3-7 3H14l-5-3z"/>'},
   tot:{n:'360°饱和齐射',cd:24,icon:'<circle cx="27" cy="10" r="3" class="f"/><path class="h" d="M7 10h13M47 10H34M27 1v3M27 19v-3M11 3l9 4M43 3l-9 4M11 17l9-4M43 17l-9-4"/>'}};
 const ARMS=['ashm','hyper','drone','asbm','torp','tot'],TS=1.35;
-const FLEET=[
-  {id:'cv',m:'cv',n:'旗舰航母',s:1,x:0,z:0,max:1500,ram:1,ammo:42,ch:4},
-  {id:'dd1',m:'dd',n:'驱逐舰 173',s:1,x:150,z:-330,hl:77,hb:10,top:24,max:430,tur:[[25,13.7,0],[-45.5,14.2,0]],vls:48,ch:7,deck:10},
-  {id:'dd2',m:'dd',n:'驱逐舰 175',s:1,x:10,z:325,hl:77,hb:10,top:24,max:430,tur:[[25,13.7,0],[-45.5,14.2,0]],vls:48,ch:7,deck:10},
-  {id:'ff',m:'ff',n:'护卫舰 538',s:.86,x:500,z:-70,hl:67,hb:8.8,top:21,max:310,tur:[[-38.5,12.2,0]],vls:16,ch:4,deck:9}];
+const FLEET=[{id:'cv',m:'cv',num:'cvn',n:'旗舰航母',s:1,x:0,z:0,max:1500,ram:1,ammo:42,ch:4}];
+const FORM=[[150,-330],[10,325],[520,-70],[430,330],[-330,-260],[-360,240]];
+/* 各国护航舰：舰型、舰名、舷号，可选的实际级别与类型名 */
+const ESCL={
+us:[['burke','普雷贝尔','DDG-88'],['burke','约翰·芬恩','DDG-113'],['burke3','杰克·卢卡斯','DDG-125'],['burke','丹尼尔·井上','DDG-118'],['burke','斯托克代尔','DDG-106'],['burke','格里德利','DDG-101']],
+cn:[['t055','南昌','101'],['d052','长沙','173'],['f054','烟台','538'],['d052','银川','175'],['t055','大连','105'],['d052','呼和浩特','161']],
+uk:[['t45','勇敢','D32'],['t45','龙','D35'],['t23','圣奥尔本斯','F83'],['t45','无畏','D33'],['t23','萨瑟兰','F81'],['t45','钻石','D34']],
+fr:[['hor','福尔班','D620'],['fremm','阿尔萨斯','D656'],['fremm','洛林','D657'],['hor','骑士保罗','D621'],['fremm','布列塔尼','D655'],['fremm','诺曼底','D651']],
+in:[['kol','加尔各答','D63','加尔各答级'],['kol','维沙卡帕特南','D66','维沙卡帕特南级'],['fremm','希瓦利克','F47','希瓦利克级','导弹护卫舰'],['kol','金奈','D65','加尔各答级'],['kol','科钦','D64','加尔各答级'],['kol','莫尔穆加奥','D67','维沙卡帕特南级']],
+jp:[['maya','摩耶','179','摩耶级'],['maya','爱宕','177','爱宕级'],['mog','最上','FFM-1'],['aki','朝日','119','朝日级'],['maya','羽黑','180','摩耶级'],['aki','秋月','115','秋月级']],
+it:[['hor','安德烈亚·多里亚','D553'],['fremm','卡洛·贝尔加米尼','F590'],['fremm','阿尔皮诺','F594'],['hor','卡约·杜伊里奥','D554'],['fremm','马尔戈蒂尼','F592']],
+es:[['f100','阿尔瓦罗·德·巴赞','F101'],['f100','胡安·德·波旁','F102'],['f100','布拉斯·德·莱索','F103'],['f100','门德斯·努涅斯','F104'],['f100','克里斯托弗·哥伦布','F105']],
+tr:[['meko','伊斯坦布尔','F515','伊斯坦布尔级'],['meko','巴巴罗斯','F244','巴巴罗斯级'],['cor','黑贝利岛','F511','岛屿级'],['meko','奥鲁奇·雷斯','F245','巴巴罗斯级'],['meko','萨利赫·雷斯','F246','巴巴罗斯级']],
+kr:[['maya','世宗大王','DDG-991','世宗大王级'],['maya','正祖大王','DDG-995','正祖大王级'],['meko','大邱','FFG-818','大邱级'],['aki','忠武公李舜臣','DDH-975','忠武公李舜臣级','驱逐舰'],['aki','王建','DDH-978','忠武公李舜臣级','驱逐舰']],
+au:[['f100','霍巴特','D39','霍巴特级','宙斯盾驱逐舰'],['f100','布里斯班','D41','霍巴特级','宙斯盾驱逐舰'],['meko','阿伦塔','F151','澳新军团级','护卫舰'],['f100','悉尼','D42','霍巴特级','宙斯盾驱逐舰'],['meko','瓦拉蒙加','F152','澳新军团级','护卫舰']],
+th:[['meko','普密蓬·阿杜德','471','普密蓬·阿杜德级'],['meko','纳黎萱','421','纳黎萱级'],['meko','达信','422','纳黎萱级']],
+id:[['meko','马塔迪纳塔','331','马塔迪纳塔级'],['meko','伍拉·赖','332','马塔迪纳塔级'],['cor','迪波内戈罗','365','迪波内戈罗级'],['cor','苏丹·哈桑丁','366','迪波内戈罗级']],
+br:[['meko','自由','F43','尼泰罗伊级'],['meko','独立','F44','尼泰罗伊级'],['cor','巴罗索','V34','巴罗索级'],['meko','团结','F45','尼泰罗伊级']],
+eg:[['fremm','塔赫亚·马斯尔','FFG-1001'],['fremm','加拉拉','FFG-1002'],['meko','阿齐兹','FFG-904','MEKO A-200 型'],['cor','法塔赫','FFG-971','Gowind 级']]};
 /* 选舰：只更换旗舰的外形、尺寸与武器位置，耐久与防空性能不变 */
-const CFG={id:'us:CVN-78'};try{const v=localStorage.getItem('carrier-flag');if(HULLS.some(h=>h.id==v))CFG.id=v}catch(e){}
+const CFG={id:'us:CVN-78',esc:6};try{const v=localStorage.getItem('carrier-flag');if(HULLS.some(h=>h.id==v))CFG.id=v;const n=+localStorage.getItem('carrier-esc');if(n>=3&&n<=6)CFG.esc=n}catch(e){}
 const flag=()=>HULLS.find(h=>h.id==CFG.id);
 function setFlag(id){CFG.id=id;try{localStorage.setItem('carrier-flag',id)}catch(e){}const f=flag(),C=CLS[f.cls],hc=HULLC[f.nat]||HULLC[C.hc]||HULLC.us,D=FLEET[0];
   MODEL.cv=buildCarrier(C,0,hc);MODEL.cv.v=new Float32Array(MODEL.cv.v);paintCarrier(C,0,f.no,DKC[f.nat]?f.nat:C.hc);
   const n=f.no.replace(/^[A-Z]+-/,''),m=n&&f.nat!='us'?numMesh(cvHull(C),C.L*.36,Math.min(16,4.6*Math.max(2,n.length)),.38,.8,0):new Mesh();if(n)islNum(m,C,0);paintNum(0,f.no,f.nat=='cn'||f.nat=='in');MODEL.cvn=m;
-  Object.assign(D,{C,hl:C.L/2-2,hb:C.B,top:(C.top+ITOP[C.isl])*.68,itop:C.top+ITOP[C.isl],deck:C.top+2,tur:C.tur.slice(0,2).map(t=>t.slice(1)),cells:(C.lau.length?C.lau:C.tur).map(l=>[l[1],l[2]+2,l[3]])});if(R&&R.sync)R.sync()}
+  Object.assign(D,{C,n:/首舰/.test(f.n)?f.n:f.n+'号',hl:C.L/2-2,hb:C.B,top:(C.top+ITOP[C.isl])*.68,itop:C.top+ITOP[C.isl],deck:C.top+2,tur:ciwsOf(C.tur,1).slice(0,2),cells:(C.lau.length?C.lau:C.tur).map(l=>[l[1],l[2]+2,l[3]])});const ks=setEsc(f);if(R&&R.sync)R.sync(ks)}
+/* 只有近防炮参与拦截；舰炮仅作外形。不足两座时以舰炮炮位补足 */
+function ciwsOf(T,pad){const a=T.filter(t=>GV[t[0]]).map(t=>[t[1],t[2],t[3],t[0]]);for(const t of T)if(pad&&a.length<2&&!GV[t[0]])a.push([t[1],t[2]+1.5,t[3],'phx']);return a}
+/* 护航舰按旗舰所属国家编组；防空总量随舰数温和增长，三艘时与原版一致 */
+function setEsc(f){FLEET.length=1;const hk=f.nat,L=ESCL[hk].slice(0,CFG.esc),hc=HULLC[hk]||HULLC.us,ck=DKC[hk]?hk:'us',slots=[],keys=['cv','cvn'];
+  L.forEach(([k,n,no,cls,ty],i)=>{const E=ESC[k];let sl=slots.indexOf(k);if(sl<0){sl=slots.length;slots.push(k);MODEL['e'+sl]=buildEscort(E,sl,hc);MODEL['e'+sl].v=new Float32Array(MODEL['e'+sl].v);paintEscort(E,sl,ck);keys.push('e'+sl)}
+    const c=i+1,t=String(no).replace(/^[A-Z]+-/,'');paintNum(c,no,hk=='cn'||hk=='in');MODEL['en'+i]=t?numMesh(escHull(E),48*E.sx,Math.min(9,2.7*Math.max(2,t.length))*Math.max(.85,E.sz),.42,.86,c):new Mesh();keys.push('en'+i);
+    const p=FORM[i];FLEET.push({id:'e'+i,m:'e'+sl,num:'en'+i,n:n+'号',no,cls:cls||E.n,ty:ty||E.ty,E,s:E.sx,x:p[0],z:p[1],hl:E.L/2-1,hb:E.B,top:24*E.sy,itop:E.itop,max:E.hp,tur:ciwsOf(E.turR),v0:E.cellR.length?E.vls:0,c0:E.ch,cells:E.cellR.length?E.cellR:null,deck:10*E.sy,pk:i==2,sm:E.vls>=48&&i!=2})});
+  const es=FLEET.slice(1),q=Math.sqrt(es.length/3),av=112*q/Math.max(1,es.reduce((a,d)=>a+d.v0,0)),ac=18*q/Math.max(1,es.reduce((a,d)=>a+d.c0,0));
+  for(const d of es){d.vls=d.v0?Math.max(8,Math.round(d.v0*av)):0;d.ch=Math.max(2,Math.round(d.c0*ac))}return keys}
 let ships=[],threats=[],sams=[],chaffs=[],debris=[],queue=[];
 const G={mode:'strike',weapon:'ashm',ts:1,prevTs:1,cool:{},rings:1,look:'night',ai:true,st:{},wave:0,waveT:0,manual:false,over:false,target:null,track:null,trackT:0,tot:0,chaffN:6,chaffT:0,vlsT:0,heat:0,hot:false,prio:null};
 const alive=()=>ships.filter(s=>s.hp>0),box=()=>G.mode=='sandbox';
 function resetFleet(){
   ships=FLEET.map(d=>({...d,yaw:0,y:0,roll:0,pit:0,hp:d.max,wake:1,sink:0,gone:false,ph:rnd(0,9),fires:[],D:new Float32Array(24),dn:0,ammoV:d.vls||0,ammoR:d.ram?42:0,cd:0,react:0,chaffCd:0,M:null,cellT:{},
-    tur:d.tur.map(p=>({p,yaw:rnd(-.3,.3)+(p[0]<0?PI:0),el:.15,tg:null,ammo:900,rl:0,acc:0,err:[0,0],ok:true,fire:false,seen:0}))}));
+    tur:d.tur.map(q=>{const p=q.slice(0,3),g=GV[q[3]]||GV.phx;return{p,k:q[3],md:g[0],u:g[1],yaw:rnd(-.3,.3)+(p[0]<0?PI:0),el:.15,tg:null,ammo:900,rl:0,acc:0,err:[0,0],ok:true,fire:false,seen:0}})}));
   ships.forEach(poseShip);
 }
 function resetAll(){threats=[];sams=[];chaffs=[];debris=[];queue=[];bullets.length=lights.length=ripples.length=shocks.length=trails.length=0;
@@ -1101,7 +1194,7 @@ function thinkThreat(m,dt){
    ============================================================ */
 const SAMT={sm:{v:760,turn:2.5,rmin:1500,rmax:6400,life:12,pit:130,w:19,mul:1},essm:{v:640,turn:4,rmin:420,rmax:2600,life:7,pit:75,w:12,mul:1},ram:{v:560,turn:5,rmin:260,rmax:1500,life:4.5,pit:0,w:7,mul:.85}};
 function fireSam(s,m,kind){
-  const K=SAMT[kind];let l;if(kind=='ram')l=pick(s.cells).slice();else{const a=s.s;l=Math.random()<.62?[(37+((Math.random()*8|0)-3.5)*1.5)*a,8.6*a,((Math.random()*8|0)-3.5)*1.5*a]:[(-19+((Math.random()*4|0)-1.5)*1.5)*a,13*a,((Math.random()*8|0)-3.5)*1.5*a]}
+  const K=SAMT[kind];let l;if(kind=='ram'||s.E&&s.cells)l=pick(s.cells).slice();else{const a=s.s;l=Math.random()<.62?[(37+((Math.random()*8|0)-3.5)*1.5)*a,8.6*a,((Math.random()*8|0)-3.5)*1.5*a]:[(-19+((Math.random()*4|0)-1.5)*1.5)*a,13*a,((Math.random()*8|0)-3.5)*1.5*a]}
   const p=xf(s.M,...l);const q={x:p[0],y:p[1],z:p[2],d:[0,1,0],v:62,t:0,st:0,tg:m,kind,K,s};
   if(kind=='ram'){const h=Math.atan2(m.z-p[2],m.x-p[0]);q.d=nrm([Math.cos(h),.42,Math.sin(h)]);q.st=1;q.v=150;s.ammoR--;ignite(q);for(let i=0;i<8;i++)smoke(p[0],p[1],p[2],-q.d[0]*rnd(20,70)+R1()*9,rnd(-6,10),-q.d[2]*rnd(20,70)+R1()*9,rnd(1.4,3),3,22,SM_W,.62)}
   else{s.ammoV--;/* 冷弹射白烟与舱口火光 */for(let i=0;i<9*FQ;i++)smoke(p[0],p[1],p[2],R1()*15,rnd(16,52),R1()*15,rnd(1.6,3.4),2.5,rnd(16,26),[.9,.92,.95],.85);flash(p[0],p[1]+3,p[2],17,.13,[5,3,1.4])}
@@ -1142,7 +1235,7 @@ function popChaff(s,m){
   chaffs.push({x,y,z,t:0,life:14});s.chaffCd=11;log(`${s.n} 释放箔条云`,'g')}
 
 function defend(dt){
-  const M=G.mode,easy=M=='defense',P=easy?AIR.defense:AIR.strike,live=alive(),ff=ships[3].hp>0?1.18:1,nd=threats.reduce((n,m)=>n+(m.type=='drone'),0),clut=nd*.018;
+  const M=G.mode,easy=M=='defense',P=easy?AIR.defense:AIR.strike,live=alive(),ff=(ships.find(s=>s.pk)||ships[0]).hp>0?1.18:1,nd=threats.reduce((n,m)=>n+(m.type=='drone'),0),clut=nd*.018;
   for(const m of threats){if(m.type=='torp'||m.dead)continue;let r=1e9;for(const s of live)r=Math.min(r,hyp(m.x-s.x,m.z-s.z));m.rg=r;m.tti=hyp(m.x-m.tg.x,m.z-m.tg.z,m.y)/m.v;if(r<m.T.det*ff||m.y>1500)m.seen+=dt}
   if(!G.ai)return;
   G.aiT=(G.aiT||0)-dt;if(G.aiT<=0){G.aiT=.1;
@@ -1153,7 +1246,7 @@ function defend(dt){
 function assign(m,P={ch:1,cd:.5}){let best=null,bs=1e9,bk;
   for(const s of ships){if(s.hp<=0||s.cd>0)continue;const h=.35+.65*s.hp/s.max,d=hyp(m.x-s.x,m.y-20,m.z-s.z),act=sams.reduce((n,q)=>n+(q.s==s&&!q.end),0);
     if(act>=Math.ceil(s.ch*P.ch*h))continue;let k=null;
-    if(s.vls&&(s.ammoV>0||box())){if(d>=2300&&d<SAMT.sm.rmax*(m.y>1500?1.5:1)&&s.id!='ff')k='sm';else if(d<SAMT.essm.rmax&&d>SAMT.essm.rmin)k='essm'}
+    if(s.vls&&(s.ammoV>0||box())){if(d>=2300&&d<SAMT.sm.rmax*(m.y>1500?1.5:1)&&s.sm)k='sm';else if(d<SAMT.essm.rmax&&d>SAMT.essm.rmin)k='essm'}
     if(s.ram&&(s.ammoR>0||box())&&d<SAMT.ram.rmax&&d>SAMT.ram.rmin)k='ram';
     if(k&&d<bs){bs=d;best=s;bk=k}}
   if(!best)return false;fireSam(best,m,bk);if(box()){best.ammoV=best.vls||0;best.ammoR=42}best.cd=P.cd*(bk=='ram'?.8:1)/(.4+.6*best.hp/best.max);return true}
@@ -1161,7 +1254,7 @@ function assign(m,P={ch:1,cd:.5}){let best=null,bs=1e9,bk;
 function guns(dt){
   const near=threats.filter(m=>!m.dead&&m.type!='torp'&&hyp(m.x,m.z)<2300);let nf=0,gx=0,gy=0,gz=0,gd=1e9;G.firing=0;
   for(const s of ships){if(s.gone)continue;for(const t of s.tur){t.fire=false;if(!t.ok||s.hp<=0)continue;
-    const w=xf(s.M,t.p[0],t.p[1]+4.4*TS,t.p[2]);t.w=w;const man=G.manual&&s.id=='cv';if(t.rl>0){t.rl-=dt;if(t.rl<=0)t.ammo=900}
+    const w=xf(s.M,t.p[0],t.p[1]+t.u*TS,t.p[2]);t.w=w;const man=G.manual&&s.id=='cv';if(t.rl>0){t.rl-=dt;if(t.rl<=0)t.ammo=900}
     let aim=null,vb=960;
     if(man){aim=G.aim}
     else if(G.ai){t.seen-=dt;if(t.seen<=0){t.seen=.12;let b=null,bs=1e9;for(const m of near){if(m.lost)continue;const d=hyp(m.x-w[0],m.y-w[1],m.z-w[2]);if(d>1150)continue;let c=0;for(const q of ships)for(const o of q.tur)if(o!=t&&o.tg==m)c++;const sc=d/m.v+c*.55-(m.tg==s?.5:0)-(t.tg==m?.45:0);if(sc<bs){bs=sc;b=m}}if(b!=t.tg){t.tg=b;const E=(G.mode=='defense'?AIR.defense:AIR.strike).err;t.err=[R1()*E,R1()*E*.7]}}
@@ -1213,10 +1306,10 @@ function startWave(){const n=++G.wave,ax=Math.min(1+(n>>1),5),b0=rnd(0,TAU),bs=[
   const span=5+Math.min(n,8);L.forEach((t,i)=>{const b=pick(bs)+R1()*.16,R={ashm:4700,drone:3900,hyper:8200,asbm:2700,torp:1900}[t];later(t=='drone'?rnd(0,2):t=='torp'?0:rnd(.5,span)+(t=='ashm'?0:t=='hyper'?6:4),()=>spawn(t,Math.cos(b)*R,Math.sin(b)*R))});
   banner(`第 ${n} 波来袭`,`${L.length} 个目标　方位 ${bs.map(bear).join(' / ')}`,4.5);log(`第 ${n} 波来袭 共 ${L.length} 个目标`,'k');AU.warn();G.waveT=-1}
 function waves(dt){if(G.over)return;if(G.waveT>0){G.waveT-=dt;if(G.waveT<=0)startWave();return}
-  if(!threats.length&&!queue.length){G.waveT=7;for(const s of alive()){s.ammoV=Math.min(s.vls||0,s.ammoV+(s.id=='ff'?6:12));s.ammoR=Math.min(42,s.ammoR+(s.ram?10:0));s.hp=Math.min(s.max,s.hp+s.max*.08)}G.chaffN=Math.min(6,G.chaffN+2);banner(`第 ${G.wave} 波已击退`,'垂发补弹 损管抢修 下一波即将抵达',4.5);log(`第 ${G.wave} 波已击退`,'g')}}
+  if(!threats.length&&!queue.length){G.waveT=7;for(const s of alive()){s.ammoV=Math.min(s.vls||0,s.ammoV+(s.pk?6:12));s.ammoR=Math.min(42,s.ammoR+(s.ram?10:0));s.hp=Math.min(s.max,s.hp+s.max*.08)}G.chaffN=Math.min(6,G.chaffN+2);banner(`第 ${G.wave} 波已击退`,'垂发补弹 损管抢修 下一波即将抵达',4.5);log(`第 ${G.wave} 波已击退`,'g')}}
 function endReport(){if(G.over)return;G.over=true;const s=G.st,d=G.mode=='defense',ir=s.kill+s.leak?Math.round(s.kill/(s.kill+s.leak)*100)+'%':'—';setManual(false);
   $('#report h1').textContent=d?`旗舰失守，撑过 ${Math.max(0,G.wave-1)} 波`:'航母已被击沉';$('#report p').textContent=d?'编队防空网被饱和，航母沉没。':s.launched<=14?'一次干净利落的突防，护航网没来得及反应。':s.launched<=45?'防空网被逐层耗尽，近防炮没能守住最后两公里。':'靠数量压垮了编队的防空网。';
-  $('#report dl').innerHTML=[['交战用时',`${s.t/60|0} 分 ${s.t%60|0} 秒`],[d?'来袭总数':'发射总数',s.launched],['命中',s.hit],['实时拦截率',ir],['舰队发射拦截弹',s.sam],['存活舰艇',`${alive().length} / 4`]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('');$('#report').classList.add('on')}
+  $('#report dl').innerHTML=[['交战用时',`${s.t/60|0} 分 ${s.t%60|0} 秒`],[d?'来袭总数':'发射总数',s.launched],['命中',s.hit],['实时拦截率',ir],['舰队发射拦截弹',s.sam],['存活舰艇',`${alive().length} / ${ships.length}`]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('');$('#report').classList.add('on')}
 let bT=0;function banner(a,b,t){$('#banner b').textContent=a;$('#banner span').textContent=b;$('#banner').classList.add('on');bT=realT+t}
 
 /* ============================================================
@@ -1238,11 +1331,11 @@ function sim(dt){
 function scene(){
   DYN.c=0;const objs=[],cand=[],L=(x,y,z,r,g,b,rad,i)=>cand.push({x,y,z,R:r*i,G:g*i,B:b*i,rad,w:i*rad*rad/(hyp(x-cam.x,y-cam.y,z-cam.z)+200)});
   for(const s of ships){if(s.gone)continue;const lit=s.hp>0?1:Math.max(0,.6-s.sink*.2)*(Math.sin(realT*31)>0?1:.2);
-    objs.push({m:s.m,M:s.M,D:s.D,k:lit*(G.look=='dusk'?.75:1),sh:1});if(s.C)objs.push({m:'cvn',M:s.M,D:s.D,k:0});
-    for(const t of s.tur){const p=xf(s.M,...t.p),b=M4.mul(s.M,M4.euler(...t.p,t.yaw,0,0)),sc=M4.basis([0,0,0],[1,0,0],[0,1,0],[0,0,1],TS);objs.push({m:'cbase',M:M4.mul(b,sc),sh:1,e:t.ok?null:[0,0,0],D:t.ok?null:BURNT});objs.push({m:'cgun',M:M4.mul(M4.mul(b,M4.euler(0,4.4*TS,0,0,t.ok?t.el:-.35,0)),sc),sh:1,D:t.ok?null:BURNT});
+    objs.push({m:s.m,M:s.M,D:s.D,k:lit*(G.look=='dusk'?.75:1),sh:1});if(s.num)objs.push({m:s.num,M:s.M,D:s.D,k:0});
+    for(const t of s.tur){const p=xf(s.M,...t.p),b=M4.mul(s.M,M4.euler(...t.p,t.yaw,0,0)),sc=M4.basis([0,0,0],[1,0,0],[0,1,0],[0,0,1],TS);objs.push({m:'b_'+t.md,M:M4.mul(b,sc),sh:1,e:t.ok?null:[0,0,0],D:t.ok?null:BURNT});objs.push({m:'g_'+t.md,M:M4.mul(M4.mul(b,M4.euler(0,t.u*TS,0,0,t.ok?t.el:-.35,0)),sc),sh:1,D:t.ok?null:BURNT});
       if(t.fire&&t.mz){const f=rnd(.6,1.2);dyn(...t.mz,8*f,5,1.9,.45,1.4);dyn(...t.mz,2.6,9,6,3,1.5);L(...t.mz,1,.46,.14,80,f*1.5)}}
-    if(s.id=='ff'&&s.hp>0)objs.push({m:'radar',M:M4.mul(s.M,M4.euler(7*.86,23*.86+13,0,simT*2.2,0,0)),sh:1});
-    if(lit>.1){const nav=(x,y,z,r,g,b)=>{const p=xf(s.M,x,y,z);dyn(...p,1.7,r,g,b,.75*lit)};const C=s.C,k=s.s;if(C){const e=C.L/2-4;nav(C.ix+2,s.itop+1,C.iz,2.6,2.3,1.9);nav(e,C.top+.8,edgeAt(C.P,e),2.5,.25,.15);nav(e,C.top+.8,edgeAt(C.S,e),.2,2,.6);if(simT%1.6<.16)nav(C.ix-3,s.itop-5,C.iz,5,.6,.3);L(s.x+C.ix,s.y+C.top+13,s.z+C.iz-22,1,.72,.42,46,.5*lit)}else{nav(5.5*k,43*k,0,2.6,2.3,1.9);nav(20*k,17*k,-8*k,2.5,.25,.15);nav(20*k,17*k,8*k,.2,2,.6);if(simT%1.6<.16)nav(4*k,36*k,0,5,.6,.3)}}
+    if(s.pk&&s.E&&!s.E.arr&&s.hp>0)objs.push({m:'radar',M:M4.mul(s.M,M4.euler(s.E.mxr,s.itop-7*s.E.sy,0,simT*2.2,0,0)),sh:1});
+    if(lit>.1){const nav=(x,y,z,r,g,b)=>{const p=xf(s.M,x,y,z);dyn(...p,1.7,r,g,b,.75*lit)};const C=s.C,k=s.s;if(C){const e=C.L/2-4;nav(C.ix+2,s.itop+1,C.iz,2.6,2.3,1.9);nav(e,C.top+.8,edgeAt(C.P,e),2.5,.25,.15);nav(e,C.top+.8,edgeAt(C.S,e),.2,2,.6);if(simT%1.6<.16)nav(C.ix-3,s.itop-5,C.iz,5,.6,.3);L(s.x+C.ix,s.y+C.top+13,s.z+C.iz-22,1,.72,.42,46,.5*lit)}else{const E=s.E;nav(E.mxr,s.itop+.6,0,2.6,2.3,1.9);nav(18*E.sx,16*E.sy,-8.4*E.sz,2.5,.25,.15);nav(18*E.sx,16*E.sy,8.4*E.sz,.2,2,.6);if(simT%1.6<.16)nav(E.mxr,s.itop-6,0,5,.6,.3)}}
     for(const f of s.fires)if(f.i>.05&&f.w){const k=f.i*(.8+.3*Math.sin(simT*13+f.l[0])+.2*Math.sin(simT*29+f.l[2]));dyn(f.w[0],f.w[1]+11+6*f.i,f.w[2],20*f.i+7,1.5,.42,.07,.5*k);L(f.w[0],f.w[1]+13,f.w[2],1,.37,.09,150+90*f.i,1.25*k)}}
   const mis=(o,m,k,extra)=>{const f=o.d,r=nrm(crs(f,Math.abs(f[1])>.95?[1,0,0]:[0,1,0])),u=crs(r,f),b={m,M:M4.basis([o.x,o.y,o.z],f,u,r,k),k:1,...extra};objs.push(b);return b};
   const tail=(o,L0)=>[o.x-o.d[0]*L0,o.y-o.d[1]*L0,o.z-o.d[2]*L0];
@@ -1352,7 +1445,7 @@ function setManual(v){if(v&&(ships[0].hp<=0||!ships[0].tur.some(t=>t.ok))){hint(
   if(v){G.track=null;press('#cams [data-c]',()=>false);saved={gx:cam.gx,gy:cam.gy,gz:cam.gz,gd:cam.gd,gyaw:cam.gyaw,gpit:cam.gpit,gfov:cam.gfov};G.ptr=[VW/2,VH*.42];let b=null;for(const m of threats)if(m.type!='torp'&&(!b||m.tti<b.tti))b=m;Object.assign(cam,{gx:ships[0].x,gy:92,gz:ships[0].z,gd:285,gpit:.045,gfov:.92});if(b)cam.gyaw=cam.yaw+wrap(Math.atan2(b.z,b.x)-cam.yaw);modeHint()}else if(saved){Object.assign(cam,saved);saved=null;modeHint()}}
 function view(v){if(G.manual)setManual(false);press('#cams [data-c]',b=>b.dataset.c==v);G.track=null;G.tracking=v=='track';const port=VW<VH;
   if(v=='wide')Object.assign(cam,{gx:0,gy:0,gz:0,gd:port?19000:15500,gpit:1.02,gfov:.72});
-  if(v=='fleet')Object.assign(cam,{gx:port?90:110,gy:10,gz:port?0:-30,gd:port?1650:1130,gyaw:cam.yaw+wrap(-.62-cam.yaw),gpit:port?.42:.27,gfov:.72});
+  if(v=='fleet')Object.assign(cam,{gx:port?90:110,gy:10,gz:port?0:-30,gd:(port?1650:1130)*(ships.length>4?1.22:1),gyaw:cam.yaw+wrap(-.62-cam.yaw),gpit:port?.42:.27,gfov:.72});
   if(v=='deck')Object.assign(cam,{gx:ships[0].x+(port?0:18),gy:26,gz:ships[0].z,gd:(port?330:300)*ships[0].C.L/333,gyaw:cam.yaw+wrap(-.42-cam.yaw),gpit:.2,gfov:.78})}
 function trackCam(dt){if(!G.tracking)return;let o=G.track;if(!o||o.dead){if(o&&o.dead&&(G.trackT+=dt)<1.3)return;G.trackT=0;const L=threats.filter(m=>m.type!='drone');const c=(L.length?L:threats).slice().sort((a,b)=>(a.tti||9)-(b.tti||9))[0]||sams[sams.length-1];if(!c){if(o){G.track=null;view('fleet')}return}o=G.track=c}
   const far=o.type=='asbm';Object.assign(cam,{gx:o.x+o.d[0]*(far?0:30),gy:Math.max(o.y,8)+8,gz:o.z+o.d[2]*(far?0:30),gd:o.v>800?330:190,gpit:far?.5:.17,gfov:.85});cam.gyaw=cam.yaw+wrap(Math.atan2(o.d[2],o.d[0])+.34-cam.yaw);const k=1-Math.exp(-dt*12*Math.max(G.ts,.4));cam.tx+=(cam.gx-cam.tx)*k;cam.ty+=(cam.gy-cam.ty)*k;cam.tz+=(cam.gz-cam.tz)*k}
@@ -1377,10 +1470,14 @@ addEventListener('visibilitychange',()=>{if(AU.c)document.hidden?AU.c.suspend():
 /* 选舰面板 */
 function yard(v){const on=v??!document.body.classList.contains('yard');document.body.classList.toggle('yard',on);press('#bYard',()=>on);if(on){if(G.manual)setManual(false);drawYard();yardCam();const b=$('#yList [aria-pressed=true]');if(b)b.scrollIntoView({block:'center'})}else view('fleet')}
 function yardCam(){untrack();const s=ships[0],L=s.C.L,port=VW<VH,d=L*(port?1.8:1.3),y=-.52,off=port?0:.2;Object.assign(cam,{gyaw:cam.yaw+wrap(y-cam.yaw),gpit:.3,gd:d,gfov:.72,gx:s.x+Math.sin(y)*d*off,gy:port?-L*.36:12,gz:s.z-Math.cos(y)*d*off})}
-function drawYard(){const h=flag(),C=CLS[h.cls],ok=h.st=='现役';
+function drawYard(){const h=flag(),C=CLS[h.cls],ok=h.st=='现役';yEsc();
   $('#yList').innerHTML=Object.keys(NAV).map(n=>`<h3>${NAV[n].n}</h3><div>${HULLS.filter(x=>x.nat==n).map(x=>`<button data-id="${x.id}" aria-pressed="${x.id==h.id}">${x.n}${x.no?`<small>${x.no}</small>`:''}</button>`).join('')}</div>`).join('');
-  $('#yInfo').innerHTML=`<h2>${h.n}${/首舰/.test(h.n)?'':'号'}<small>${h.no}</small></h2><p>${C.n}　<em class="${ok?'':'w'}">${h.st}</em></p><dl>${[['尺寸',C.dim],['满载排水量',C.t],['动力',C.pw],['起降方式',C.ln],['舰载机',C.ac]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('')}</dl>`}
+  $('#yInfo').innerHTML=`<h2>${h.n}${/首舰/.test(h.n)?'':'号'}<small>${h.no}</small></h2><p>${C.n}　<em class="${ok?'':'w'}">${h.st}</em></p><dl>${[['尺寸',C.dim],['满载排水量',C.t],['动力',C.pw],['起降方式',C.ln],['舰载机',C.ac],['护航',escGroups()]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('')}</dl>`}
 $('#yList').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.id==CFG.id)return;const y=$('#yList').scrollTop;setFlag(b.dataset.id);resetAll();drawYard();$('#yList').scrollTop=y;yardCam()};
+/* 护航名单按舰级分组，一级一行 */
+const escGroups=()=>{const g=new Map();for(const e of ships.slice(1)){const k=e.cls+(e.ty?'（'+e.ty+'）':'');if(!g.has(k))g.set(k,[]);g.get(k).push(`${e.n.replace(/号$/,'')} <small>${e.no}</small>`)}return[...g].map(([k,v])=>`${k}：${v.join('、')}`).join('<br>')};
+const yEsc=()=>{const n=ESCL[flag().nat].length;$$('#yEsc button').forEach(b=>{b.disabled=+b.dataset.n>n;b.setAttribute('aria-pressed',+b.dataset.n==Math.min(CFG.esc,n))})};
+$('#yEsc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;CFG.esc=+b.dataset.n;try{localStorage.setItem('carrier-esc',CFG.esc)}catch(e){}setFlag(CFG.id);resetAll();drawYard();yardCam()};
 $('#bYard').onclick=()=>yard();$('#yClose').onclick=()=>yard(false);
 
 /* 指针手势：单指瞄准发射，双指平移缩放旋转，右键旋转，中键平移 */
@@ -1427,7 +1524,7 @@ function keyCam(dt){const v=cam.d*.9*dt*cam.px/cam.d;if(G.manual)return;if(KEY.w
 const el={hp:$('#sHp'),hpb:$('#sHp b'),bar:$('#hpbar s'),sh:$('#sSh'),shb:$('#sSh b'),ir:$('#sIr b'),am:$('#sAm'),amb:$('#sAm b')},setH=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
 function hud(){
   const c=ships[0],f=c.hp/c.max,n=alive().length,s=G.st,am=ships.reduce((a,s)=>a+(s.hp>0?s.ammoV:0),0);
-  setH(el.hpb,`${Math.ceil(f*100)}<small>%</small>`);el.bar.style.transform=`scaleX(${f})`;el.hp.className=f<.3?'bad':f<.6?'warn':'';setH(el.shb,`${n}<small>/ 4</small>`);el.sh.className=n<3?'bad':n<4?'warn':'';
+  setH(el.hpb,`${Math.ceil(f*100)}<small>%</small>`);el.bar.style.transform=`scaleX(${f})`;el.hp.className=f<.3?'bad':f<.6?'warn':'';setH(el.shb,`${n}<small>/ ${ships.length}</small>`);el.sh.className=n<ships.length/2?'bad':n<ships.length?'warn':'';
   const t=s.kill+s.leak;setH(el.ir,t?`${Math.round(s.kill/t*100)}%<small> ${s.kill}/${t}</small>`:'—');setH(el.amb,box()?'无限':String(am));el.am.className=!box()&&am<16?'bad':!box()&&am<45?'warn':'';
   ARMS.forEach((k,i)=>{$('#w'+i+' .cd').style.transform=`scaleX(${box()?0:clamp((G.cool[k]||0)/TY[k].cd,0,1)})`});$('#qVls .cd').style.transform=`scaleX(${clamp(G.vlsT/9,0,1)})`;setH($('#qChf small'),box()?'':String(G.chaffN));$('#qChf .cd').style.transform=`scaleX(${!box()&&G.chaffN<=0?1-G.chaffT/9:0})`;
   if(G.mode=='defense'){const L=threats.filter(m=>!m.dead&&m.seen>0&&m.type!='torp').sort((a,b)=>(a.type=='drone')*8-(b.type=='drone')*8+a.tti-b.tti).slice(0,innerWidth<760?3:5);const h=L.map(m=>`<button data-id="${m.id}" class="${m==G.prio?'p':''} ${m.tti<5?'hotr':''}"><span>${m.T.n}</span><span class="num">${(m.rg/KM).toFixed(1)} km</span><span class="num">${m.tti.toFixed(0)} 秒</span></button>`).join('')||'<p style="padding:3px 7px 7px;color:var(--dim)">空域清净</p>';if(!$('#tlist').matches(':active'))setH($('#tlist'),h)}
@@ -1440,7 +1537,7 @@ function hud(){
    主循环
    ============================================================ */
 let R=null,cvs=$('#gl'),cap=1;
-function boot(){buildModels();paintEscorts();setFlag(CFG.id);
+function boot(){buildModels();setFlag(CFG.id);
   try{if(location.hash!='#2d')R=makeGL(cvs)}catch(e){console.warn('WebGL2 初始化失败，改用 Canvas 2D',e);R=null}
   if(!R){const n=cvs.cloneNode();cvs.replaceWith(n);cvs=n;R=make2D(cvs)}
   else{cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();R=null});cvs.addEventListener('webglcontextrestored',()=>{R=makeGL(cvs);size()})}
