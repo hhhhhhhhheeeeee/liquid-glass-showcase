@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>航母编队攻防</title>
-<meta name="claude:search" content="航母编队攻防：饱和导弹与近防炮拦截模拟器。玩家在夜色海面上指挥六种武器突破航母编队的三层防空，或反过来指挥舰队防御，手动接管近防炮扫射来袭导弹，也可以在无限沙盘里自由试验。选舰面板收录美、中、英、法、印、日、意、西、土、韩、澳、泰、印尼、巴西、埃及等国的航母与直升机航母，可逐舰切换旗舰外形；护航舰随旗舰国家编组，还能自行加入宙斯盾驱逐舰等各国战舰，舰载战斗机会弹射或滑跃起飞、空中巡逻拦截。写实暗色海面、曳光弹、垂发白烟与甲板大火。Carrier strike group missile defense and CIWS simulator, naval war game in Simplified Chinese.">
+<meta name="claude:search" content="航母编队攻防：饱和导弹与近防炮拦截模拟器。玩家在夜色海面上指挥六种武器突破航母编队的三层防空，或反过来指挥舰队防御，手动接管近防炮扫射来袭导弹，也可以在无限沙盘里自由试验。选舰面板收录美、中、英、法、印、日、意、西、土、韩、澳、泰、印尼、巴西、埃及等国的航母与直升机航母，可逐舰切换旗舰外形；武器库含巡飞弹、无人艇与战术核导弹，编队可加装激光防空；护航舰随旗舰国家编组，还能自行加入宙斯盾驱逐舰等各国战舰，舰载战斗机会弹射或滑跃起飞、空中巡逻拦截。写实暗色海面、曳光弹、垂发白烟与甲板大火。Carrier strike group missile defense and CIWS simulator, naval war game in Simplified Chinese.">
 <meta name="description" content="航母编队攻防 · 饱和导弹与近防炮拦截：进攻指挥、舰队防御、无限沙盘三种模式。">
 <meta name="theme-color" content="#05080c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070b10'/%3E%3Cpath d='M3 19h26l-4 6H7z' fill='%239fb0ba'/%3E%3Cpath d='M17 12h5v7h-5z' fill='%23cfd9df'/%3E%3Cpath d='M10 18 4 5' stroke='%23ff6a33' stroke-width='2' stroke-dasharray='3 2'/%3E%3C/svg%3E">
@@ -80,7 +80,8 @@ body.def #quick,body.box #quick,body.gun #quick{display:flex}
 #quick button[aria-pressed=true] small{color:#ffd2bd}
 #quick .bx{display:none}body.box #quick .bx{display:block}
 body.gun:not(.def):not(.box) #quick button:not(#qGun){display:none}
-#arms button{position:relative;overflow:hidden;width:102px;height:60px;border-radius:6px;display:grid;justify-items:center;align-content:center;gap:3px;color:#c0cbd2}
+#nflash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fff 0,#fff8ec 35%,rgba(255,226,190,.85) 70%,rgba(255,200,150,.7));z-index:3}
+#arms .ws{display:none}#arms button{position:relative;overflow:hidden;width:clamp(74px,calc((100vw - 120px)/9.4),102px);height:60px;border-radius:6px;display:grid;justify-items:center;align-content:center;gap:3px;color:#c0cbd2}
 #arms button:hover{background:rgba(190,210,222,.06)}
 #arms button[aria-pressed=true]{background:var(--pane2);color:#fff;box-shadow:inset 0 -2px 0 var(--hot)}
 #arms svg{width:54px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
@@ -95,7 +96,8 @@ body.def #arms button[aria-pressed=true]{background:none;box-shadow:none;color:#
 body.yard #yard{display:flex}body.yard #ppi,body.yard #log,body.yard #dock,body.yard #threats,body.yard #banner{display:none}
 #yard header{display:flex;align-items:center;justify-content:space-between;padding:7px 6px 5px 14px}#yard header b{font-size:15px;font-weight:600}#yard header button{height:36px;min-width:52px;border-radius:6px;color:var(--dim)}#yard header button:hover{color:#fff;background:var(--pane2)}
 #yTab{display:flex;gap:2px}#yTab button{min-width:44px!important;padding:0 8px;font-size:15px;font-weight:600}#yTab button[aria-pressed=true]{color:#fff;box-shadow:inset 0 -2px 0 var(--hot)}
-#yList button.fix{opacity:.55;cursor:default}#yInfo .tg{height:30px;padding:0 10px;border-radius:6px;background:rgba(190,210,222,.08);color:#c9d3d9;margin-left:8px}#yInfo .tg[aria-pressed=true]{background:var(--pane2);color:#fff;box-shadow:inset 0 -2px 0 var(--ok)}
+#yList button.fix{opacity:.55;cursor:default}#yInfo .tg{height:30px;padding:0 10px;border-radius:6px;background:rgba(190,210,222,.08);color:#c9d3d9;margin-left:8px}#yInfo .seg{display:inline-flex;gap:2px}#yInfo .seg .tg{margin-left:0}#yInfo dd>small{color:var(--dim);font-size:12px}
+#yInfo .tg[aria-pressed=true]{background:var(--pane2);color:#fff;box-shadow:inset 0 -2px 0 var(--ok)}
 #yEsc{display:flex;align-items:center;gap:1px;margin-left:auto;margin-right:2px;white-space:nowrap;color:var(--dim);font-size:12.5px}#yEsc button{min-width:29px!important;height:32px!important;font:500 13px var(--num)}#yEsc button:disabled{opacity:.3}#yEsc button[aria-pressed=true]{background:var(--pane2);color:#fff}
 #yList{flex:1 1 auto;min-height:110px;overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:rgba(190,210,222,.25) transparent}
 #yList h3{font-size:12px;font-weight:500;color:var(--dim);padding:10px 4px 4px}
@@ -135,8 +137,9 @@ body.yard #yard{display:flex}body.yard #ppi,body.yard #log,body.yard #dock,body.
   #threats{top:auto;bottom:calc(var(--sb) + 200px);right:calc(var(--sr) + 6px);width:172px}
   #threats button{height:36px;gap:6px}
   #dock{bottom:calc(var(--sb) + 6px);width:calc(100vw - 12px - var(--sl) - var(--sr));max-width:none;gap:5px}
-  #arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:2px;padding:3px}
-  #arms button{width:auto;height:50px;gap:1px;font-size:12.5px}#arms svg{height:17px}
+  #arms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:2px;padding:3px}
+  #arms .wl{display:none}#arms .ws{display:block}
+  #arms button{width:auto;height:50px;gap:1px;font-size:12px;white-space:nowrap}#arms svg{height:17px}
   #quick{width:100%;padding:3px;gap:2px}#quick button{flex:1 1 auto;padding:0 6px;font-size:12.5px;height:42px}#quick small{margin-left:3px}
   #arms kbd{display:none}
 }
@@ -181,6 +184,7 @@ body.yard #yard{display:flex}body.yard #ppi,body.yard #log,body.yard #dock,body.
 </nav>
 <div id="log" aria-live="polite"></div>
 <section id="threats" class="pane"><h2>来袭目标 · 点选齐射</h2><div id="tlist"></div></section>
+<div id="nflash" aria-hidden="true"></div>
 <div id="banner"><b></b><span></span></div>
 <canvas id="ppi" aria-hidden="true"></canvas>
 
@@ -742,6 +746,7 @@ function gunModels(){
   B('phx',m=>{ped(m);m.box(-.3,1.4,0,2.8,2.6,3.4,GRAY,{tx:.8});for(const k of[1,-1])m.box(0,3.4,1.5*k,1.8,2.4,.5,GRAY)},m=>{m.cyl([-.2,.4,0],[-.2,3.6,0],1.25,1.25,14,WHITE);m.dome(-.2,3.6,0,1.25,1.2,WHITE);m.box(.2,-.9,0,3.4,1.5,1.7,GRAY2);m.cyl([-1.8,-.4,0],[-1.8,1,0],.7,.7,8,GRAY2);brl(m,6,.3,1.6,5.4,-.2,0);m.cyl([4.6,-.2,0],[4.9,-.2,0],.5,.5,8,DARK);m.box(.6,-1.6,.9,1.6,.6,.5,DARK)});
   B('goal',m=>{ped(m,2.3);m.box(-.4,1.4,0,4,3.2,3.2,GRAY,{tx:.7})},m=>{m.box(-.4,-.4,0,3.6,2,2.6,GRAY,{tx:.8});brl(m,7,.32,1.5,5.4,0,0,.12);m.cyl([4.4,0,0],[4.7,0,0],.52,.52,8,DARK);m.cyl([-.6,1.6,0],[-.6,2.6,0],.5,.5,8,GRAY2);m.box(-.4,2.6,0,.5,1.7,2.6,WHITE)});
   B('h11',m=>{ped(m,2.4);m.box(-.6,1.4,0,4.4,2.4,3.8,GRAY,{tx:.78,tz:.86})},m=>{m.box(-.8,-.6,0,4.6,2.5,2.9,GRAY,{tx:.7,tz:.8});m.cyl([-1.4,1.9,0],[-1.4,2.7,0],.55,.55,8,GRAY2);m.dome(-1.4,2.7,0,1.05,1.6,WHITE);m.box(.2,1.9,-1,.9,.9,.8,DARK);brl(m,11,.38,1.4,5.8,.1,0,.085);m.cyl([4.9,.1,0],[5.2,.1,0],.56,.56,10,DARK);m.cyl([1,.1,0],[2.4,.1,0],.66,.56,10,GRAY2)});
+  B('las',m=>{ped(m,1.7);m.box(0,1.4,0,2.6,1.2,2.4,GRAY,{tx:.8,tz:.85})},m=>{m.box(-.3,-.95,0,2.8,1.9,1.9,GRAY2);m.cyl([1.1,0,0],[1.3,0,0],.8,.8,14,[.06,.09,.12],.3);m.cyl([1.3,0,0],[1.36,0,0],.56,.56,12,[.18,.36,.5],.9);for(const k of[1,-1])m.box(-.6,-.7,1.15*k,1.6,1.4,.35,GRAY,{tx:.9})});
   B('ak',m=>{m.cyl([0,0,0],[0,.6,0],2,1.9,12,GRAY2);m.cyl([0,.6,0],[0,2.4,0],1.75,1.2,14,GRAY);m.dome(0,2.4,0,1.2,.7,GRAY)},m=>{m.cyl([.6,0,0],[3.6,0,0],.42,.36,8,GRAY2);brl(m,6,.2,3.4,4.6,0,0,.08)});
   B('kor',m=>{ped(m,2);m.box(0,1.4,0,2.4,3,2,GRAY,{tx:.8});m.cyl([0,4.4,0],[0,5.4,0],.3,.3,6,GRAY2);m.dome(0,5.3,0,1,1,WHITE)},m=>{for(const k of[1,-1]){m.box(.2,-.9,1.7*k,3,1.4,1,GRAY2);brl(m,6,.24,1.7,5,-.2,1.7*k,.08);for(let i=0;i<4;i++)m.cyl([-1.4,.8+(i>>1)*.5,(1.5+(i&1)*.5)*k],[1.6,.8+(i>>1)*.5,(1.5+(i&1)*.5)*k],.22,.22,6,GRAY)}});
   B('twin',m=>{ped(m,2);m.box(-.3,1.4,0,4.2,2.6,3.6,GRAY,{tx:.55,tz:.7,ox:-.4})},m=>{for(const k of[1,-1])m.cyl([.6,0,.6*k],[6.2,0,.6*k],.13,.1,6,DARK)});
@@ -842,9 +847,11 @@ function buildModels(){
   const hy=new Mesh();{const c=[.12,.11,.11];const a=[4.6,0,0],l=[-4,-.3,-1.7],r=[-4,-.3,1.7],t=[-4,.75,0],k=[-4,-.6,0];hy.tri(a,l,t,c,0);hy.tri(a,t,r,c,0);hy.tri(a,k,l,c,0);hy.tri(a,r,k,c,0);hy.tri(l,k,t,[1,.7,.5],3);hy.tri(r,t,k,[1,.7,.5],3)}MODEL.hyper=hy;
   const as=new Mesh();{const c=[.22,.15,.12];as.cyl([-4,0,0],[.6,0,0],1.05,.6,10,c);as.cyl([.6,0,0],[4.6,0,0],.6,.06,10,[.9,.4,.15],.8,false);for(let i=0;i<4;i++){const a=i*PI/2;as.box(-3.4,Math.sin(a)*1.4-.1,Math.cos(a)*1.4,1.3,.2,.9,c)}}MODEL.asbm=as;
   const dr=new Mesh();{const c=[.3,.31,.3];const n=[2.6,0,0],l=[-1.7,0,-2.4],r=[-1.7,0,2.4],t=[-1.2,.5,0],b=[-1.2,-.4,0];dr.tri(n,l,t,c);dr.tri(n,t,r,c);dr.tri(n,b,l,c);dr.tri(n,r,b,c);dr.tri(l,b,t,c);dr.tri(r,t,b,c);for(const k of[1,-1])dr.box(-1.6,-.2,2.3*k,1,1.1,.12,c)}MODEL.drone=dr;
+  const lm=new Mesh();{const c=[.33,.34,.32];const n=[2.4,0,0],l=[-1.6,0,-2.6],r=[-1.6,0,2.6],t=[-1.4,.34,0],b=[-1.4,-.24,0];lm.tri(n,l,t,c);lm.tri(n,t,r,c);lm.tri(n,b,l,c);lm.tri(n,r,b,c);lm.tri(l,b,t,c);lm.tri(r,t,b,c);for(const k of[1,-1])lm.box(-1.5,.1,2.5*k,.7,.9,.08,c);lm.cyl([-1.5,0,0],[-1.62,0,0],.72,.72,10,[.1,.1,.1])}MODEL.lm=lm;
+  const us=new Mesh();{const c=[.27,.29,.3],d=[.1,.11,.12];us.box(-.5,-.2,0,4,1,1.5,c,{tz:1.05});us.box(2.2,-.15,0,1.4,.95,1.3,c,{tx:.25,tz:.55});us.box(-.7,.8,0,1.3,.6,1.05,d,{tx:.75});us.cyl([-1,1.4,0],[-1,2.3,0],.05,.05,3,d)}MODEL.usv=us;
   {const m=new Mesh();const n=20;m.v=[];for(let i=0;i<n;i++)for(let j=0;j<6;j++){const P=(a,k)=>{const x=k/6;return[-x,Math.sin(a/n*TAU)*x,Math.cos(a/n*TAU)*x]};const q=[P(i,j),P(i+1,j),P(i+1,j+1),P(i,j),P(i+1,j+1),P(i,j+1)];for(const p of q)m.v.push(...p,0,0,0,0,0,0,0,0,0)}MODEL.cone=m}
 }
-const SHOW={ashm:3.1,hyper:3.4,asbm:3.6,drone:3.0,torp:2.2,sm:2.7,essm:2.0,ram:1.6};/* 弹体显示倍率，否则远景看不见 */
+const SHOW={ashm:3.1,hyper:3.4,asbm:3.6,nuke:3.8,drone:3.0,lm:3.0,usv:2.4,torp:2.2,sm:2.7,essm:2.0,ram:1.6};/* 弹体显示倍率，否则远景看不见 */
 
 /* ============================================================
    共享场景数据：粒子环形缓冲、烟迹、灯光（GL 与 2D 降级共用）
@@ -941,6 +948,7 @@ function makeGL(cv){
         v(X,Y,Z,-1,dx,dy,dz,ag,u,w,t.hot,t.kind,t,t.a);v(X,Y,Z,1,dx,dy,dz,ag,u,w,t.hot,t.kind,t,t.a)}}
     if(n){gl.bindBuffer(gl.ARRAY_BUFFER,tb);gl.bufferSubData(gl.ARRAY_BUFFER,0,B,0,n*16)}return n}
   function buildTracers(){const B=bB;let n=0;for(const b of bullets){if(n>=BM)break;const o=n++*12,L=Math.min(b.t,G.ts<1?.0085:.0135);B[o]=b.x-b.vx*L;B[o+1]=b.y-b.vy*L;B[o+2]=b.z-b.vz*L;B[o+3]=.62;B[o+4]=b.x;B[o+5]=b.y;B[o+6]=b.z;B[o+7]=(b.hot?1.5:1)*Math.min(1,(b.L-b.t)*4);B[o+8]=4.6;B[o+9]=b.hot?1.15:.72;B[o+10]=.12;B[o+11]=0}
+    for(const s of ships){const z=s.las;if(!z||!z.on||!z.bm||n>BM-2)continue;const[a,c]=z.bm;for(const[w,al,r,gg,bl]of[[.22,.95,2.4,3,3.6],[1.4,.2,.6,1.3,2.4]]){const o=n++*12;B[o]=a[0];B[o+1]=a[1];B[o+2]=a[2];B[o+3]=w;B[o+4]=c[0];B[o+5]=c[1];B[o+6]=c[2];B[o+7]=al;B[o+8]=r;B[o+9]=gg;B[o+10]=bl;B[o+11]=0}}
     if(n){gl.bindBuffer(gl.ARRAY_BUFFER,bb);gl.bufferSubData(gl.ARRAY_BUFFER,0,B,0,n*12)}return n}
   let objs=[];const ZD=new Float32Array(24);
   function drawObjs(mir){const u=use('obj');gl.uniform1f(u.uMir,mir);for(const o of objs){if(!GM[o.m])continue;gl.uniformMatrix4fv(u.uM,false,o.M);gl.uniform4fv(u.uD,o.D||ZD);gl.uniform4f(u.uE,o.e?o.e[0]:0,o.e?o.e[1]:0,o.e?o.e[2]:0,o.k??1);gl.bindVertexArray(GM[o.m].v);gl.drawArrays(gl.TRIANGLES,0,GM[o.m].n)}}
@@ -1015,6 +1023,8 @@ const AU={c:null,on:true,ts:1,last:{},
   plume(x,y,z){if(!this.ok())return;this.hull(x,y,z,.95);const P=this.at(x,y,z,2600),t=this.c.currentTime+P.w*.4,g=this.chain(P,.4);g.gain.value=P.g;this.noise(g,t+.12,{v:.75,a:.4,d:3.6,type:'bandpass',f0:380,f1:1500,q:.35});this.noise(g,t+1.7,{v:.4,a:.7,d:2.8,type:'highpass',f0:1500})},
   sonic(x,y,z){if(!this.ok()||!this.gate('s',160))return;const P=this.at(x,y,z,2200),t=this.c.currentTime,g=this.chain(P,.7);g.gain.value=P.g*.8;this.noise(g,t,{v:.7,a:.25,d:1.1,type:'bandpass',f0:3800,f1:260,q:.8});for(const o of[.32,.4]){this.tone(g,t+o,{v:.8,d:.2,f0:95,f1:32});this.noise(g,t+o,{v:.5,d:.07,f0:2200})}},
   chaff(x,y,z){if(!this.ok())return;const P=this.at(x,y,z,1400),g=this.chain(P,.4);g.gain.value=P.g*.5;for(let i=0;i<5;i++){const t=this.c.currentTime+i*.075;this.noise(g,t,{v:.8,d:.08,type:'bandpass',f0:1100,f1:380,q:1});this.noise(g,t+.32,{v:.35,d:.3,type:'highpass',f0:3600})}},
+  las(x,y,z){if(!this.ok()||!this.gate('l',240))return;const P=this.at(x,y,z,700),t=this.c.currentTime+P.w*.3,g=this.chain(P,.3);g.gain.value=P.g*.3;this.tone(g,t,{v:.5,a:.06,d:.9,f0:620,f1:1900});this.tone(g,t,{v:.3,a:.1,d:1.1,f0:118,f1:121,type:'sawtooth'});this.noise(g,t,{v:.35,a:.05,d:.8,type:'highpass',f0:5200})},
+  nuke(x,y,z){if(!this.ok())return;const P=this.at(x,y,z,6000),t=this.c.currentTime+P.w*1.4,g=this.chain(P,.5);g.gain.value=Math.min(1,P.g*1.2);this.noise(g,t,{v:1,d:.25,type:'highpass',f0:1200});this.tone(g,t,{v:1.2,a:.05,d:5,f0:46,f1:16});this.noise(g,t,{v:1.2,a:.08,d:7,f0:900,f1:40,brown:1});this.noise(g,t+.3,{v:.9,a:.6,d:9,type:'bandpass',f0:240,f1:60,q:.5});this.noise(g,t+1.2,{v:.6,a:1.5,d:10,f0:160,f1:35,brown:1})},
   far(){if(!this.ok()||!this.gate('f',120))return;const g=this.chain({p:R1()*.5},.6),t=this.c.currentTime;g.gain.value=.17;this.noise(g,t,{v:.8,a:.12,d:1.5,f0:520,f1:110,brown:1})},
   ping(){if(!this.ok())return;const g=this.chain({p:0},.8),t=this.c.currentTime;g.gain.value=.022;this.tone(g,t,{v:1,a:.01,d:.9,f0:1180,f1:1165})},
   warn(){if(!this.ok()||!this.gate('w',2600))return;const g=this.chain({p:0},.1),t=this.c.currentTime;g.gain.value=.05;for(let i=0;i<3;i++)this.tone(g,t+i*.16,{v:.8,d:.1,f0:870,type:'triangle'})},
@@ -1030,9 +1040,12 @@ const TY={
   hyper:{n:'高超音速',v:1150,hp:5,dmg:260,det:7200,pk:.17,turn:1.9,r:8,sed:.12,cd:4.5,far:8200,icon:'<path class="f" d="M14 13 48 10 24 6l-10 1z"/><path class="h" d="M2 7h7M0 10h9M3 13h6"/>'},
   drone:{n:'蜂群诱饵',v:178,hp:2,dmg:28,det:5000,pk:.92,turn:1.3,r:8,sed:0,cd:9,far:4400,icon:'<path class="f" d="m30 2-11 7 3-5zM30 2l-7-1-1 3zM44 9 33 16l3-5zM44 9l-7-1-1 3zM22 11l-11 7 3-5zM22 11l-7-1-1 3z"/>'},
   asbm:{n:'弹道导弹',v:980,hp:16,dmg:350,det:9500,pk:.15,turn:1.1,r:9,sed:.08,cd:7,far:2700,icon:'<path d="M6 18C16-2 32-1 42 13"/><path class="f" d="m46 19-7-4 5-4z"/><path class="h" d="M49 19h-6"/>'},
-  torp:{n:'潜射鱼雷',v:128,hp:1e9,dmg:310,det:0,pk:0,turn:.55,r:0,sed:0,cd:8,far:2300,icon:'<path d="M2 4c4-3 7-3 11 0s7 3 11 0 7-3 11 0 7 3 11 0" opacity=".55"/><path class="f" d="M14 10h27c5 0 7 1.500 7 3s-2 3-7 3H14l-5-3z"/>'},
-  tot:{n:'360°饱和齐射',cd:24,icon:'<circle cx="27" cy="10" r="3" class="f"/><path class="h" d="M7 10h13M47 10H34M27 1v3M27 19v-3M11 3l9 4M43 3l-9 4M11 17l9-4M43 17l-9-4"/>'}};
-const ARMS=['ashm','hyper','drone','asbm','torp','tot'],TS=1.35;
+  torp:{n:'潜射鱼雷',sea:1,v:128,hp:1e9,dmg:310,det:0,pk:0,turn:.55,r:0,sed:0,cd:8,far:2300,icon:'<path d="M2 4c4-3 7-3 11 0s7 3 11 0 7-3 11 0 7 3 11 0" opacity=".55"/><path class="f" d="M14 10h27c5 0 7 1.500 7 3s-2 3-7 3H14l-5-3z"/>'},
+  lm:{n:'巡飞弹',v:150,hp:3,dmg:80,det:3600,pk:.85,turn:1.6,r:7,sed:0,cd:7,far:4300,icon:'<path class="f" d="M47 10 21 3h-4l3 7-3 7h4z"/><path d="M16 10H7M7 6.5v7"/>'},
+  usv:{n:'无人艇',sea:1,v:86,hp:7,dmg:200,det:2600,pk:0,turn:.9,r:8,sed:0,cd:8,far:3300,icon:'<path class="f" d="M12 12h30l7-4H22l-4-3h-4z"/><path d="M1 16c4-2 7-2 11 0s7 2 11 0" opacity=".6"/>'},
+  nuke:{n:'战术核导弹',v:940,hp:16,dmg:0,det:9800,pk:.15,turn:1.1,r:9,sed:0,cd:30,far:3200,icon:'<path class="f" d="M19 9c0-4 4-6 8-6s8 2 8 6c0 2-3 3-5 3v5h-6v-5c-2 0-5-1-5-3z"/><path class="h" d="M14 18h26"/>'},
+  tot:{n:'360°饱和齐射',s:'饱和齐射',cd:24,icon:'<circle cx="27" cy="10" r="3" class="f"/><path class="h" d="M7 10h13M47 10H34M27 1v3M27 19v-3M11 3l9 4M43 3l-9 4M11 17l9-4M43 17l-9-4"/>'}};
+const ARMS=['ashm','hyper','drone','asbm','torp','tot','lm','usv','nuke'],TS=1.35;
 const FLEET=[{id:'cv',m:'cv',num:'cvn',n:'旗舰航母',s:1,x:0,z:0,max:1500,ram:1,ammo:42,ch:4}];
 const FORM=[[150,-330],[10,325],[520,-70],[430,330],[-330,-260],[-360,240],[900,-40],[700,-600],[660,630],[-760,-20],[200,-820]],MAXESC=FORM.length;
 /* 各国护航舰：舰型、舰名、舷号，可选的实际级别与类型名 */
@@ -1056,13 +1069,13 @@ eg:[['fremm','塔赫亚·马斯尔','FFG-1001'],['fremm','加拉拉','FFG-1002']
 const escOf=id=>{const[n,i]=String(id).split(':');const e=ESCL[n]&&ESCL[n][+i];return e?{id,nat:n,e}:null};
 const TOPAD=['us:2','cn:0','jp:0','kr:0','uk:0','au:0','es:0'];
 /* 选舰：只更换旗舰的外形、尺寸与武器位置，耐久与防空性能不变 */
-const CFG={id:'us:CVN-78',esc:6,add:[],air:1};try{const v=localStorage.getItem('carrier-flag');if(HULLS.some(h=>h.id==v))CFG.id=v;const n=+localStorage.getItem('carrier-esc');if(n>=3&&n<=6)CFG.esc=n;const a=JSON.parse(localStorage.getItem('carrier-add')||'[]');if(Array.isArray(a))CFG.add=a.filter(id=>escOf(id)).slice(0,MAXESC);CFG.air=localStorage.getItem('carrier-air')=='0'?0:1}catch(e){}
+const CFG={id:'us:CVN-78',esc:6,add:[],air:1,las:2};try{const v=localStorage.getItem('carrier-flag');if(HULLS.some(h=>h.id==v))CFG.id=v;const n=+localStorage.getItem('carrier-esc');if(n>=3&&n<=6)CFG.esc=n;const a=JSON.parse(localStorage.getItem('carrier-add')||'[]');if(Array.isArray(a))CFG.add=a.filter(id=>escOf(id)).slice(0,MAXESC);CFG.air=localStorage.getItem('carrier-air')=='0'?0:1;const lz=localStorage.getItem('carrier-las');if(/^[012]$/.test(lz||''))CFG.las=+lz}catch(e){}
 const flag=()=>HULLS.find(h=>h.id==CFG.id);
-const saveCfg=()=>{try{localStorage.setItem('carrier-esc',CFG.esc);localStorage.setItem('carrier-add',JSON.stringify(CFG.add));localStorage.setItem('carrier-air',CFG.air)}catch(e){}};
+const saveCfg=()=>{try{localStorage.setItem('carrier-esc',CFG.esc);localStorage.setItem('carrier-add',JSON.stringify(CFG.add));localStorage.setItem('carrier-air',CFG.air);localStorage.setItem('carrier-las',CFG.las)}catch(e){}};
 function setFlag(id){CFG.id=id;try{localStorage.setItem('carrier-flag',id)}catch(e){}const f=flag(),C=CLS[f.cls],hc=HULLC[f.nat]||HULLC[C.hc]||HULLC.us,D=FLEET[0];
   MODEL.cv=buildCarrier(C,0,hc);MODEL.cv.v=new Float32Array(MODEL.cv.v);paintCarrier(C,0,f.no,DKC[f.nat]?f.nat:C.hc);
   const n=f.no.replace(/^[A-Z]+-/,''),m=n&&f.nat!='us'?numMesh(cvHull(C),C.L*.36,Math.min(16,4.6*Math.max(2,n.length)),.38,.8,0):new Mesh();if(n)islNum(m,C,0);paintNum(0,f.no,f.nat=='cn'||f.nat=='in');MODEL.cvn=m;
-  Object.assign(D,{C,n:/首舰/.test(f.n)?f.n:f.n+'号',hl:C.L/2-2,hb:C.B,top:(C.top+ITOP[C.isl])*.68,itop:C.top+ITOP[C.isl],deck:C.top+2,tur:ciwsOf(C.tur,1).slice(0,2),cells:(C.lau.length?C.lau:C.tur).map(l=>[l[1],l[2]+2,l[3]])});const ks=setEsc(f);if(R&&R.sync)R.sync(ks)}
+  Object.assign(D,{C,n:/首舰/.test(f.n)?f.n:f.n+'号',hl:C.L/2-2,hb:C.B,top:(C.top+ITOP[C.isl])*.68,itop:C.top+ITOP[C.isl],deck:C.top+2,tur:ciwsOf(C.tur,1).slice(0,2),lasP:lasPos(C,ciwsOf(C.tur,1).slice(0,2)),real:0,cells:(C.lau.length?C.lau:C.tur).map(l=>[l[1],l[2]+2,l[3]])});const ks=setEsc(f);if(R&&R.sync)R.sync(ks)}
 /* 只有近防炮参与拦截；舰炮仅作外形。不足两座时以舰炮炮位补足 */
 function ciwsOf(T,pad){const a=T.filter(t=>GV[t[0]]).map(t=>[t[1],t[2],t[3],t[0]]);for(const t of T)if(pad&&a.length<2&&!GV[t[0]])a.push([t[1],t[2]+1.5,t[3],'phx']);return a}
 /* 护航舰按旗舰所属国家编组；防空总量随舰数温和增长，三艘时与原版一致 */
@@ -1070,7 +1083,7 @@ function escList(f){const n=Math.min(CFG.esc,ESCL[f.nat].length),L=[...Array(n)]
 function setEsc(f){FLEET.length=1;const slots=[],keys=['cv','cvn'];
   escList(f).forEach(({id,nat:hk,e:[k,n,no,cls,ty]},i)=>{const E=ESC[k],key=k+hk,hc=HULLC[hk]||HULLC.us,ck=DKC[hk]?hk:'us';let sl=slots.indexOf(key);if(sl<0){sl=slots.length;slots.push(key);MODEL['e'+sl]=buildEscort(E,sl,hc);MODEL['e'+sl].v=new Float32Array(MODEL['e'+sl].v);paintEscort(E,sl,ck);keys.push('e'+sl)}
     const c=i+1,t=String(no).replace(/^[A-Z]+-/,'');paintNum(c,no,hk=='cn'||hk=='in');MODEL['en'+i]=t?numMesh(escHull(E),48*E.sx,Math.min(9,2.7*Math.max(2,t.length))*Math.max(.85,E.sz),.42,.86,c):new Mesh();keys.push('en'+i);
-    const p=FORM[i];FLEET.push({id:'e'+i,uid:id,nat:hk,m:'e'+sl,num:'en'+i,n:n+'号',no,cls:cls||E.n,ty:ty||E.ty,E,s:E.sx,x:p[0],z:p[1],hl:E.L/2-1,hb:E.B,top:24*E.sy,itop:E.itop,max:E.hp,tur:ciwsOf(E.turR),v0:E.cellR.length?E.vls:0,c0:E.ch,cells:E.cellR.length?E.cellR:null,deck:10*E.sy,pk:i==2,sm:E.vls>=48&&i!=2})});
+    const p=FORM[i];FLEET.push({id:'e'+i,uid:id,nat:hk,m:'e'+sl,num:'en'+i,n:n+'号',no,cls:cls||E.n,ty:ty||E.ty,E,s:E.sx,x:p[0],z:p[1],hl:E.L/2-1,hb:E.B,top:24*E.sy,itop:E.itop,max:E.hp,tur:ciwsOf(E.turR),lasP:[(E.ho[0]+E.ho[1]*.36)*E.sx,(6.9+E.ho[2])*E.sy,0],real:no=='DDG-88',v0:E.cellR.length?E.vls:0,c0:E.ch,cells:E.cellR.length?E.cellR:null,deck:10*E.sy,pk:i==2,sm:E.vls>=48&&i!=2})});
   const es=FLEET.slice(1),q=Math.sqrt(es.length/3),av=112*q/Math.max(1,es.reduce((a,d)=>a+d.v0,0)),ac=18*q/Math.max(1,es.reduce((a,d)=>a+d.c0,0));
   for(const d of es){d.vls=d.v0?Math.max(8,Math.round(d.v0*av)):0;d.ch=Math.max(2,Math.round(d.c0*ac))}return keys}
 let ships=[],threats=[],sams=[],chaffs=[],debris=[],queue=[];
@@ -1078,10 +1091,10 @@ const G={mode:'strike',weapon:'ashm',ts:1,prevTs:1,cool:{},rings:1,look:'night',
 const alive=()=>ships.filter(s=>s.hp>0),box=()=>G.mode=='sandbox';
 function resetFleet(){
   ships=FLEET.map(d=>({...d,yaw:0,y:0,roll:0,pit:0,hp:d.max,wake:1,sink:0,gone:false,ph:rnd(0,9),fires:[],D:new Float32Array(24),dn:0,ammoV:d.vls||0,ammoR:d.ram?42:0,cd:0,react:0,chaffCd:0,M:null,cellT:{},
-    tur:d.tur.map(q=>{const p=q.slice(0,3),g=GV[q[3]]||GV.phx;return{p,k:q[3],md:g[0],u:g[1],yaw:rnd(-.3,.3)+(p[0]<0?PI:0),el:.15,tg:null,ammo:900,rl:0,acc:0,err:[0,0],ok:true,fire:false,seen:0}})}));
+    tur:d.tur.map(q=>{const p=q.slice(0,3),g=GV[q[3]]||GV.phx;return{p,k:q[3],md:g[0],u:g[1],yaw:rnd(-.3,.3)+(p[0]<0?PI:0),el:.15,tg:null,ammo:900,rl:0,acc:0,err:[0,0],ok:true,fire:false,seen:0}}),las:d.lasP&&(CFG.las==2||CFG.las==1&&d.real)?{p:d.lasP.slice(),u:3.6,yaw:d.lasP[0]<0?PI:0,el:.1,tg:null,h:0,hot:false,on:false,ok:true,seen:0}:null}));
   ships.forEach(poseShip);airInit();
 }
-function resetAll(){threats=[];sams=[];chaffs=[];debris=[];queue=[];bullets.length=lights.length=ripples.length=shocks.length=trails.length=0;
+function resetAll(){threats=[];sams=[];nukes=[];G.emp=0;chaffs=[];debris=[];queue=[];bullets.length=lights.length=ripples.length=shocks.length=trails.length=0;
   for(const r of[smokeR,fireR]){r.d.fill(-1);r.c=r.n;r.h=0}
   G.st={t:0,launched:0,air:0,kill:0,leak:0,hit:0,sam:0};G.cool={};G.wave=0;G.waveT=3.5;G.over=false;G.target=null;G.prio=null;G.tot=0;G.chaffN=6;G.chaffT=0;G.vlsT=0;G.heat=0;G.hot=false;G.track=null;setManual(false);resetFleet();$('#report').classList.remove('on');$('#log').textContent=''}
 function poseShip(s){const b=Math.sin(simT*.55+s.ph),k=s.id=='cv'?.3:1;s.M=M4.euler(s.x,s.y+b*.45*k,s.z,s.yaw,s.pit+Math.sin(simT*.47+s.ph*2)*.0065*k,s.roll+Math.sin(simT*.62+s.ph)*.017*k)}
@@ -1134,20 +1147,25 @@ function spawn(type,x,z,path,opt={}){
   if(type=='hyper'){m.y=opt.y||620;m.alt=rnd(380,470);m.v=900;m.tr=new Trail(m,{life:1.3,w0:3.2,w1:9,rgb:[.34,.72,2.3],a:1,kind:1,step:.02,min:12});m.tr2=new Trail(m,{life:4.5,w0:2,w1:22,rgb:[.5,.55,.66],a:.2,step:.05,min:20})}
   if(type=='drone'){m.y=rnd(45,120);m.alt=rnd(42,120);m.v=T.v*rnd(.93,1.07);m.tr=new Trail(m,{life:1.2,w0:.8,w1:4,rgb:[.4,.4,.42],a:.18,min:10})}
   if(type=='asbm'){m.y=6200;m.tr=new Trail(m,{life:2.3,w0:9,w1:26,rgb:[2.7,.86,.2],a:1,kind:1,step:.02,min:12});m.tr2=new Trail(m,{life:7,w0:5,w1:46,rgb:[.7,.62,.58],a:.5,hot:2,step:.05,min:25})}
+  if(type=='lm'){m.y=rnd(70,140);m.alt=rnd(80,150);m.v=T.v*rnd(.95,1.05);m.tr=new Trail(m,{life:1.4,w0:.7,w1:3.5,rgb:[.42,.42,.44],a:.14,min:10})}
+  if(type=='usv'){m.y=.9;m.tr=new Trail(m,{life:7,w0:3,w1:13,rgb:[1,1.05,1.05],a:.8,kind:2,step:.07,min:5});ripples.unshift({x,z,t:0,life:2,s:.3})}
+  if(type=='nuke'){m.y=7000;m.tr=new Trail(m,{life:2.3,w0:9,w1:26,rgb:[2.9,1.3,.5],a:1,kind:1,step:.02,min:12});m.tr2=new Trail(m,{life:7,w0:5,w1:46,rgb:[.72,.66,.62],a:.5,hot:2,step:.05,min:25});AU.warn();if(G.mode=='defense')banner('侦测到战术核导弹','优先拦截，弹头空爆会重创整个编队',4)}
   if(type=='torp'){m.y=-4;m.tr=new Trail(m,{life:17,w0:2.6,w1:15,rgb:[1,1.05,1.05],a:.85,kind:2,step:.09,min:5});ripples.unshift({x,z,t:0,life:3,s:.5});for(let i=0;i<14;i++)spray(x+R1()*8,1,z+R1()*8,R1()*9,rnd(8,24),R1()*9,rnd(.8,1.6),4,16,.6)}
-  if(type=='asbm'){const L=hyp(tg.x-x,m.y,tg.z-z);m.d=[(tg.x-x)/L,-m.y/L,(tg.z-z)/L]}else m.d=[Math.cos(h),0,Math.sin(h)];
-  threats.push(m);G.st.launched++;if(type!='torp')G.st.air++;return m}
+  if(type=='asbm'||type=='nuke'){const L=hyp(tg.x-x,m.y,tg.z-z);m.d=[(tg.x-x)/L,-m.y/L,(tg.z-z)/L]}else m.d=[Math.cos(h),0,Math.sin(h)];
+  threats.push(m);G.st.launched++;if(!T.sea)G.st.air++;return m}
 const later=(dt,f)=>queue.push({t:simT+dt,f});
 /* 由玩家手势发射。pts 为海面坐标折线，首点决定来袭方位 */
 function launch(type,pts,opt={}){
   if(type=='tot')return launchTOT();const T=TY[type],p=pts[0],br=Math.atan2(p[1],p[0]),r0=hyp(p[0],p[1]);
-  const drag=pts.length>1,R=type=='asbm'?T.far:drag?Math.max(r0,type=='torp'?1500:type=='hyper'?5200:3000):Math.max(T.far,Math.min(r0,type=='torp'?2600:9000));
+  const drag=pts.length>1,R=type=='asbm'||type=='nuke'?T.far:drag?Math.max(r0,T.sea?1500:type=='hyper'?5200:3000):Math.max(T.far,Math.min(r0,T.sea?2600:9000));
   const sx=Math.cos(br)*R,sz=Math.sin(br)*R,px=-Math.sin(br),pz=Math.cos(br),path=drag?(r0<R-300?pts:pts.slice(1)):null,tg=opt.tg;AU.far();
   if(type=='ashm'){for(let i=0;i<2;i++)later(i*.28,()=>spawn(type,sx+px*(i-.5)*110,sz+pz*(i-.5)*110,path&&path.map(q=>[q[0]+px*(i-.5)*70,q[1]+pz*(i-.5)*70]),{tg}))}
   else if(type=='drone'){const n=12+(Math.random()*7|0);for(let i=0;i<n;i++){const k=(i/(n-1)-.5);const a=br+k*.95;later(i*.05,()=>spawn(type,path?sx+px*k*900:Math.cos(a)*(R+R1()*220),path?sz+pz*k*900:Math.sin(a)*(R+R1()*220),path&&path.map(q=>[q[0]+px*k*560+R1()*60,q[1]+pz*k*560+R1()*60]),{}))}}
   else if(type=='torp'){for(let i=0;i<2;i++)later(i*.5,()=>spawn(type,sx+px*(i-.5)*70,sz+pz*(i-.5)*70,path,{tg}))}
+  else if(type=='lm'){const n=6+(Math.random()*3|0);for(let i=0;i<n;i++){const k=i/(n-1)-.5,a=br+k*.6;later(i*.18,()=>spawn(type,path?sx+px*k*500:Math.cos(a)*(R+R1()*150),path?sz+pz*k*500:Math.sin(a)*(R+R1()*150),path&&path.map(q=>[q[0]+px*k*300,q[1]+pz*k*300]),{}))}}
+  else if(type=='usv'){for(let i=0;i<4;i++){const k=i/3-.5;later(i*.3,()=>spawn(type,sx+px*k*260,sz+pz*k*260,path&&path.map(q=>[q[0]+px*k*150,q[1]+pz*k*150]),{tg}))}}
   else spawn(type,sx,sz,path,{tg});
-  log(`${T.n}${type=='torp'?'出管':type=='asbm'?'再入':'升空'} 方位 ${bear(br)}`)}
+  log(`${T.n}${type=='torp'?'出管':type=='usv'?'出航':type=='asbm'||type=='nuke'?'再入':'升空'} 方位 ${bear(br)}`,type=='nuke'?'k':'')}
 const bear=a=>String(Math.round((a*180/PI+360)%360)).padStart(3,'0')+'°';
 function launchTOT(){
   const T0=21,b0=rnd(0,TAU);AU.far();
@@ -1156,15 +1174,16 @@ function launchTOT(){
   for(let i=0;i<4;i++){const a=b0+.7+i/4*TAU,R=7600;later(T0-R/TY.hyper.v-.5,()=>{spawn('hyper',Math.cos(a)*R,Math.sin(a)*R)})}
   G.tot=simT+T0;log('全向饱和齐射 同时弹着倒计时','k')}
 function killThreat(m,how){if(m.dead)return;m.dead=true;stopTr(m);if(!m.count){m.count=1;G.st.kill++;G.st['k_'+how]=(G.st['k_'+how]||0)+1}
-  const v=m.v,big=m.type=='drone'?.62:m.type=='asbm'?1.7:m.type=='hyper'?1.35:1.05;airburst(m.x,m.y,m.z,big,m.d[0]*v,m.d[2]*v);chunks(m.x,m.y,m.z,m.d[0]*v,m.d[1]*v,m.d[2]*v,m.type=='drone'?1:4);killLog(m,how)}
+  const v=m.v,big=m.type=='drone'?.62:m.type=='lm'?.75:m.type=='usv'?.9:m.type=='asbm'||m.type=='nuke'?1.7:m.type=='hyper'?1.35:1.05;airburst(m.x,m.y,m.z,big,m.d[0]*v,m.d[2]*v);chunks(m.x,m.y,m.z,m.d[0]*v,m.d[1]*v,m.d[2]*v,m.type=='drone'?1:4);if(m.type=='usv')splash(m.x,m.z,2,10);if(m.type=='nuke')log('战术核导弹被拦截，弹头未起爆','g');killLog(m,how)}
 const stopTr=o=>{for(const k of['tr','tr2'])if(o[k]){o[k].o={x:o.x,y:o.y,z:o.z};o[k].alive=false}};
 function impact(m,s){m.dead=true;stopTr(m);const l=toLocal(s,m.x,m.y,m.z),D=m.T.dmg*rnd(.88,1.12);if(!m.count){m.count=1;if(m.type!='torp')G.st.leak++}G.st.hit++;
   if(m.type=='torp'){waterPlume(m.x-m.d[0]*3,m.z-m.d[2]*3,1.15);AU.plume(m.x,0,m.z);l[1]=4;hurt(s,D,l,.8)}
-  else{const k=m.type=='drone'?.42:m.type=='asbm'?1.35:m.type=='hyper'?1.15:.95;l[0]=clamp(l[0],-s.hl*.93,s.hl*.9);l[2]=clamp(l[2],-s.hb*1.3,s.hb*1.3);l[1]=clamp(l[1],3,s.top*.8);const p=xf(s.M,...l);hullHit(p[0],p[1],p[2],k);AU.hull(p[0],p[1],p[2],m.type=='drone'?.55:1);hurt(s,D,l,m.type=='drone'?.35:1)}
+  else if(m.type=='usv'){l[0]=clamp(l[0],-s.hl*.93,s.hl*.9);l[2]=clamp(l[2],-s.hb,s.hb);l[1]=3;const p=xf(s.M,...l);hullHit(p[0],p[1],p[2],.85);waterPlume(p[0],p[2],.55);AU.hull(p[0],p[1],p[2],1);hurt(s,D,l,.9)}
+  else{const k=m.type=='drone'?.42:m.type=='lm'?.55:m.type=='asbm'?1.35:m.type=='hyper'?1.15:.95;l[0]=clamp(l[0],-s.hl*.93,s.hl*.9);l[2]=clamp(l[2],-s.hb*1.3,s.hb*1.3);l[1]=clamp(l[1],3,s.top*.8);const p=xf(s.M,...l);hullHit(p[0],p[1],p[2],k);AU.hull(p[0],p[1],p[2],m.type=='drone'?.55:1);hurt(s,D,l,m.type=='drone'?.35:m.type=='lm'?.6:1)}
   if(m.type!='drone')log(`${s.n} 被${m.T.n}命中`,'k')}
 function hurt(s,D,l,fi){if(s.hp<=0)return;s.hp=Math.max(0,s.hp-D);const i=s.dn++%6;s.D.set([l[0],l[1],l[2],12+D*.055],i*4);
   const c=s.fires.find(f=>hyp(f.l[0]-l[0],f.l[2]-l[2])<16);if(c)c.i=Math.min(1.5,c.i+fi*.4);else{if(s.fires.length>=6)s.fires.shift();s.fires.push({l:[l[0]*.95,Math.max(l[1],s.deck-3),l[2]*.7],i:fi,a:0,b:0})}
-  if(D>100){let b=null,bd=1e9;for(const t of s.tur){const d=hyp(t.p[0]-l[0],t.p[2]-l[2]);if(t.ok&&d<bd){bd=d;b=t}}if(b&&Math.random()<clamp(.75-bd/160,.12,.7)){b.ok=false;log(`${s.n} 一座近防炮失效`,'a')}}
+  if(D>100){let b=null,bd=1e9;for(const t of s.tur){const d=hyp(t.p[0]-l[0],t.p[2]-l[2]);if(t.ok&&d<bd){bd=d;b=t}}if(b&&Math.random()<clamp(.75-bd/160,.12,.7)){b.ok=false;log(`${s.n} 一座近防炮失效`,'a')}if(s.las&&s.las.ok&&Math.random()<.22){s.las.ok=false;log(`${s.n} 激光武器失效`,'a')}}
   if(s.hp<=0){s.sink=.01;s.side=l[2]>=0?1:-1;log(`${s.n} 沉没`,'k');for(let i=0;i<5;i++)later(i*.8+.2,()=>{const p=xf(s.M,R1()*s.hl*.7,s.deck,R1()*s.hb*.6);hullHit(...p,s.id=='cv'?1.2:.85);AU.hull(...p,1)});if(s.id=='cv')later(9.5,endReport)}}
 
 function thinkThreat(m,dt){
@@ -1184,14 +1203,23 @@ function thinkThreat(m,dt){
     if(pathing||rg>1900)D=nrm([Math.cos(h),clamp((m.alt-m.y)*.0022,-.4,.3),Math.sin(h)]),mt=T.turn;
     else{const j=rg>420?Math.sin(m.t*5.6+m.ph)*.13:0,L=hyp(dx,dz,ty-m.y);D=nrm([dx/L-dz/L*j,(ty-m.y)/L+Math.cos(m.t*4.7+m.ph)*j*.5,dz/L+dx/L*j]);mt=2.4;if(!m.boom){m.boom=1;AU.sonic(m.x,m.y,m.z)}}}
   else if(m.type=='drone'){const w=Math.sin(m.t*.8+m.ph)*.22;if(!pathing&&rg<340){D=nrm([dx,ty-m.y,dz]);mt=2}else D=nrm([Math.cos(h+w),clamp((m.alt-m.y)*.01,-.3,.3),Math.sin(h+w)])}
-  else if(m.type=='asbm'){const L=hyp(dx,dz,ty-m.y);D=[dx/L,(ty-m.y)/L,dz/L]}
+  else if(m.type=='lm'){
+    if(m.st==0&&!pathing&&!m.lure&&rg<1350){m.st=1;m.lt=rnd(2.5,5.5);m.ld=Math.random()<.5?1:-1}
+    if(m.st==1){D=nrm([Math.cos(h+m.ld*1.25),clamp((m.alt+40-m.y)*.02,-.3,.3),Math.sin(h+m.ld*1.25)]);mt=.9;if((m.lt-=dt)<=0)m.st=2}
+    else if(m.st==2){D=rg>520?nrm([dx/rg,clamp((170-m.y)*.01,-.3,.3),dz/rg]):nrm([dx,ty-m.y,dz]);mt=2.4;m.v=Math.min(T.v*1.35,m.v+30*dt)}
+    else{const w=Math.sin(m.t*.7+m.ph)*.12;D=nrm([Math.cos(h+w),clamp((m.alt-m.y)*.01,-.3,.3),Math.sin(h+w)])}}
+  else if(m.type=='asbm'||m.type=='nuke'){const L=hyp(dx,dz,ty-m.y);D=[dx/L,(ty-m.y)/L,dz/L]}
+  else if(m.type=='usv'){const w=!pathing&&rg>650?Math.sin(m.t*1.1+m.ph)*.42:0;D=[Math.cos(h+w),0,Math.sin(h+w)];mt=pathing?1:1.3;if(rg<900&&!pathing)m.v=Math.min(T.v*1.3,m.v+20*dt)}
   else{D=[Math.cos(h),0,Math.sin(h)];mt=pathing?.9:T.turn}
   steer(m.d,D,mt*dt);const ox=m.x,oz=m.z;m.x+=m.d[0]*m.v*dt;m.y+=m.d[1]*m.v*dt;m.z+=m.d[2]*m.v*dt;if(m.type=='torp')m.y=-4;
+  else if(m.type=='usv'){m.y=.9+Math.sin(m.t*6.3+m.ph)*.22;m.d[1]=0;nrm(m.d);if(Math.random()<dt*30*FQ){const k=Math.random()<.5?1:-1;spray(m.x+m.d[0]*3,1,m.z+m.d[2]*3,R1()*4-m.d[2]*9*k,rnd(4,12),R1()*4+m.d[0]*9*k,rnd(.5,1),2,8,.5)}if(Math.random()<dt*20*FQ)spray(m.x-m.d[0]*5,1,m.z-m.d[2]*5,-m.d[0]*14+R1()*4,rnd(8,20),-m.d[2]*14+R1()*4,rnd(.6,1.2),2.5,10,.55)}
+  else if(m.type=='lm'&&m.st<2)m.y=Math.max(m.y,25);
+  if(m.type=='nuke'&&m.y<NUKE_H){nukeDet(m);return}
   if(m.type=='ashm'&&m.st<2&&!m.lost)m.y=Math.max(m.y,5.5);
   if(m.type=='torp'&&Math.random()<dt*9)spray(m.x-m.d[0]*8,.5,m.z-m.d[2]*8,R1()*4,rnd(3,9),R1()*4,rnd(.5,1),2,8,.4);
   /* 命中判定，按位移细分 */
-  if(hyp(m.x,m.z)<1400||m.type=='torp'||m.tg.sink)for(const q of ships){if(q.gone||q.sink>14)continue;const n=Math.ceil(m.v*dt/9);for(let i=0;i<=n;i++){const l=toLocal(q,lerp(ox,m.x,i/n),m.y,lerp(oz,m.z,i/n));if(Math.abs(l[0])<q.hl+3&&Math.abs(l[2])<q.hb+(l[1]>8&&q.id=='cv'?14:3)&&l[1]<q.top*.62&&l[1]>-12){m.x=lerp(ox,m.x,i/n);m.z=lerp(oz,m.z,i/n);impact(m,q);return}}}
-  if(m.y<0&&m.type!='torp'){m.dead=true;stopTr(m);splash(m.x,m.z,m.type=='drone'?1.6:3,m.type=='drone'?8:20);if(m.type!='drone'){airburst(m.x,6,m.z,.7);ripples.unshift({x:m.x,z:m.z,t:0,life:2.6,s:.7})}if(!m.count){m.count=1;G.st.kill++}if(m.lure)log(`${T.n} 被箔条诱偏入海`,'g')}
+  if(hyp(m.x,m.z)<1400||T.sea||m.tg.sink)for(const q of ships){if(q.gone||q.sink>14)continue;const n=Math.ceil(m.v*dt/9);for(let i=0;i<=n;i++){const l=toLocal(q,lerp(ox,m.x,i/n),m.y,lerp(oz,m.z,i/n));if(Math.abs(l[0])<q.hl+3&&Math.abs(l[2])<q.hb+(l[1]>8&&q.id=='cv'?14:3)&&l[1]<q.top*.62&&l[1]>-12){m.x=lerp(ox,m.x,i/n);m.z=lerp(oz,m.z,i/n);impact(m,q);return}}}
+  if(m.y<0&&!T.sea){m.dead=true;stopTr(m);const sm=m.type=='drone'||m.type=='lm';splash(m.x,m.z,sm?1.6:3,sm?8:20);if(!sm){airburst(m.x,6,m.z,.7);ripples.unshift({x:m.x,z:m.z,t:0,life:2.6,s:.7})}if(!m.count){m.count=1;G.st.kill++}if(m.lure)log(`${T.n} 被箔条诱偏入海`,'g')}
   if(m.t>120||hyp(m.x,m.z)>16000){m.dead=true;stopTr(m)}
   /* 箔条诱骗 */
   if(T.sed&&!m.lure&&!m.lost)for(const c of chaffs)if(!m.rolled.has(c)&&c.t>.7&&hyp(c.x-m.x,c.z-m.z)<1700){m.rolled.add(c);if(Math.random()<T.sed){m.lure=c;m.st=0}}}
@@ -1213,7 +1241,7 @@ function samStep(q,dt){
       /* 点火后向下冲刷甲板的浓烟 */for(let i=0;i<22*FQ;i++){const a=rnd(0,TAU),v=rnd(12,44);smoke(q.x,q.y-rnd(4,14),q.z,Math.cos(a)*v,rnd(-6,10),Math.sin(a)*v,rnd(3.4,6.6),6,rnd(32,54),[.86,.88,.91],.72)}}}
   else{if(q.kind!='ram'&&q.kind!='aam'&&q.t<1.15&&Math.random()<dt*70*FQ)smoke(q.x-q.d[0]*5,q.y-q.d[1]*5,q.z-q.d[2]*5,R1()*8,rnd(-14,0),R1()*8,rnd(3,5.4),4,rnd(18,32),[.86,.88,.91],.66);
     const vm=K.v*(q.t>K.life*.7?.86:1);q.v=Math.min(vm,q.v+(q.st==1?430:780)*dt);
-    if(!m||m.dead){if(!q.end){const c=threats.find(n=>!n.dead&&n.type!='torp'&&n.seen>0&&n.sams<1&&hyp(n.x-q.x,n.z-q.z)<2600&&(n.x-q.x)*q.d[0]+(n.z-q.z)*q.d[2]>0);if(c){q.tg=c;c.sams++;q.near=0;return}q.end=q.t+rnd(.25,.7)}}
+    if(!m||m.dead){if(!q.end){const c=threats.find(n=>!n.dead&&!n.T.sea&&n.seen>0&&n.sams<1&&hyp(n.x-q.x,n.z-q.z)<2600&&(n.x-q.x)*q.d[0]+(n.z-q.z)*q.d[2]>0);if(c){q.tg=c;c.sams++;q.near=0;return}q.end=q.t+rnd(.25,.7)}}
     else{const r=[m.x-q.x,m.y-q.y,m.z-q.z],R=hyp(...r);
       if(q.st==1){if(q.y>K.pit*(.85+q.s.ph*.03)||q.kind=='ram'){q.st=2;}}
       if(q.st>=2){
@@ -1244,10 +1272,10 @@ function popChaff(s,m){
 function defend(dt){
   const M=G.mode,easy=M=='defense',P=easy?AIR.defense:AIR.strike,live=alive(),ff=(ships.find(s=>s.pk)||ships[0]).hp>0?1.18:1,nd=threats.reduce((n,m)=>n+(m.type=='drone'),0),clut=nd*.018;
   for(const m of threats){if(m.type=='torp'||m.dead)continue;let r=1e9;for(const s of live)r=Math.min(r,hyp(m.x-s.x,m.z-s.z));m.rg=r;m.tti=hyp(m.x-m.tg.x,m.z-m.tg.z,m.y)/m.v;if(r<m.T.det*ff||m.y>1500)m.seen+=dt}
-  if(!G.ai)return;
+  if(!G.ai||simT<G.emp)return;
   G.aiT=(G.aiT||0)-dt;if(G.aiT<=0){G.aiT=.1;
-    const L=threats.filter(m=>!m.dead&&m.type!='torp'&&!m.lost&&!m.lure&&m.seen>P.rt+clut).sort((a,b)=>(a==G.prio?-99:0)+a.tti-(b==G.prio?-99:0)-b.tti);
-    for(const m of L){const need=(m.type=='hyper'||m.type=='asbm'?(m.tti<3.4?1:2):m.type=='ashm'&&m.rg<1900&&!easy?2:1)+(m==G.prio?1:0);if(m.sams>=need)continue;if(assign(m,P))continue}
+    const L=threats.filter(m=>!m.dead&&!m.T.sea&&!m.lost&&!m.lure&&m.seen>P.rt+clut).sort((a,b)=>(a==G.prio?-99:0)-(a.type=='nuke')*50+a.tti-(b==G.prio?-99:0)+(b.type=='nuke')*50-b.tti);
+    for(const m of L){const need=(m.type=='nuke'?(m.tti<3.4?2:3):m.type=='hyper'||m.type=='asbm'?(m.tti<3.4?1:2):m.type=='ashm'&&m.rg<1900&&!easy?2:1)+(m==G.prio?1:0);if(m.sams>=need)continue;if(assign(m,P))continue}
     if(!easy)for(const s of live){if(s.chaffCd>0)continue;const m=threats.find(m=>!m.dead&&m.tg==s&&m.type=='ashm'&&!m.lure&&!m.lost&&m.seen>.5&&hyp(m.x-s.x,m.z-s.z)<1650);if(m)popChaff(s,m)}}
 }
 function assign(m,P={ch:1,cd:.5}){let best=null,bs=1e9,bk;
@@ -1287,6 +1315,51 @@ function guns(dt){
   if(G.manual){const f=G.trig&&!G.hot;G.heat=clamp(G.heat+(f?.105:-.24)*dt*(box()?.0001:1)*(f&&box()?1:f?1:box()?1e4:1),0,1);if(G.heat>=1&&!G.hot){G.hot=true;log('炮管过热 等待冷却','a')}if(G.hot&&G.heat<.3)G.hot=false}
 }
 
+
+/* ============================================================
+   激光防空：慢速小目标靠光束驻留烧穿，高超音速与再入弹头不接战
+   ============================================================ */
+const LZ={rng:1750,slew:3.4,burst:7,cool:3.5},DW={drone:.7,lm:1.1,ashm:2.3,usv:2.8};
+function lasers(dt){const on=G.ai&&simT>=G.emp;for(const s of ships){const z=s.las;if(!z||s.gone)continue;const was=z.on;z.on=false;z.bm=null;if(!z.ok||s.hp<=0)continue;
+  const w=xf(s.M,z.p[0],z.p[1]+z.u*TS,z.p[2]);z.w=w;if(z.hot){z.h-=dt/LZ.cool;if(z.h<=.25)z.hot=false}else if(!was)z.h=Math.max(0,z.h-dt/LZ.cool);
+  if((z.seen-=dt)<=0){z.seen=.2;let b=null,bs=1e9;if(on&&!z.hot)for(const m of threats){if(m.dead||m.lost||!DW[m.type]||m.seen<.3)continue;const d=hyp(m.x-w[0],m.y-w[1],m.z-w[2]);if(d>LZ.rng)continue;let c=0;for(const q of ships)if(q!=s&&q.las&&q.las.tg==m)c++;const sc=hyp(m.x-s.x,m.z-s.z)/m.v+c*2.5-(z.tg==m?1.5:0)+DW[m.type]*.4;if(sc<bs){bs=sc;b=m}}z.tg=b}
+  const m=z.tg;if(!m||m.dead||!on){z.tg=null;z.el+=clamp(.1-z.el,-dt,dt);continue}
+  const dx=m.x-w[0],dy=m.y-w[1],dz=m.z-w[2],d=hyp(dx,dy,dz);if(d>LZ.rng*1.05){z.tg=null;continue}
+  const ya=Math.atan2(dz,dx)-s.yaw,ea=clamp(Math.atan2(dy,hyp(dx,dz)),-.35,1.45),sl=LZ.slew*dt,ey=wrap(ya-z.yaw),ee=ea-z.el;z.yaw+=clamp(ey,-sl,sl);z.el+=clamp(ee,-sl,sl);
+  if(Math.abs(ey)>.03||Math.abs(ee)>.03||z.hot)continue;
+  z.on=true;if(!was)AU.las(...w);if(!box()){z.h+=dt/LZ.burst;if(z.h>=1){z.hot=true;z.tg=null}}
+  const c=Math.cos(z.el),f=[c*Math.cos(s.yaw+z.yaw),Math.sin(z.el),c*Math.sin(s.yaw+z.yaw)];z.bm=[[w[0]+f[0]*1.9,w[1]+f[1]*1.9,w[2]+f[2]*1.9],[m.x,m.y,m.z]];
+  /* 距离越远光斑越大，烧穿越慢 */
+  m.burn=(m.burn||0)+dt/(DW[m.type]*(.55+.45*(d/LZ.rng)**2));
+  if(Math.random()<dt*40*FQ)spark(m.x,m.y,m.z,R1()*30+m.d[0]*m.v*.3,R1()*30,R1()*30+m.d[2]*m.v*.3,rnd(.2,.5),.6,[6,3.4,1.4]);
+  if(Math.random()<dt*14*FQ)smoke(m.x,m.y,m.z,R1()*4,rnd(2,8),R1()*4,rnd(1,2.2),1.2,rnd(5,9),[.4,.4,.42],.3);
+  if(m.burn>=1){killThreat(m,'las');z.tg=null}}}
+function lasPos(C,used){for(const t of C.tur){const q=[t[1],t[2],t[3]];if(!used.some(u=>Math.abs(u[0]-q[0])<4&&Math.abs(u[2]-q[2])<4))return q}const u=used[0];return[u[0]-9,u[1],u[2]]}
+
+/* 战术核弹头空爆：闪光、火球、冲击波、基浪与蘑菇云，并使编队雷达短暂失效 */
+let nukes=[];const NUKE_H=380;
+function nflash(x,y,z){const e=$('#nflash'),p=project(x,y,z);e.style.transition='none';e.style.opacity=p?.92:.5;void e.offsetWidth;e.style.transition='opacity 2.6s cubic-bezier(.2,.7,.3,1)';e.style.opacity=0}
+function nukeDet(m){m.dead=true;stopTr(m);if(!m.count){m.count=1;G.st.leak++}G.st.hit++;G.st.nuke=(G.st.nuke||0)+1;const x=m.x,y=Math.max(m.y,120),z=m.z;
+  nukes.push({x,y,z,t:0,e:0,fy:y,R:110});G.emp=simT+5;
+  flash(x,y,z,1900,.6,[60,56,50],7);flash(x,y,z,700,2.2,[18,10,4]);emit(fireR,x,y,z,0,0,0,1.6,60,520,1,0,6,4,2.2,6,.9,0);
+  addLight(x,y,z,1.6,1.3,1,9000,1.2);addLight(x,y,z,1.4,.6,.2,6000,7);shocks.push({x,y,z,t:0,life:3.2,v:720,s:.05});ripples.unshift({x,z,t:0,life:9,s:5});
+  for(let k=1;k<=14;k++)later(k*.22,()=>{const r=k*95,n=Math.round(36*FQ);for(let i=0;i<n;i++){const a=i/n*TAU+R1()*.1;spray(x+Math.cos(a)*r,1,z+Math.sin(a)*r,Math.cos(a)*rnd(30,70),rnd(15,55),Math.sin(a)*rnd(30,70),rnd(2.5,5),12,rnd(40,80),.7)}});
+  cam.shake=Math.max(cam.shake,2.2*Math.min(1,4000/cam.d));AU.nuke(x,y,z);nflash(x,y,z);
+  /* 冲击波按斜距先后到达各舰 */
+  for(const s of ships){if(s.gone||s.hp<=0)continue;const sl=hyp(s.x-x,s.z-z,y-s.deck),f=Math.pow(clamp(1.15-sl/1700,0,1),1.5);if(f<=0)continue;
+    later(sl/720,()=>{if(s.hp<=0)return;const D=s.max*1.3*f;for(let i=0;i<3;i++){const l=[R1()*s.hl*.8,s.deck-2,R1()*s.hb*.7];if(!i){const q=xf(s.M,...l);hullHit(q[0],q[1],q[2],.8)}hurt(s,D/3,l,1.3)}})}
+  for(const q of planes)if(!q.dead&&q.st!='deck'&&q.st!='roll'&&hyp(q.x-x,q.y-y,q.z-z)<2600){q.dead=true;stopTr(q);airburst(q.x,q.y,q.z,.6)}
+  for(const o of threats)if(!o.dead&&hyp(o.x-x,o.y-y,o.z-z)<1400){o.dead=true;o.count=1;stopTr(o)}for(const q of sams)if(!q.dead&&hyp(q.x-x,q.y-y,q.z-z)<1400){q.dead=true;stopTr(q)}
+  banner('战术核弹头空爆',`爆高约 ${Math.round(y/10)*10} 米　编队雷达短暂失效`,5);log(`${m.tg.n}上空发生核爆`,'k')}
+function nukeStep(dt){for(const n of nukes){n.t+=dt;const t=n.t;if(t>45){n.dead=1;continue}
+  const fy=n.y+950*(1-Math.exp(-t/10)),R=lerp(120,400,sstep(0,3,t))*(1+t*.022);n.fy=fy;n.R=R;
+  n.e+=dt*(t<14?70:t<26?28:0)*FQ;while(n.e>1){n.e--;const hot=t<5;
+    if(Math.random()<.58){/* 云顶涡环：中心上升、顶部外翻、外缘下卷 */const a=rnd(0,TAU),b=rnd(0,TAU),rc=R*.82,rt=R*.46,cx=Math.cos(a),cz=Math.sin(a),rr=Math.max(0,rc+Math.cos(b)*rt*rnd(.6,1)),v=rnd(5,12);
+      const px=n.x+cx*rr,py=fy+Math.sin(b)*rt*.55,pz=n.z+cz*rr,vx=cx*Math.sin(b)*v,vy=-Math.cos(b)*v*.6+2,vz=cz*Math.sin(b)*v;
+      if(hot&&Math.random()<.6)flame(px,py,pz,vx,vy,vz,rnd(1.6,3),rnd(50,80),rnd(110,170),.85,.3,0);else smoke(px,py,pz,vx,vy,vz,rnd(16,24),rnd(70,100),rnd(170,240),t<9?[.62,.5,.42]:[.5,.46,.43],.62,.4,.3,0)}
+    else{/* 烟柱，顶部向云帽收拢 */const h=rnd(20,Math.max(40,fy-R*.3)),r=rnd(0,22+t*1.2)*(1+2.2*sstep(fy-R*1.1,fy-R*.3,h)),a=rnd(0,TAU);smoke(n.x+Math.cos(a)*r,h,n.z+Math.sin(a)*r,R1()*3,rnd(16,30),R1()*3,rnd(10,16),rnd(30,45),rnd(70,110),[.55,.5,.47],.5,.5,.4,0)}}}
+  nukes=nukes.filter(n=>!n.dead)}
+
 /* ============================================================
    舰艇：火灾、损管、沉没
    ============================================================ */
@@ -1309,14 +1382,14 @@ function log(t,k=''){const b=$('#log'),p=document.createElement('p'),q=document.
    防御波次
    ============================================================ */
 function startWave(){const n=++G.wave,ax=Math.min(1+(n>>1),5),b0=rnd(0,TAU),bs=[...Array(ax)].map((_,i)=>b0+i*rnd(.9,1.7)),L=[],add=(t,c)=>{for(let i=0;i<c;i++)L.push(t)};
-  add('ashm',2+Math.round(n*1.5));if(n>1)add('drone',Math.min(4+n*2,22));if(n>2)add('hyper',Math.min((n-1)>>1,6));if(n>3)add('asbm',Math.min(n>>2||1,4));if(n>4&&n%2)add('torp',1+(n>8));
-  const span=5+Math.min(n,8);L.forEach((t,i)=>{const b=pick(bs)+R1()*.16,R={ashm:4700,drone:3900,hyper:8200,asbm:2700,torp:1900}[t];later(t=='drone'?rnd(0,2):t=='torp'?0:rnd(.5,span)+(t=='ashm'?0:t=='hyper'?6:4),()=>spawn(t,Math.cos(b)*R,Math.sin(b)*R))});
+  add('ashm',2+Math.round(n*1.5));if(n>1)add('drone',Math.min(4+n*2,22));if(n>2)add('hyper',Math.min((n-1)>>1,6));if(n>3)add('asbm',Math.min(n>>2||1,4));if(n>2)add('lm',Math.min(n,8));if(n>3&&n%2==0)add('usv',Math.min(1+(n>>2),5));if(n>4&&n%2)add('torp',1+(n>8));
+  const span=5+Math.min(n,8);L.forEach((t,i)=>{const b=pick(bs)+R1()*.16,R={ashm:4700,drone:3900,lm:4100,hyper:8200,asbm:2700,torp:1900,usv:3000}[t];later(t=='drone'?rnd(0,2):t=='lm'?rnd(0,3):t=='torp'||t=='usv'?0:rnd(.5,span)+(t=='ashm'?0:t=='hyper'?6:4),()=>spawn(t,Math.cos(b)*R,Math.sin(b)*R))});
   banner(`第 ${n} 波来袭`,`${L.length} 个目标　方位 ${bs.map(bear).join(' / ')}`,4.5);log(`第 ${n} 波来袭 共 ${L.length} 个目标`,'k');AU.warn();G.waveT=-1}
 function waves(dt){if(G.over)return;if(G.waveT>0){G.waveT-=dt;if(G.waveT<=0)startWave();return}
   if(!threats.length&&!queue.length){G.waveT=7;for(const s of alive()){s.ammoV=Math.min(s.vls||0,s.ammoV+(s.pk?6:12));s.ammoR=Math.min(42,s.ammoR+(s.ram?10:0));s.hp=Math.min(s.max,s.hp+s.max*.08)}G.chaffN=Math.min(6,G.chaffN+2);banner(`第 ${G.wave} 波已击退`,'垂发补弹 损管抢修 下一波即将抵达',4.5);log(`第 ${G.wave} 波已击退`,'g')}}
 function endReport(){if(G.over)return;G.over=true;const s=G.st,d=G.mode=='defense',ir=s.kill+s.leak?Math.round(s.kill/(s.kill+s.leak)*100)+'%':'—';setManual(false);
   $('#report h1').textContent=d?`旗舰失守，撑过 ${Math.max(0,G.wave-1)} 波`:'航母已被击沉';$('#report p').textContent=d?'编队防空网被饱和，航母沉没。':s.launched<=14?'一次干净利落的突防，护航网没来得及反应。':s.launched<=45?'防空网被逐层耗尽，近防炮没能守住最后两公里。':'靠数量压垮了编队的防空网。';
-  $('#report dl').innerHTML=[['交战用时',`${s.t/60|0} 分 ${s.t%60|0} 秒`],[d?'来袭总数':'发射总数',s.launched],['命中',s.hit],['实时拦截率',ir],['舰队发射拦截弹',s.sam],...(s.k_aam?[['舰载机击落',s.k_aam]]:[]),['存活舰艇',`${alive().length} / ${ships.length}`]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('');$('#report').classList.add('on')}
+  $('#report dl').innerHTML=[['交战用时',`${s.t/60|0} 分 ${s.t%60|0} 秒`],[d?'来袭总数':'发射总数',s.launched],['命中',s.hit],['实时拦截率',ir],['舰队发射拦截弹',s.sam],...(s.k_aam?[['舰载机击落',s.k_aam]]:[]),...(s.k_las?[['激光击毁',s.k_las]]:[]),...(s.nuke?[['核爆',s.nuke+' 次']]:[]),['存活舰艇',`${alive().length} / ${ships.length}`]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('');$('#report').classList.add('on')}
 let bT=0;function banner(a,b,t){$('#banner b').textContent=a;$('#banner span').textContent=b;$('#banner').classList.add('on');bT=realT+t}
 
 /* ============================================================
@@ -1368,10 +1441,10 @@ function planeStep(p,dt){p.t+=dt;p.cd-=dt;const s=p.s,C=s.C;
   p.x+=p.d[0]*p.v*dt;p.y=Math.max(p.y+p.d[1]*p.v*dt,55);p.z+=p.d[2]*p.v*dt}
 /* 巡逻与拦截：只追掠海导弹与无人机，高超音速和弹道目标交给舰艇 */
 function fighter(p,dt){const s=p.s;
-  if((p.th-=dt)<0){p.th=.3;let b=null,bs=1e9;if(G.ai)for(const m of threats){if(m.dead||m.lost||m.lure||m.seen<.5||(m.type!='ashm'&&m.type!='drone'))continue;const d=hyp(m.x-p.x,m.y-p.y,m.z-p.z);if(d>5200||hyp(m.x-s.x,m.z-s.z)>6200)continue;if(m.sams>(m.type=='drone'?0:1)&&m!=p.tg)continue;const sc=d+(m.type=='drone'?900:0)-(m==p.tg?600:0);if(sc<bs){bs=sc;b=m}}p.tg=b}
+  if((p.th-=dt)<0){p.th=.3;let b=null,bs=1e9;if(G.ai)for(const m of threats){if(m.dead||m.lost||m.lure||m.seen<.5||(m.type!='ashm'&&m.type!='drone'&&m.type!='lm'))continue;const d=hyp(m.x-p.x,m.y-p.y,m.z-p.z);if(d>5200||hyp(m.x-s.x,m.z-s.z)>6200)continue;if(m.sams>(m.type=='drone'||m.type=='lm'?0:1)&&m!=p.tg)continue;const sc=d+(m.type=='drone'?900:0)-(m==p.tg?600:0);if(sc<bs){bs=sc;b=m}}p.tg=b}
   const m=p.tg;
   if(m&&!m.dead){const d=hyp(m.x-p.x,m.y-p.y,m.z-p.z),T=Math.min(d/650,4);p.v+=(330-p.v)*dt*.9;p.ab=Math.max(p.ab,.7);flyTo(p,m.x+m.d[0]*m.v*T,Math.max(m.y+70,140),m.z+m.d[2]*m.v*T,1.05,dt);
-    const c=((m.x-p.x)*p.d[0]+(m.y-p.y)*p.d[1]+(m.z-p.z)*p.d[2])/d;if(p.cd<=0&&p.aam>0&&d<2300&&d>260&&c>.78&&m.sams<(m.type=='drone'?1:2))fireAam(p,m)}
+    const c=((m.x-p.x)*p.d[0]+(m.y-p.y)*p.d[1]+(m.z-p.z)*p.d[2])/d;if(p.cd<=0&&p.aam>0&&d<2300&&d>260&&c>.78&&m.sams<(m.type=='drone'||m.type=='lm'?1:2))fireAam(p,m)}
   else{const h=s.thA,ox=s.x+(h==null?0:Math.cos(h)*900),oz=s.z+(h==null?0:Math.sin(h)*900),a=Math.atan2(p.z-oz,p.x-ox)+.42;p.v+=(AIRW.v-p.v)*dt*.6;flyTo(p,ox+Math.cos(a)*AIRW.r,AIRW.alt+Math.sin(p.ph)*50,oz+Math.sin(a)*AIRW.r,.75,dt)}
   if(p.aam<=0&&!box()||p.t>260&&!m)p.st='rtb'}
 function fireAam(p,m){if(!box())p.aam--;p.cd=2.4;m.sams++;G.st.sam++;const k=p.bay=-(p.bay||1),r=nrm(crs(p.d,p.up)),q={x:p.x+r[0]*3*k,y:p.y-1.5,z:p.z+r[2]*3*k,d:p.d.slice(),v:p.v+60,t:0,st:1,tg:m,kind:'aam',K:SAMT.aam,s:p.s};ignite(q);sams.push(q);AU.vls(p.x,p.y,p.z);addLight(p.x,p.y,p.z,1,.7,.4,90,.25)}
@@ -1388,7 +1461,7 @@ function sim(dt){
   for(let i=queue.length-1;i>=0;i--)if(queue[i].t<=simT){const q=queue.splice(i,1)[0];q.f()}
   if(G.mode=='defense')waves(dt);for(const k in G.cool)G.cool[k]=Math.max(0,G.cool[k]-dt);G.vlsT=Math.max(0,G.vlsT-dt);if(G.chaffN<6&&(G.chaffT+=dt)>9){G.chaffT=0;G.chaffN++}
   for(const s of ships)shipStep(s,dt);for(const c of chaffs){c.t+=dt;c.x+=WIND[0]*.5*dt;c.z+=WIND[2]*.5*dt;if(c.t>c.life)c.dead=true}chaffs=chaffs.filter(c=>!c.dead);
-  airOps(dt);for(const p of planes)if(!p.dead)planeStep(p,dt);planes=planes.filter(p=>!p.dead);for(const m of threats)if(!m.dead)thinkThreat(m,dt);defend(dt);for(const q of sams)if(!q.dead)samStep(q,dt);guns(dt);
+  airOps(dt);for(const p of planes)if(!p.dead)planeStep(p,dt);planes=planes.filter(p=>!p.dead);for(const m of threats)if(!m.dead)thinkThreat(m,dt);defend(dt);for(const q of sams)if(!q.dead)samStep(q,dt);guns(dt);lasers(dt);nukeStep(dt);
   for(const d of debris){d.t+=dt;d.vy-=(d.flare?22:52)*dt;const k=Math.exp(-dt*(d.flare?.9:.35));d.vx*=k;d.vz*=k;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;if(d.y<0||d.t>(d.flare?4.6:6)){d.dead=true;stopTr(d);if(d.y<=0)splash(d.x,d.z,d.flare?.6:1.1,3)}}debris=debris.filter(d=>!d.dead);
   threats=threats.filter(m=>!m.dead);sams=sams.filter(q=>!q.dead);
   for(const a of[lights,ripples,shocks]){for(const l of a)l.t+=dt;for(let i=a.length-1;i>=0;i--)if(a[i].t>a[i].life)a.splice(i,1)}tcount();
@@ -1402,6 +1475,8 @@ function scene(){
     objs.push({m:s.m,M:s.M,D:s.D,k:lit*(G.look=='dusk'?.75:1),sh:1});if(s.num)objs.push({m:s.num,M:s.M,D:s.D,k:0});
     for(const t of s.tur){const p=xf(s.M,...t.p),b=M4.mul(s.M,M4.euler(...t.p,t.yaw,0,0)),sc=M4.basis([0,0,0],[1,0,0],[0,1,0],[0,0,1],TS);objs.push({m:'b_'+t.md,M:M4.mul(b,sc),sh:1,e:t.ok?null:[0,0,0],D:t.ok?null:BURNT});objs.push({m:'g_'+t.md,M:M4.mul(M4.mul(b,M4.euler(0,t.u*TS,0,0,t.ok?t.el:-.35,0)),sc),sh:1,D:t.ok?null:BURNT});
       if(t.fire&&t.mz){const f=rnd(.6,1.2);dyn(...t.mz,8*f,5,1.9,.45,1.4);dyn(...t.mz,2.6,9,6,3,1.5);L(...t.mz,1,.46,.14,80,f*1.5)}}
+    if(s.las){const z=s.las,b=M4.mul(s.M,M4.euler(...z.p,z.yaw,0,0)),sc=M4.basis([0,0,0],[1,0,0],[0,1,0],[0,0,1],TS);objs.push({m:'b_las',M:M4.mul(b,sc),sh:1,D:z.ok?null:BURNT});objs.push({m:'g_las',M:M4.mul(M4.mul(b,M4.euler(0,z.u*TS,0,0,z.ok?z.el:-.3,0)),sc),sh:1,D:z.ok?null:BURNT});
+      if(z.on&&z.bm){const[o,t]=z.bm,f=.8+Math.random()*.4;dyn(...o,2.4,2,3.2,4,.9);dyn(...t,6*f,6,4,2.4,1);dyn(...t,16*f,3,1.3,.5,.5);L(...t,1,.6,.35,90,f)}}
     if(s.pk&&s.E&&!s.E.arr&&s.hp>0)objs.push({m:'radar',M:M4.mul(s.M,M4.euler(s.E.mxr,s.itop-7*s.E.sy,0,simT*2.2,0,0)),sh:1});
     if(lit>.1){const nav=(x,y,z,r,g,b)=>{const p=xf(s.M,x,y,z);dyn(...p,1.7,r,g,b,.75*lit)};const C=s.C,k=s.s;if(C){const e=C.L/2-4;nav(C.ix+2,s.itop+1,C.iz,2.6,2.3,1.9);nav(e,C.top+.8,edgeAt(C.P,e),2.5,.25,.15);nav(e,C.top+.8,edgeAt(C.S,e),.2,2,.6);if(simT%1.6<.16)nav(C.ix-3,s.itop-5,C.iz,5,.6,.3);L(s.x+C.ix,s.y+C.top+13,s.z+C.iz-22,1,.72,.42,46,.5*lit)}else{const E=s.E;nav(E.mxr,s.itop+.6,0,2.6,2.3,1.9);nav(18*E.sx,16*E.sy,-8.4*E.sz,2.5,.25,.15);nav(18*E.sx,16*E.sy,8.4*E.sz,.2,2,.6);if(simT%1.6<.16)nav(E.mxr,s.itop-6,0,5,.6,.3)}}
     for(const f of s.fires)if(f.i>.05&&f.w){const k=f.i*(.8+.3*Math.sin(simT*13+f.l[0])+.2*Math.sin(simT*29+f.l[2]));dyn(f.w[0],f.w[1]+11+6*f.i,f.w[2],20*f.i+7,1.5,.42,.07,.5*k);L(f.w[0],f.w[1]+13,f.w[2],1,.37,.09,150+90*f.i,1.25*k)}}
@@ -1409,11 +1484,14 @@ function scene(){
   const mis=(o,m,k,extra)=>{const f=o.d,r=nrm(crs(f,Math.abs(f[1])>.95?[1,0,0]:[0,1,0])),u=crs(r,f),b={m,M:M4.basis([o.x,o.y,o.z],f,u,r,k),k:1,...extra};objs.push(b);return b};
   const tail=(o,L0)=>[o.x-o.d[0]*L0,o.y-o.d[1]*L0,o.z-o.d[2]*L0];
   const cone=(o,ahead,s,c)=>{const f=o.d,r=nrm(crs(f,[0,1,.001])),u=crs(r,f),p=[o.x+f[0]*ahead,o.y+f[1]*ahead,o.z+f[2]*ahead],M=M4.basis(p,f,u,r,1);for(let i=0;i<3;i++){M[i]*=s[0];M[4+i]*=s[1];M[8+i]*=s[1]}return{M,c}};
-  for(const m of threats){const k=SHOW[m.type],b=mis(m,m.type,k,m.type=='torp'?{}:null);
+  for(const n of nukes){const k=Math.exp(-n.t/2.4),w=Math.exp(-n.t*1.6);dyn(n.x,n.fy,n.z,n.R*1.7,6*w+3*k,3*w+1.1*k,2*w+.3*k,clamp(k*1.3,0,1));if(k>.02)L(n.x,n.fy,n.z,1.2,.55,.2,7000,2*k+6*w)}
+  for(const m of threats){const k=SHOW[m.type],b=mis(m,m.type=='nuke'?'asbm':m.type,k,m.type=='torp'?{}:null);
     if(m.type=='ashm'){const t=tail(m,12);dyn(...t,9,4.4,1.7,.5,.85);dyn(...t,3,7,5,3,1);L(...t,1,.5,.18,74,1.1)}
     else if(m.type=='hyper'){dyn(m.x,m.y,m.z,21,.5,1,2.6,.8);dyn(m.x+m.d[0]*14,m.y+m.d[1]*14,m.z+m.d[2]*14,6,4,5,7,1);L(m.x,m.y,m.z,.42,.66,1.25,240,.75);b.cone=cone(m,24,[95,24],[.5,.85,1.9,1.7])}
     else if(m.type=='asbm'){const f=sstep(6200,3200,m.y);dyn(m.x,m.y,m.z,30+26*f,3.2,1.05,.2,.9);dyn(m.x+m.d[0]*12,m.y+m.d[1]*12,m.z+m.d[2]*12,13,9,5.5,2.4,1);L(m.x,m.y,m.z,1.2,.45,.13,290,.9*(.3+f));b.cone=cone(m,24,[80,26],[2.2,.8,.22,1.7])}
-    else if(m.type=='drone'){const t=tail(m,5);dyn(...t,2.6,3,1.1,.4,.62)}}
+    else if(m.type=='nuke'){const f=sstep(7000,3400,m.y);dyn(m.x,m.y,m.z,30+26*f,3.6,1.6,.6,.9);dyn(m.x+m.d[0]*12,m.y+m.d[1]*12,m.z+m.d[2]*12,13,9,6.5,3.6,1);L(m.x,m.y,m.z,1.2,.55,.2,290,.9*(.3+f));b.cone=cone(m,24,[80,26],[2.4,1,.35,1.7])}
+    else if(m.type=='drone'){const t=tail(m,5);dyn(...t,2.6,3,1.1,.4,.62)}
+    else if(m.type=='lm'||m.type=='usv')dyn(m.x,m.y+(m.type=='usv'?2:0),m.z,2,2.6,.7,.5,simT%1<.5?.55:.18)}
   for(const q of sams){const b=mis(q,'sm',SHOW[q.kind]);if(q.st>0){const t=tail(q,9);dyn(...t,q.kind=='sm'?12:8,4.6,2.3,.8,.95);dyn(...t,4,9,7,4.6,1);L(...t,1,.6,.27,120,q.t<1.8?1.35:.8);if(q.cone>0)b.cone=cone(q,14,[44,17],[.75,.85,1,q.cone*2.4])}}
   for(const d of debris){dyn(d.x,d.y,d.z,d.flare?11:5,d.flare?7:4,d.flare?4.6:1.3,d.flare?2.8:.25,d.flare?1:.9*Math.max(.2,1-d.t/4));if(d.flare)L(d.x,d.y,d.z,1,.72,.45,90,.9)}
   for(const l of lights){const u=1-l.t/l.life,k=u*u*2.6;L(l.x,l.y,l.z,l.r,l.g,l.b,l.rad,k)}
@@ -1452,6 +1530,7 @@ function make2D(cv){
       for(const t of trails)if(!t.kind)line(t);parts(smokeR,0,900);g.globalCompositeOperation='lighter';for(const t of trails)if(t.kind==1)line(t);
       for(let i=0;i<DYN.c;i++){const o=i*PF,d=DYN.d,p=project(d[o],d[o+1],d[o+2]);if(!p)continue;const s=Math.max(d[o+8]*cam.px/p[2],2.2);if(s>VW)continue;g.globalAlpha=clamp(d[o+16],0,1);g.drawImage(spr([d[o+12],d[o+13],d[o+14]]),p[0]-s,p[1]-s,s*2,s*2)}g.globalAlpha=1;
       for(const pass of[[5,'rgba(255,70,20,.22)'],[1.6,'rgba(255,190,110,.95)']]){g.lineWidth=pass[0];g.strokeStyle=pass[1];g.beginPath();for(const b of bullets){const L=Math.min(b.t,.05),a=project(b.x-b.vx*L,b.y-b.vy*L,b.z-b.vz*L),c=project(b.x,b.y,b.z);if(a&&c){g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1])}}g.stroke()}
+      for(const pass of[[4,'rgba(120,190,255,.18)'],[1.3,'rgba(220,240,255,.85)']]){g.lineWidth=pass[0];g.strokeStyle=pass[1];g.beginPath();for(const s of ships){const z=s.las;if(!z||!z.on||!z.bm)continue;const a=project(...z.bm[0]),c=project(...z.bm[1]);if(a&&c){g.moveTo(a[0],a[1]);g.lineTo(c[0],c[1])}}g.stroke()}
       g.globalCompositeOperation='source-over';parts(fireR,1,700);
       if(e.cic>.02){g.globalCompositeOperation='color';g.fillStyle=`rgba(40,150,140,${e.cic*.9})`;g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over'}}}
 }
@@ -1496,13 +1575,13 @@ function ppi(){const S=pp.clientWidth;if(!S)return;const g=px2,W=pp.width=S*DPR;
   g.fillStyle='#9fe0b8';for(const q of planes){if(q.st=='deck'||q.st=='roll')continue;const p=P(q.x,q.z);g.fillRect(p[0]-.8,p[1]-.8,1.6,1.6)}
   for(const s of ships){if(s.gone)continue;const p=P(s.x,s.z);g.fillStyle=s.hp>0?'#b9d6d3':'#5d6b75';g.fillRect(p[0]-(s.id=='cv'?2:1.3),p[1]-(s.id=='cv'?2:1.3),s.id=='cv'?4:2.6,s.id=='cv'?4:2.6)}
   g.fillStyle='rgba(168,212,208,.8)';for(const q of sams){const p=P(q.x,q.z);g.fillRect(p[0]-.6,p[1]-.6,1.3,1.3)}
-  for(const m of threats){const p=P(m.x,m.z);g.fillStyle=m==G.prio?'#ffd08a':m.type=='drone'?'rgba(255,125,100,.7)':m.type=='torp'?'#8fc3e0':'#ff5a42';const z=m.type=='drone'?.9:1.7;g.beginPath();g.arc(p[0],p[1],z,0,TAU);g.fill()}
+  for(const m of threats){const p=P(m.x,m.z);g.fillStyle=m==G.prio?'#ffd08a':m.type=='nuke'?'#ffe45c':m.type=='drone'||m.type=='lm'?'rgba(255,125,100,.7)':m.type=='torp'?'#8fc3e0':'#ff5a42';const z=m.type=='drone'?.9:1.7;g.beginPath();g.arc(p[0],p[1],z,0,TAU);g.fill()}
   for(const k of chaffs){const p=P(k.x,k.z);g.fillStyle='rgba(220,228,232,.45)';g.beginPath();g.arc(p[0],p[1],2.4,0,TAU);g.fill()}g.restore()}
 
 /* ============================================================
    界面
    ============================================================ */
-$('#arms').innerHTML=ARMS.map((k,i)=>`<button id="w${i}" data-w="${k}" ${k=='tot'?'':`aria-pressed="${k=='ashm'}"`}><kbd>${i+1}</kbd><svg viewBox="0 0 54 20" aria-hidden="true">${TY[k].icon}</svg><span>${TY[k].n}</span><i class="cd"></i></button>`).join('');
+$('#arms').innerHTML=ARMS.map((k,i)=>`<button id="w${i}" data-w="${k}" ${k=='tot'?'':`aria-pressed="${k=='ashm'}"`}><kbd>${i+1}</kbd><svg viewBox="0 0 54 20" aria-hidden="true">${TY[k].icon}</svg><span class="wl">${TY[k].n}</span><span class="ws">${TY[k].s||TY[k].n}</span><i class="cd"></i></button>`).join('');
 const press=(q,f)=>$$(q).forEach(b=>b.setAttribute('aria-pressed',f(b)));
 let hintT=0,hintKey='';
 function hint(t,s=9){$('#hint').textContent=t;$('#hint').classList.remove('off');hintT=realT+s}
@@ -1521,7 +1600,7 @@ function trackCam(dt){if(!G.tracking)return;let o=G.track;if(!o||o.dead){if(o&&o
   const far=o.type=='asbm';Object.assign(cam,{gx:o.x+o.d[0]*(far?0:30),gy:Math.max(o.y,8)+8,gz:o.z+o.d[2]*(far?0:30),gd:o.v>800?330:190,gpit:far?.5:.17,gfov:.85});cam.gyaw=cam.yaw+wrap(Math.atan2(o.d[2],o.d[0])+.34-cam.yaw);const k=1-Math.exp(-dt*12*Math.max(G.ts,.4));cam.tx+=(cam.gx-cam.tx)*k;cam.ty+=(cam.gy-cam.ty)*k;cam.tz+=(cam.gz-cam.tz)*k}
 function selWeapon(k){if(k=='tot'||G.mode=='defense'){if((G.cool[k]||0)>0){hint(`${TY[k].n}装填中 ${Math.ceil(G.cool[k])} 秒`,2);return}if(G.over&&!box())return;if(k=='tot')launchTOT();else{const a=rnd(0,TAU);launch(k,[[Math.cos(a)*10,Math.sin(a)*10]])}if(!box())G.cool[k]=TY[k].cd;return}
   G.weapon=k;press('#arms button:not(#w5)',b=>b.dataset.w==k)}
-function salvo(){if(G.vlsT>0||ships[0].hp<=0&&!alive().length)return;const L=threats.filter(m=>!m.dead&&m.type!='torp'&&!m.lure&&m.rg<7600).sort((a,b)=>(a.type=='drone')*6-(b.type=='drone')*6+a.tti-b.tti).slice(0,8);if(!L.length){hint('射程内暂无空中目标',3);return}let n=0;L.forEach((m,i)=>later(i*.13,()=>{if(m.dead)return;for(const s of ships)s.cd=0;assign(m,{ch:4,cd:.1})}));n=L.length;G.vlsT=box()?.4:9;log(`紧急齐射 覆盖 ${n} 个目标`,'g')}
+function salvo(){if(G.vlsT>0||ships[0].hp<=0&&!alive().length)return;const L=threats.filter(m=>!m.dead&&!m.T.sea&&!m.lure&&m.rg<7600).sort((a,b)=>(a.type=='drone')*6-(b.type=='drone')*6+a.tti-b.tti).slice(0,8);if(!L.length){hint('射程内暂无空中目标',3);return}let n=0;L.forEach((m,i)=>later(i*.13,()=>{if(m.dead)return;for(const s of ships)s.cd=0;assign(m,{ch:4,cd:.1})}));n=L.length;G.vlsT=box()?.4:9;log(`紧急齐射 覆盖 ${n} 个目标`,'g')}
 function userChaff(){if(G.chaffN<=0&&!box())return;const c=threats.filter(m=>m.T.sed&&!m.lure&&!m.dead).sort((a,b)=>a.tti-b.tti)[0],s=c&&c.tg.hp>0?c.tg:alive()[0];if(!s)return;popChaff(s,c);if(!box())G.chaffN--}
 function engage(m){if(!m||m.dead)return;G.prio=m;m.seen=Math.max(m.seen,2);let n=0;for(let i=0;i<2;i++){for(const s of ships)s.cd=0;if(assign(m,{ch:3,cd:.25}))n++}hint(n?`${m.T.n} 已分配 ${n} 枚拦截弹`:'目标不在射程内或垂发已耗尽',3);AU.tick()}
 function repair(){resetFleet();log('编队已修复','g')}
@@ -1548,7 +1627,7 @@ function drawYard(){const h=flag(),C=CLS[h.cls],ok=h.st=='现役';yEsc();press('
   if(yT=='add'){const inF=new Set(ships.slice(1).map(e=>e.uid)),def=new Set([...Array(Math.min(CFG.esc,ESCL[h.nat].length))].map((_,i)=>h.nat+':'+i)),btn=id=>{const{e}=escOf(id);return`<button data-e="${id}" aria-pressed="${inF.has(id)}"${def.has(id)?' class="fix" title="随旗舰编组，用护航数量调整"':''}>${e[1]}<small>${e[2]}</small></button>`};
     $('#yList').innerHTML=`<h3>防空最强</h3><div>${TOPAD.map(btn).join('')}</div>`+Object.keys(ESCL).map(n=>`<h3>${NAV[n].n}</h3><div>${ESCL[n].map((_,i)=>btn(n+':'+i)).join('')}</div>`).join('');
     const am=ships.reduce((a,s)=>a+(s.hp>0?s.ammoV:0),0),cw=ships.reduce((a,s)=>a+s.tur.filter(t=>t.ok).length,0),x=ySel&&escOf(ySel),E=x&&ESC[x.e[0]];
-    $('#yInfo').innerHTML=`<h2>编队 ${ships.length} 艘<small>护航 ${ships.length-1} / ${MAXESC}</small></h2><p${yMsg?' class="w"':''}>${yMsg||'点选战舰加入或移出编队，同一艘只能加入一次'}</p><dl>${[['垂发防空弹',box()?'无限':am+' 枚'],['近防炮',cw+' 座'],...(x?[[x.e[1]+'号',`${x.e[3]||E.n}（${x.e[4]||E.ty}）　${NAV[x.nat].n}　${E.t}<br>垂发 ${E.vls} 单元　近防炮 ${ciwsTxt(E.turR)}`]]:[])].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('')}</dl>`;return}
+    $('#yInfo').innerHTML=`<h2>编队 ${ships.length} 艘<small>护航 ${ships.length-1} / ${MAXESC}</small></h2><p${yMsg?' class="w"':''}>${yMsg||'点选战舰加入或移出编队，同一艘只能加入一次'}</p><dl>${[['垂发防空弹',box()?'无限':am+' 枚'],['近防炮',cw+' 座'],['激光防空',`<span class="seg">${['关闭','仅实装舰','全编队'].map((t,i)=>`<button class="tg" data-las="${i}" aria-pressed="${CFG.las==i}">${t}</button>`).join('')}</span><br><small>${CFG.las?`${ships.filter(s=>s.las).length} 座　`:''}普雷贝尔号已实装 HELIOS，其余为假想加装</small>`],...(x?[[x.e[1]+'号',`${x.e[3]||E.n}（${x.e[4]||E.ty}）　${NAV[x.nat].n}　${E.t}<br>垂发 ${E.vls} 单元　近防炮 ${ciwsTxt(E.turR)}`]]:[])].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('')}</dl>`;return}
   $('#yList').innerHTML=Object.keys(NAV).map(n=>`<h3>${NAV[n].n}</h3><div>${HULLS.filter(x=>x.nat==n).map(x=>`<button data-id="${x.id}" aria-pressed="${x.id==h.id}">${x.n}${x.no?`<small>${x.no}</small>`:''}</button>`).join('')}</div>`).join('');
   const fly=C.jets&&C.jets.some(k=>!NOFTR.includes(k))&&!/改装/.test(h.st);
   $('#yInfo').innerHTML=`<h2>${h.n}${/首舰/.test(h.n)?'':'号'}<small>${h.no}</small></h2><p>${C.n}　<em class="${ok?'':'w'}">${h.st}</em></p><dl>${[['尺寸',C.dim],['满载排水量',C.t],['动力',C.pw],['起降方式',C.ln],['舰载机',C.ac],['战斗机',airTxt(C,h)+(fly?`<button class="tg" id="yAir" aria-pressed="${!!CFG.air}">${CFG.air?'升空':'不升空'}</button>`:'')],['近防炮',ciwsTxt(ships[0].tur.map(t=>[0,0,0,t.k]))],['护航',escGroups()]].map(a=>`<dt>${a[0]}</dt><dd>${a[1]}</dd>`).join('')}</dl>`}
@@ -1556,7 +1635,7 @@ $('#yList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const y=
   if(b.dataset.e){const id=b.dataset.e;ySel=id;yMsg='';if(b.classList.contains('fix')){drawYard();$('#yList').scrollTop=y;return}const i=CFG.add.indexOf(id);if(i>=0)CFG.add.splice(i,1);else{if(ships.length-1>=MAXESC){yMsg=`编队已满，最多 ${MAXESC} 艘护航，先移出一艘再加`;drawYard();$('#yList').scrollTop=y;return}CFG.add.push(id)}saveCfg();setFlag(CFG.id);resetAll();drawYard();$('#yList').scrollTop=y;return}
   if(!b.dataset.id||b.dataset.id==CFG.id)return;setFlag(b.dataset.id);resetAll();drawYard();$('#yList').scrollTop=y;yardCam()};
 $('#yTab').onclick=e=>{const b=e.target.closest('button');if(!b)return;yT=b.dataset.t;drawYard();$('#yList').scrollTop=0;if(yT=='add')yardFleetCam();else yardCam()};
-$('#yInfo').onclick=e=>{if(!e.target.closest('#yAir'))return;CFG.air=CFG.air?0:1;saveCfg();resetAll();drawYard()};
+$('#yInfo').onclick=e=>{const lb=e.target.closest('[data-las]');if(lb){CFG.las=+lb.dataset.las;saveCfg();setFlag(CFG.id);resetAll();drawYard();return}if(!e.target.closest('#yAir'))return;CFG.air=CFG.air?0:1;saveCfg();resetAll();drawYard()};
 function yardFleetCam(){untrack();const port=VW<VH,d=port?3600:2500;Object.assign(cam,{gyaw:cam.yaw+wrap(-.62-cam.yaw),gpit:port?.62:.5,gd:d,gfov:.72,gx:port?60:-260,gy:0,gz:port?0:-120})}
 /* 护航名单按舰级分组，一级一行 */
 const escGroups=()=>{const g=new Map();for(const e of ships.slice(1)){const k=e.cls+(e.ty?'（'+e.ty+'）':'');if(!g.has(k))g.set(k,[]);g.get(k).push(`${e.n.replace(/号$/,'')} <small>${e.no}</small>`)}return[...g].map(([k,v])=>`${k}：${v.join('、')}`).join('<br>')};
@@ -1585,7 +1664,7 @@ function fireAt(pts){const k=G.weapon;if(G.over&&!box()){hint('航母已沉没�
 const up=e=>{if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(G.manual){if(!PT.size)G.trig=false;return}const g=gest;if(PT.size){if(g&&g.k=='pinch')gest={k:'none'};return}gest=null;if(!g)return;
   if(e.type=='pointercancel'){draw.pts=null;return}
   if(g.k=='aim'){if(draw.pts){const p=simplify(draw.pts);draw.pts=null;fireAt(p)}else if(g.s){G.target=G.target==g.s?null:g.s;hint(G.target?`已锁定 ${g.s.n}`:'取消锁定，默认攻击航母',3);AU.tick()}else fireAt([groundAt(e.clientX,e.clientY)])}
-  if(g.k=='def'&&!g.m){let b=null,bd=46;for(const m of threats){const p=project(m.x,m.y,m.z);if(!p||m.type=='torp')continue;const d=hyp(p[0]-e.clientX,p[1]-e.clientY);if(d<bd){bd=d;b=m}}if(b)engage(b)}};
+  if(g.k=='def'&&!g.m){let b=null,bd=46;for(const m of threats){const p=project(m.x,m.y,m.z);if(!p||m.T.sea)continue;const d=hyp(p[0]-e.clientX,p[1]-e.clientY);if(d<bd){bd=d;b=m}}if(b)engage(b)}};
 ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);ov.addEventListener('contextmenu',e=>e.preventDefault());
 ov.addEventListener('wheel',e=>{e.preventDefault();if(!G.manual)zoom(Math.exp(clamp(e.deltaY*(e.deltaMode?16:1),-160,160)*.0013))},{passive:false});
 /* 手绘折线抽稀，保留起点 */
@@ -1594,7 +1673,7 @@ function simplify(p){const o=[p[0]];for(let i=1;i<p.length;i++){const l=o[o.leng
 const KEY={};let spT=0,spHold=0;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();KEY[k]=1;
   if(e.code=='Space'){if(document.activeElement&&document.activeElement.tagName=='BUTTON')document.activeElement.blur();e.preventDefault();if(e.repeat)return;if(e.shiftKey){setTS(G.ts==.2?1:.2);return}const was=G.ts;spHold=0;spT=setTimeout(()=>{spHold=1;KEY.was=was||1;setTS(.2)},230);return}
-  if(e.repeat)return;if(k>='1'&&k<='6')selWeapon(ARMS[k-1]);else if(k=='c')setManual(!G.manual);else if(k=='r')reset();else if(k=='m')$('#bSnd').click();else if(k=='v')yard();else if(k=='escape'){draw.pts=null;gest=null;if(G.manual)setManual(false);$('#report').classList.remove('on')}});
+  if(e.repeat)return;if(k>='1'&&k<='9')selWeapon(ARMS[k-1]);else if(k=='c')setManual(!G.manual);else if(k=='r')reset();else if(k=='m')$('#bSnd').click();else if(k=='v')yard();else if(k=='escape'){draw.pts=null;gest=null;if(G.manual)setManual(false);$('#report').classList.remove('on')}});
 addEventListener('keyup',e=>{KEY[e.key.toLowerCase()]=0;if(e.code=='Space'){e.preventDefault();clearTimeout(spT);if(spHold){spHold=0;setTS(KEY.was)}else if(spT)setTS(G.ts?0:G.prevTs);spT=0}});
 addEventListener('blur',()=>{for(const k in KEY)KEY[k]=0;G.trig=false});
 
