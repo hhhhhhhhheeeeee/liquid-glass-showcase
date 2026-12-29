@@ -12,7 +12,7 @@ const TY={
   sup:{n:'超音速反舰导弹',skim:1,v:600,hp:42,dmg:185,det:3700,pk:.2,turn:1.5,r:7,sed:.17,burn:6}};
 const ARMS=['ashm','hyper','drone','asbm','torp','tot'];
 /* 各国反舰导弹在对抗模式中的名称 */
-const ASMN={us:{ashm:'LRASM'},cn:{ashm:'鹰击-83K',sup:'鹰击-18',hyper:'鹰击-21'},uk:{ashm:'NSM'},fr:{ashm:'飞鱼'},in:{ashm:'天王星',sup:'布拉莫斯'},jp:{ashm:'17 式反舰导弹'},it:{ashm:'奥托马特'},es:{ashm:'鱼叉'},tr:{ashm:'阿特马卡'},kr:{ashm:'海星'},au:{ashm:'NSM'},ru:{ashm:'天王星',sup:'缟玛瑙',hyper:'锆石'},th:{ashm:'鱼叉'},id:{ashm:'飞鱼'},br:{ashm:'MANSUP'},eg:{ashm:'飞鱼'}};
+const ASMN={us:{ashm:'LRASM'},cn:{ashm:'鹰击-83K',sup:'鹰击-18',hyper:'鹰击-21'},uk:{ashm:'NSM'},fr:{ashm:'飞鱼'},in:{ashm:'天王星',sup:'布拉莫斯'},jp:{ashm:'17 式反舰导弹'},it:{ashm:'奥托马特'},es:{ashm:'鱼叉'},tr:{ashm:'阿特马卡'},kr:{ashm:'海星'},au:{ashm:'NSM'},th:{ashm:'鱼叉'},id:{ashm:'飞鱼'},br:{ashm:'MANSUP'},eg:{ashm:'飞鱼'}};
 const HULLS=[];for(const nat in NAV)for(const h of NAV[nat].cv)HULLS.push({nat,cls:h[0],n:h[1],no:h[2],st:h[3]||'现役',id:nat+':'+(h[2]||h[1])});
 /* 激光炮位：航母装在左舷前部舷台 */
 for(const k in CLS){const C=CLS[k];C.tur=[...C.tur];if(C.L>=199){const x=C.L*.16;C.tur.push(['las',x,C.top-2.6,edgeAt(C.P,x)-2.2])}}
