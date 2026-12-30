@@ -112,7 +112,7 @@ const WX=3.2,WY=1.8;            /* 世界：x∈[0,3.2] 自西向东，y∈[0,1.
 const KMH=620, HPA=400;        /* 流场速度→km/h，压力→hPa */
 const HAS2=location.hash!=='#canvas2d'&&!!document.createElement('canvas').getContext('webgl2');
 const GW=HAS2?160:112, GH=HAS2?90:63; /* 回读网格，战术判定全部取自这里 */
-const NS=14, NJ=24, NC=4, NA=10, NQ=4, NL=12;
+const NS=26, NJ=24, NC=4, NA=10, NQ=4, NL=12;
 /* 阵地：主基地与两座中继站 */
 const SITES=[[.28,.87,0,0],[.60,1.36,0,1],[.64,.42,0,1],[WX-.28,.93,1,0],[WX-.60,.44,1,1],[WX-.64,1.38,1,1]];
 /* 群岛：x y 半径 高度，红蓝两侧点对称，中间是开阔海峡 */
@@ -379,6 +379,9 @@ const NR=.40,NCD=40; /* 核爆半径与冷却 */
 const COST=T.map(t=>t.c),SIDE=['蓝方','红方'],COL=['#6ab4ee','#f0705a'];
 const KIND=['台风','水龙卷','寒潮','冰雹云'],LIFE=[1e9,38,95,70],DRIFT=[.018,.070,.028,.036],VMAX=[.125,.17,.10,.12];
 const RT={ts:1,mode:0,sw:0,flash:0,t:0};
+const MAXS=10; /* 每方同时存在的风暴上限 */
+/* 对决模式下红方的让步：供能、对玩家的伤害、同时风暴数、漏判防御的概率 */
+const EASY={en:.55,dmg:.42,max:3,miss:.5};
 let G,sim,gameMode='duel',autoCast=false,autoLv=1; /* autoLv：0 关 1 节能 2 全力 */
 const RSV=[0,45,0]; /* 节能档给进攻留出的能量 */
 const catOf=k=>k<118?0:k<154?1:k<178?2:k<209?3:k<252?4:5;
@@ -401,7 +404,7 @@ const LOW='能量不足';
 /* 所有工具的统一入口，玩家与 AI 走同一条路；失败时返回原因 */
 function cast(f,k,a){if(G.over)return'对局已结束';const who=(autoCast?'自动防御：':'')+SIDE[f],my=s=>free()||s.f===f,foe=s=>free()||s.f!==f;
   const kd={0:0,5:1,6:2,7:3}[k];
-  if(kd!==undefined){if(!free()&&!inRange(f,a.x,a.y))return'只能放在己方阵列范围内';if(G.st.filter(s=>s.f===f).length>=5)return'同时最多维持 5 个风暴';if(!pay(f,COST[k]+18*(a.pow||0)))return LOW;const pw=a.pow||0;
+  if(kd!==undefined){if(!free()&&!inRange(f,a.x,a.y))return'只能放在己方阵列范围内';if(G.st.filter(s=>s.f===f).length>=MAXS)return`同时最多维持 ${MAXS} 个风暴`;if(!pay(f,COST[k]+18*(a.pow||0)))return LOW;const pw=a.pow||0;
     G.st.push({k:kd,x:a.x,y:a.y,f,w:[.12+.10*pw,.42+.04*pw,.17+.05*pw,.17+.04*pw][kd],pow:pw,sc:0,vx:0,vy:0,age:0,kmh:0,hpa:1013,cat:0,bt:1,cut:0});G.stat[f].n++;if(kd===2)AU.cold();else if(kd===3)AU.hail(1);else AU.thoom();if(kd===1)AU.whoosh();log(who+['播下气旋','放出水龙卷','发动寒潮','集结冰雹云'][kd],f);return}
   if(k===8){let dx=a.dx,dy=a.dy,l=hyp(dx||0,dy||0);if(!l){const t=nearest(alive(1-f),a)||core(1-f);dx=t.x-a.x;dy=t.y-a.y;l=hyp(dx,dy)}if(!free()&&!inRange(f,a.x,a.y))return'起点要在己方阵列范围内';if(G.sq.length>=NQ)return'空中的飑线已经够多了';if(!pay(f,COST[8]))return LOW;G.sq.push({x:a.x,y:a.y,dx:dx/l,dy:dy/l,f,s:1,t:0,T:26,bt:1});G.stat[f].n++;AU.whoosh();AU.thoom();log(who+'推出飑线',f);return}
   if(k===1){const j=jetPath(a.p);if(!j)return'拖长一点才能形成急流';if(!pay(f,jetCost(j.L)))return LOW;G.jets.push({p:j.p,L:j.L,f,t:0,T:6});while(G.jets.length>4)G.jets.shift();AU.whoosh();return}
@@ -419,13 +422,13 @@ function bolt(x0,y0,x1,y1,pow,f,s){const seg=[];const go=(a,b,c,d,w,dep)=>{const
   const c=s?[1.5,1.05,1.9]:[1.1,1.35,1.8];G.bolts.push({seg,t:0,T:.42,c,pow});if(G.bolts.length>14)G.bolts.shift();G.L.push({x:x0,y:y0,r:.07+.03*pow,c:c.map(v=>v*1.5*pow),t:0,T:.38})}
 
 /* ============ 物理判定 ============ */
-function hurt(s,d,byBolt){if(s.hp<=0||G.over)return;s.hp=Math.max(0,s.hp-d);s.hit=Math.min(1,s.hit+(byBolt?.6:d*.4));if(s.hp<=0){s.dead=0;s.stress=0;s.fix=0;AU.fall();RT.flash=Math.max(RT.flash,.22);log(SIDE[s.f]+(s.relay?'中继站离线，抢修可以重启':'穹顶崩溃'),s.f);for(let i=0;i<4;i++)bolt(s.x+rnd(-.07,.07),s.y+rnd(-.07,.07),s.x,s.y,1,s.f,1);if(!s.relay&&!free())finish(1-s.f)}}
+function hurt(s,d,byBolt){if(s.hp<=0||G.over)return;if(!s.f&&gameMode==='duel')d*=EASY.dmg;s.hp=Math.max(0,s.hp-d);s.hit=Math.min(1,s.hit+(byBolt?.6:d*.4));if(s.hp<=0){s.dead=0;s.stress=0;s.fix=0;AU.fall();RT.flash=Math.max(RT.flash,.22);log(SIDE[s.f]+(s.relay?'中继站离线，抢修可以重启':'穹顶崩溃'),s.f);for(let i=0;i<4;i++)bolt(s.x+rnd(-.07,.07),s.y+rnd(-.07,.07),s.x,s.y,1,s.f,1);if(!s.relay&&!free())finish(1-s.f)}}
 /* 雷击：附近有浮标就先打浮标 */
 function strike(x,y,s,sc,dmg){const b=nearest(G.buoy.filter(b=>b.f===s.f),s,.30);if(b){bolt(x,y,b.x,b.y,1,s.f,sc);b.hp--;AU.crack(.8);return}bolt(x,y,s.x+rnd(-.006,.006),s.y+.012,1,s.f,sc);AU.crack(1);RT.flash=Math.max(RT.flash,.07);if(!G.over)G.stat[1-s.f].z++;if(s.sh<=0)hurt(s,dmg*(s.relay?2:1),1)}
 function finish(w){G.over=1;G.win=w;const g=G;setTimeout(()=>{if(G!==g)return;const me=gameMode==='duel';$('eT').textContent=me?(w?'蓝方穹顶失守':'红方穹顶已瘫痪'):SIDE[w]+'获胜';const t=Math.round(G.t);$('eP').textContent=me?(w?'看准来袭的是哪种风暴再出手：台风用冷锋，冰雹和龙卷用碘化银，寒潮靠加热，飑线靠高压阻塞。':'你的风暴击穿了对方电网。'):'一方主电网已归零。';
   $('eS').innerHTML=[['用时',(t/60|0)+':'+String(t%60).padStart(2,'0')],['剩余完整度',Math.ceil(core(w).hp)+'%'],['全场最高风速',Math.round(G.peak)+' km/h'],['发动风暴（蓝 / 红）',G.stat[0].n+' / '+G.stat[1].n],['命中雷击（蓝 / 红）',G.stat[0].z+' / '+G.stat[1].z]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');$('end').hidden=false;$('eA').focus({preventScroll:true})},2200)}
 function step(dt){G.t+=dt;RT.t+=dt;const sea=clamp((G.t-130)/180)*.05,grow=.42+clamp(G.t/130)*.4+clamp((G.t-130)/150)*1.7; /* 海温逐渐升高，久拖的对局会越来越猛 */
-  for(const f of[0,1])if(!G.over){let r=0;for(const s of alive(f))r+=(s.relay?1.1:3.1)*(s.ice>0?.15:1);G.en[f]=Math.min(100,G.en[f]+dt*(r+sea*20)*(f&&gameMode==='duel'?.8:1))}
+  for(const f of[0,1])if(!G.over){let r=0;for(const s of alive(f))r+=(s.relay?1.1:3.1)*(s.ice>0?.15:1);G.en[f]=Math.min(100,G.en[f]+dt*(r+sea*20)*(f&&gameMode==='duel'?EASY.en:1))}
   /* 风暴：移动由流场中的环境平均风加各自的习性决定 */
   for(const s of G.st){s.age+=dt;const R=s.k===1?.055:.125;let mx=0,my=0,mw=0,pk=0,mp=0;disc(s.x,s.y,R,(i,d)=>{const w=1-d*.5/R;mx+=F.vx[i]*w;my+=F.vy[i]*w;mw+=w;if(d<.10){pk=Math.max(pk,F.s[i]);mp=Math.min(mp,F.p[i])}});if(mw){mx/=mw;my/=mw}
     const L=alive(1-s.f);if(s.k===1)L.push(...G.buoy.filter(b=>b.f!==s.f&&dist(b,s)<.5));const tg=nearest(L,s);if(tg&&(!free()||s.k===1)){const l=dist(tg,s)+.01,k=DRIFT[s.k]*clamp(l*12);mx=mx*(s.k===1?.55:1)+(tg.x-s.x)/l*k;my=my*(s.k===1?.55:1)+(tg.y-s.y)/l*k}
@@ -483,7 +486,7 @@ function defend(f,A,e,lv){const mine=alive(f),can=k=>e>=COST[k],P=v=>Math.random
   for(const s of G.st)if(s.f!==f)for(const m of mine){const d=dist(s,m);if(d>.8)continue;const cl=((m.x-s.x)*s.vx+(m.y-s.y)*s.vy)/(d+.01),v=(s.k?[0,.85,.8,.95][s.k]:s.kmh/200+s.sc*.3)*(m.relay?1:1.3)*(1.2-d*1.1+clamp(cl*8,-.2,.6));if(v>tv){tv=v;th={s,m,d}}}
   const line=G.sq.filter(q=>q.f!==f).map(q=>{let m=null,d=9;for(const s of mine){const a=(s.x-q.x)*q.dx+(s.y-q.y)*q.dy,b=Math.abs(-(s.x-q.x)*q.dy+(s.y-q.y)*q.dx);if(a>0&&a<d&&b<.22){d=a;m=s}}return{q,m,d}}).filter(o=>o.m&&o.d<.75)[0];
   /* 核爆：一片海域里敌方风暴扎堆，或主基地快撑不住 */
-  if(can(13)&&(free()||G.ncd[f]<=0)&&!G.nk.length){let b=null,bv=0;const L=[...G.st.map(s=>({x:s.x+s.vx*1.8,y:s.y+s.vy*1.8,v:s.f===f?-1.3:s.k===0?s.w*4.5:.8})),...G.sq.map(q=>({x:q.x+q.dx*.19,y:q.y+q.dy*.19,v:q.f===f?-1:.9}))];for(const c of L){if(c.v<0||!inRange(f,c.x,c.y))continue;const m=nearest(mine,c);let x=c.x,y=c.y;const d=dist(m,c);if(d<.18){const k=(.18-d)/(d+.01);x+=(x-m.x)*k;y+=(y-m.y)*k}if(!inRange(f,x,y)||d>.6)continue;let v=0;for(const o of L)if(hyp(o.x-x,o.y-y)<NR*.92)v+=o.v;if(v>bv){bv=v;b={x,y}}}if(b&&bv>(core(f).hp<40?1.0:2.0)&&go(13,b))return R(tv,line,true)}
+  if(can(13)&&!(f&&gameMode==='duel')&&(free()||G.ncd[f]<=0)&&!G.nk.length){let b=null,bv=0;const L=[...G.st.map(s=>({x:s.x+s.vx*1.8,y:s.y+s.vy*1.8,v:s.f===f?-1.3:s.k===0?s.w*4.5:.8})),...G.sq.map(q=>({x:q.x+q.dx*.19,y:q.y+q.dy*.19,v:q.f===f?-1:.9}))];for(const c of L){if(c.v<0||!inRange(f,c.x,c.y))continue;const m=nearest(mine,c);let x=c.x,y=c.y;const d=dist(m,c);if(d<.18){const k=(.18-d)/(d+.01);x+=(x-m.x)*k;y+=(y-m.y)*k}if(!inRange(f,x,y)||d>.6)continue;let v=0;for(const o of L)if(hyp(o.x-x,o.y-y)<NR*.92)v+=o.v;if(v>bv){bv=v;b={x,y}}}if(b&&bv>(core(f).hp<40?1.0:2.0)&&go(13,b))return R(tv,line,true)}
   const hot=mine.filter(m=>m.stress>.12&&m.sh<=0).sort((a,b)=>b.stress-a.stress)[0];if(hot&&can(4)&&P(.45)&&go(4,hot))return R(tv,line,true);
   if(line&&A.cd<0){const{q,d}=line;if(d>.2&&can(9)){const k=Math.min(d-.08,.26);if(go(9,{x:q.x+q.dx*k,y:q.y+q.dy*k})){A.cd=rnd(7,11);return R(tv,line,true)}}if(can(10)&&go(10,q)){A.cd=rnd(5,9);return R(tv,line,true)}}
   if(th&&tv>.62){const{s,m,d}=th;
@@ -496,16 +499,16 @@ function defend(f,A,e,lv){const mine=alive(f),can=k=>e>=COST[k],P=v=>Math.random
   return R(tv,line,false)}
 /* 自动防御：替玩家盯防；沙盘里两边都会生效 */
 function autoDef(dt){const A=G.au;for(const k of['t','cd','jc','dc'])A[k]-=dt;if(A.t>0)return;A.t=rnd(.4,.7);for(const f of free()?[0,1]:[0]){autoCast=true;defend(f,A,free()?100:G.en[f]-RSV[autoLv],3);autoCast=false}}
-function ai(f,dt){const A=G.ai[f];for(const k of['t','seed','cd','jc','hc','dc'])A[k]-=dt;if(A.t>0)return;const slow=f&&gameMode==='duel';A.t=rnd(.5,.95)+(slow?.4:0);const mine=alive(f),foe=alive(1-f);if(!foe.length||!mine.length)return;
-  const D=defend(f,A,G.en[f],slow?4:3);if(D.done)return;const{tv,line}=D,e=G.en[f],can=k=>e>=COST[k],res=tv>.7||line?20:0;
+function ai(f,dt){const A=G.ai[f];for(const k of['t','seed','cd','jc','hc','dc'])A[k]-=dt;if(A.t>0)return;const slow=f&&gameMode==='duel';A.t=rnd(.5,.95)+(slow?.9:0);const mine=alive(f),foe=alive(1-f);if(!foe.length||!mine.length)return;
+  const D=slow&&Math.random()<EASY.miss?{tv:0,line:null}:defend(f,A,G.en[f],slow?4:3);if(D.done){if(slow){A.cd+=5;A.jc+=3}return}const{tv,line}=D,e=G.en[f],can=k=>e>=COST[k],res=tv>.7||line?20:0;
   /* 3. 推送、加热 */
   const own=G.st.filter(s=>s.f===f),cyc=own.filter(s=>s.k!==1&&(s.k||s.w>.10));let best=null,bv=-9;for(const s of cyc)for(const t of foe){const d=dist(s,t),v=s.w*3-d*.7+(t.relay?.12:.05+(3-foe.length)*.25)+(100-t.hp)*.002-(t.sh>0?.4:0);if(v>bv){bv=v;best={s,t,d}}}
   if(best){const{s,t,d}=best;if(!s.k&&d<.22&&s.sc<.1&&A.hc<0&&can(2)&&s.w>.19){cast(f,2,s);A.hc=rnd(8,12);return}
     const cl=((t.x-s.x)*s.vx+(t.y-s.y)*s.vy)/(d+.01);if(d>.08&&cl<.075&&(s.w>.19||s.k||s.age>9)&&A.jc<0&&e>=res+20){const l=d+.001,vx=(t.x-s.x)/l-s.vx*3,vy=(t.y-s.y)/l-s.vy*3,n=hyp(vx,vy)+.01,L=clamp(d,.14,.55);if(e>=res+jetCost(L+.08)){cast(f,1,{p:[[s.x-vx/n*.08,s.y-vy/n*.08],[s.x+vx/n*L,s.y+vy/n*L]]});A.jc=rnd(4,6.5);return}}}
   /* 4. 发动新风暴：类型随机搭配，对方开盾时偏向冰雹 */
-  if(own.length+G.sq.filter(q=>q.f===f).length<(e>80?5:4)&&A.seed<0&&e>=res+COST[0]+6){const shd=foe.some(s=>s.sh>0),W=[[0,own.some(s=>!s.k)?2.2:5],[5,2],[6,own.some(s=>s.k===2)?0:1.4],[7,shd?4:1.6],[8,1.8]];let r=rnd(W.reduce((a,b)=>a+b[1],0)),k=0;for(const w of W){r-=w[1];if(r<0){k=w[0];break}}
+  if(own.length+G.sq.filter(q=>q.f===f).length<(slow?(G.t<90?2:EASY.max):e>80?5:4)&&A.seed<0&&e>=res+COST[0]+6){const shd=foe.some(s=>s.sh>0),W=[[0,own.some(s=>!s.k)?2.2:5],[5,2],[6,own.some(s=>s.k===2)?0:1.4],[7,shd?4:1.6],[8,1.8]];let r=rnd(W.reduce((a,b)=>a+b[1],0)),k=0;for(const w of W){r-=w[1];if(r<0){k=w[0];break}}
     const pw=k?0:clamp((e-res-COST[0]-8)/18)*rnd(.5,1);let b=null,q=-9;for(let i=0;i<24;i++){const m=mine[Math.random()*mine.length|0],a=rnd(TAU),r=rnd(.14,rngOf(m)*.95),x=clamp(m.x+Math.cos(a)*r,.12,WX-.12),y=clamp(m.y+Math.sin(a)*r,.16,WY-.16);let v=-Math.min(...foe.map(o=>hyp(o.x-x,o.y-y)))-land(x,y)*.5+rnd(.3);for(const o of mine)if(hyp(o.x-x,o.y-y)<.13)v-=.6;for(const o of G.st)if(hyp(o.x-x,o.y-y)<.18)v-=.35;if(v>q){q=v;b={x,y}}}
-    if(k===8){const t=foe[Math.random()*foe.length|0];b.dx=t.x-b.x;b.dy=t.y-b.y}cast(f,k,{...b,pow:pw});A.seed=rnd(3.5,7)}}
+    if(k===8){const t=foe[Math.random()*foe.length|0];b.dx=t.x-b.x;b.dy=t.y-b.y}cast(f,k,{...b,pow:pw});A.seed=slow?rnd(7,12):rnd(3.5,7)}}
 
 /* ============ 风矢粒子 ============ */
 const PN=2600,PH=8,PT=new Float32Array(PN*2*PH),PA=new Float32Array(PN);let ph=0,pacc=0;
