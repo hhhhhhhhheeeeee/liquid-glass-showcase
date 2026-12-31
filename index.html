@@ -7308,26 +7308,30 @@ body>p{position:relative;z-index:1;margin:8px 16px 0!important;padding-bottom:ca
 #sponsorCopy{border-radius:18px}
 #promoToast{background:#1f1e1b}
 
-/* ---------- 底栏：悬浮胶囊 + 会抬起的透镜（交互参考 FlClash 的悬浮导航栏，独立实现） ---------- */
+/* ---------- 底栏：通透的悬浮胶囊 + 会抬起的透镜 ----------
+   质感与手感移植自 Taocrypt/MicMask 的 FloatingBottomBar，它来自 compose-miuix-ui/miuix（Copyright 2026 compose-miuix-ui contributors）
+   与 Kyant0/AndroidLiquidGlass，经 Miuzarte/ScrcpyForAndroid 移植，均为 Apache-2.0（https://www.apache.org/licenses/LICENSE-2.0）。
+   改动：用网页技术重写，底色和模糊更淡，点按也会拉伸，保留本站的甩动与水滴。 */
 .vb-dock-shell{display:none}
 .fd{position:fixed;z-index:100;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:min(274px,calc(100vw - 42px));height:62px;margin:0;translate:-50% 0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fd-bar{position:absolute;inset:0;border-radius:99px;will-change:transform;cursor:pointer}
-.fd-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(253,250,243,.66);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
-  box-shadow:0 8px 24px rgba(74,48,28,.16),0 1px 3px rgba(74,48,28,.08),inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.45)}
+.fd-bar::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(253,250,243,.38);-webkit-backdrop-filter:blur(6px) saturate(160%);backdrop-filter:blur(6px) saturate(160%);
+  box-shadow:0 8px 24px rgba(74,48,28,.13),0 1px 3px rgba(74,48,28,.07),inset 0 0 0 1px rgba(255,255,255,.4)}
 .fd-glow,.fd-hover{position:absolute;pointer-events:none;border-radius:99px}
-.fd-glow{inset:0;opacity:0;background:radial-gradient(circle 70px at var(--x,50%) var(--y,50%),rgba(255,255,255,.95),rgba(255,214,196,.35) 55%,transparent)}
+/* 按住时玻璃微微发亮，透镜下面最亮 */
+.fd-glow{inset:0;opacity:0;background:radial-gradient(circle 76px at var(--x,50%) 50%,rgba(255,255,255,.26) 50%,rgba(255,255,255,.06))}
 .fd-hover{top:4px;bottom:4px;left:0;background:rgba(26,25,23,.06);opacity:0;transition:opacity .2s,transform .26s cubic-bezier(.3,1.1,.5,1)}
 .fd-row{position:absolute;left:4px;top:4px;right:4px;bottom:4px;display:grid;grid-template-columns:repeat(3,1fr);padding:0 4px}
-.fd-tab,.fd-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;border:0;background:none;padding:0;border-radius:99px;font:600 10.5px/13px var(--font-sans);color:#55524a;cursor:pointer}
-.fd-tab svg,.fd-copy svg{width:25px;height:25px;stroke-width:1.9}
-.fd-lens{position:absolute;left:0;top:0;overflow:hidden;border-radius:99px;pointer-events:none;background:rgba(244,196,174,.62)}
+.fd-tab,.fd-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;border:0;background:none;padding:0;border-radius:99px;font:600 10.5px/13px var(--font-sans);color:#2f2c27;cursor:pointer;--halo:rgba(253,250,243,.9);text-shadow:0 0 2px var(--halo),0 0 5px var(--halo)}
+.fd-tab svg,.fd-copy svg{width:25px;height:25px;stroke-width:1.9;filter:drop-shadow(0 0 1.5px var(--halo))} /* 玻璃很透，字和图标带一圈淡光晕才读得清 */
+.fd-lens{position:absolute;left:0;top:0;overflow:hidden;border-radius:99px;pointer-events:none;background:rgba(74,48,28,.1)}
 .fd-inside{position:absolute;display:grid;grid-template-columns:repeat(3,1fr);padding:0 4px}
-.fd-inside .fd-copy{color:#a5472a;font-weight:700}
-.fd-rim{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none}
+.fd-inside .fd-copy{color:#a5472a;font-weight:700;scale:var(--z,1)}
+.fd-rim{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none;opacity:0;box-shadow:0 8px 20px -4px rgba(74,48,28,.24),0 0 0 .5px rgba(74,48,28,.1),inset 0 7px 9px -4px rgba(74,48,28,.2),inset 0 -2px 5px rgba(255,255,255,.3)}
 .fd-bend{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 /* 斜向受光的亮边：左上与右下亮，两侧暗下去 */
 .fd-bar::after,.fd-rim::after,.at-rim::after{content:"";position:absolute;inset:0;padding:1.2px;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,#fff,rgba(255,255,255,.1) 32%,rgba(255,255,255,.1) 68%,rgba(255,255,255,.95));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.fd.is-glass .fd-bar::before{background:rgba(253,250,243,.56);-webkit-backdrop-filter:blur(5px) saturate(180%) url(#fd-bend-bar);backdrop-filter:blur(5px) saturate(180%) url(#fd-bend-bar)}
+.fd.is-glass .fd-bar::before{background:rgba(253,250,243,.2);-webkit-backdrop-filter:blur(1.6px) saturate(150%) url(#fd-bend-bar);backdrop-filter:blur(1.6px) saturate(150%) url(#fd-bend-bar)}
 .fd.is-bent .fd-lens{-webkit-backdrop-filter:url(#fd-bend-lens);backdrop-filter:url(#fd-bend-lens)}
 .fd.is-glass.is-crossing .fd-bend{filter:url(#fd-bend-ink)}
 @media(max-width:1023px){.at-hero{column-gap:32px}.at-radar{--R:170px}}
@@ -7403,6 +7407,23 @@ function bendMap(w,h,band){
     var t=Math.max(0,Math.min(1,1-(r-m)/band)),d=1-Math.sqrt(1-t*t);
     im.data[i++]=Math.round(127.5-127*d*cx/m);im.data[i++]=128;im.data[i++]=Math.round(127.5-127*d*py/m);im.data[i++]=255;}
   g.putImageData(im,0,0);return c.toDataURL();
+}
+/* 透镜专用：方向混入一点指向中心的分量，像凸透镜；彩边只在对角明显，四边正中没有。
+   split 是这个颜色分到的色散（红正、蓝负），位移按 1+|split| 归一，滤镜的 scale 再乘回来。 */
+function dropMap(w,h,band,split){
+  var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d"),im=g.createImageData(w,h),r=h/2,i=0,x,y,S=1+Math.abs(split);
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    var px=x+.5-w/2,py=y+.5-h/2,cx=Math.max(0,Math.abs(px)-(w/2-r))*(px<0?-1:1),m=Math.hypot(cx,py)||1,o=Math.hypot(px,py)||1;
+    var t=Math.max(0,Math.min(1,1-(r-m)/band)),d=(1-Math.sqrt(1-t*t))*(1+split*px*py/(w*h/4))/S,nx=cx/m+px/o,ny=py/m+py/o,n=Math.hypot(nx,ny)||1;
+    im.data[i++]=Math.round(127.5-127*d*nx/n);im.data[i++]=128;im.data[i++]=Math.round(127.5-127*d*ny/n);im.data[i++]=255;}
+  g.putImageData(im,0,0);return c.toDataURL();
+}
+function dropFilter(id,w,h,band,push,split){
+  var ch=["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"];
+  return '<filter id="'+id+'" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'+ch.map(function(v,i){
+    var c=(1-i)*split,s=push*2*(1+Math.abs(c));
+    return '<feImage href="'+dropMap(w,h,band,c)+'" preserveAspectRatio="none" result="m'+i+'"/><feDisplacementMap in="SourceGraphic" in2="m'+i+'" xChannelSelector="R" yChannelSelector="B" scale="'+s+'" data-s="'+s+'" result="d'+i+'"/><feColorMatrix in="d'+i+'" values="'+v+'" result="c'+i+'"/>';}).join("")+
+    '<feBlend in="c0" in2="c1" mode="screen" result="a"/><feBlend in="a" in2="c2" mode="screen"/></filter>';
 }
 function bendFilter(id,map,push,split,soft){
   var ch=["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"];
@@ -7732,15 +7753,17 @@ function dock(){
   var sel=active();
   /* 弹簧：x 当前值，v 速度，t 目标，k 刚度，z 阻尼比 */
   function S(x){return{x:x,v:0,t:x,k:300,z:1};}
-  var pos=S(sel),lift=S(0),jel=S(0),swell=S(0),pull=S(0),light=S(0);
+  /* lift 管材质，wide、tall 管大小：宽高先后停下，才像水滴 */
+  var pos=S(sel),lift=S(0),wide=S(0),tall=S(0),rush=S(0),swell=S(0),pull=S(0),light=S(0),all=[pos,lift,wide,tall,rush,swell,pull,light];
+  function raise(v){to(lift,v,1000,1);to(wide,v,250,.65);to(tall,v,250,.7);}
   function to(s,t,k,z){s.t=t;s.k=k;s.z=z;if(reduced){s.x=t;s.v=0;}kick();}
-  var W=0,H=54,cell=86,lensW=94,raf=0,last=0,dropping=false;
+  var W=0,H=54,GROW_W=26,GROW_H=21,cell=86,lensW=94,raf=0,last=0,dropping=false;
   var bends=[],bent=-1,madeW=0,skin=-1;
   function glassUp(){
     if(!glassy||!W||madeW===W)return;madeW=W;
     var old=document.getElementById("fd-optics");if(old)old.remove();
     var v=document.createElementNS(NS,"svg");v.id="fd-optics";v.setAttribute("aria-hidden","true");v.setAttribute("width",0);v.setAttribute("height",0);v.style.position="absolute";
-    v.innerHTML=bendFilter("fd-bend-bar",bendMap(W,62,20),20,0)+bendFilter("fd-bend-lens",bendMap(Math.round(lensW+16),70,17),17,.14)+bendFilter("fd-bend-ink",bendMap(Math.round(lensW+16),70,15),11,0,1);
+    v.innerHTML=bendFilter("fd-bend-bar",bendMap(W,62,24),24,0)+dropFilter("fd-bend-lens",Math.round(lensW+GROW_W),H+GROW_H,14,20,.5)+bendFilter("fd-bend-ink",bendMap(Math.round(lensW+GROW_W)*2,(H+GROW_H)*2,28),6,0,1);
     document.body.appendChild(v);bends=[].slice.call(v.querySelectorAll("#fd-bend-lens feDisplacementMap,#fd-bend-ink feDisplacementMap"));bent=-1;nav.classList.add("is-glass");
   }
   /* 折射强度跟着透镜抬起的程度走；落下后整个关掉，静止时不花性能 */
@@ -7752,66 +7775,66 @@ function dock(){
   function center(p){return 8+cell*(p+.5);}
   function paint(){
     if(!W)return;
-    var l=Math.max(0,lift.x),j=jel.x,w=(lensW+16*l)*(1+j),h=(H+16*l)*(1-1.4*j),x=center(pos.x)-w/2-Math.tanh(pos.v/3)*Math.max(0,j)*w*.4,y=4+(H-h)/2; /* 前缘先到，尾巴拖后 */
+    /* 跑得越快拉得越长、压得越扁；前缘先到，尾巴拖后 */
+    var k=Math.max(0,Math.min(1,lift.x)),fast=Math.abs(rush.x)/10,sx=1/(1-Math.min(.2,fast*.75)),sy=1-Math.min(.2,fast*.25);
+    var w=(lensW+GROW_W*wide.x)*sx,h=(H+GROW_H*tall.x)*sy,x=center(pos.x)-w/2-Math.tanh(pos.v/3)*(sx-1)*w*.3,y=4+(H-h)/2;
     var box="translate("+x.toFixed(2)+"px,"+y.toFixed(2)+"px)";
     lens.style.width=rim.style.width=w.toFixed(2)+"px";lens.style.height=rim.style.height=h.toFixed(2)+"px";
     lens.style.transform=rim.style.transform=box;
-    var k=Math.min(1,l);bendBy(k);
+    bendBy(k);
     nav.classList.toggle("is-crossing",k>.05&&Math.abs(pos.x-Math.round(pos.x))>.07); /* 图标贴近边缘时才弯，停稳后文字保持锐利 */
     if(k.toFixed(2)!==skin){skin=k.toFixed(2);
-    lens.style.background="rgba("+(244+11*k|0)+","+(196+54*k|0)+","+(174+66*k|0)+","+(.62-(bends.length?.4:.22)*k).toFixed(3)+")";
-    rim.style.boxShadow="inset 0 1.5px 1px rgba(255,255,255,"+(.7+.3*k)+"),inset 0 -6px 10px -4px rgba(255,205,184,"+(.6+.4*k)+"),inset 0 0 0 1px rgba(255,255,255,"+(.25+.5*k)+"),inset 3px 0 6px -3px rgba(106,155,204,"+(.7*k)+"),inset -3px 0 6px -3px rgba(217,119,87,"+(.8*k)+"),0 "+(10*k).toFixed(1)+"px "+(22*k).toFixed(1)+"px -8px rgba(120,62,36,"+(.45*k)+")";}
+    /* 静止是一枚淡色底，抬起后底色褪尽，只剩玻璃 */
+    lens.style.background="rgba(74,48,28,"+(.1-.08*k).toFixed(3)+")";lens.style.setProperty("--k",skin);rim.style.opacity=skin;
+    inside.style.setProperty("--z",(1+.2*k).toFixed(3));}
     /* 透镜里是同一排图标的染色放大版；下面那排挖掉透镜的形状，避免重影 */
     inside.style.left=(4-x)+"px";inside.style.top=(4-y)+"px";inside.style.width=(W-8)+"px";inside.style.height=H+"px";
-    inside.style.transformOrigin=(x+w/2-4)+"px "+(H/2)+"px";inside.style.transform="scale("+(1+.16*l).toFixed(3)+")";
     var X=x-4,Y=y-4,r=Math.min(w,h)/2,f=function(n){return n.toFixed(1);};
     base.style.clipPath='path(evenodd,"M-40-40H'+(W+40)+'V'+(H+60)+'H-40Z M'+f(X+r)+' '+f(Y)+'H'+f(X+w-r)+'A'+f(r)+' '+f(r)+' 0 0 1 '+f(X+w-r)+' '+f(Y+h)+'H'+f(X+r)+'A'+f(r)+' '+f(r)+' 0 0 1 '+f(X+r)+' '+f(Y)+'Z")';
     /* 整条栏：按下鼓起，拖过两端被拽长 */
     var g=1+swell.x*Math.min(.25,16/W),p=pull.x;
     bar.style.transform="translateX("+p.toFixed(2)+"px) scale("+(g*(1+Math.abs(p)/W*.5)).toFixed(4)+","+g.toFixed(4)+")";
-    glow.style.opacity=Math.max(0,Math.min(1,light.x)).toFixed(3);
+    var on=Math.max(0,Math.min(1,light.x)).toFixed(3);glow.style.opacity=on;if(on>0)glow.style.setProperty("--x",(x+w/2).toFixed(1)+"px");
   }
   function tick(now){
     var dt=Math.min(.032,last?(now-last)/1000:.008);last=now;
-    var n=4,h=dt/n,i,acc=0,busy=false;
-    for(i=0;i<n;i++){[pos,lift,jel,swell,pull,light].forEach(function(s){
-      var a=s.k*(s.t-s.x)-2*s.z*Math.sqrt(s.k)*s.v;if(s===pos)acc=a;s.v+=a*h;s.x+=s.v*h;});}
-    /* 果冻：跑得快就拉长，急刹车就压扁 */
-    var brake=Math.max(0,-acc*(pos.v<0?-1:1));
-    jel.t=reduced?0:.15*Math.tanh(Math.abs(pos.v)/3)-.09*Math.tanh(brake/25);jel.k=130;jel.z=.72;
+    var n=6,h=dt/n,i,busy=false;
+    for(i=0;i<n;i++){all.forEach(function(s){s.v+=(s.k*(s.t-s.x)-2*s.z*Math.sqrt(s.k)*s.v)*h;s.x+=s.v*h;});}
+    rush.t=reduced?0:pos.v/2;rush.k=300;rush.z=.65; /* 每秒跑过几条底栏 */
     /* 轻点时透镜先完全抬起、滑到位，再落下 */
-    if(dropping&&!ptr&&lift.x>=.975&&Math.abs(pos.t-pos.x)<=.04){dropping=false;lift.t=0;lift.k=631;lift.z=1;}
-    [pos,lift,jel,swell,pull,light].forEach(function(s){
+    if(dropping&&ptr===null&&lift.x>=.975&&Math.abs(pos.t-pos.x)<=.05){dropping=false;raise(0);}
+    all.forEach(function(s){
       if(Math.abs(s.t-s.x)<.002&&Math.abs(s.v)<.02){s.x=s.t;s.v=0;}else busy=true;});
     paint();
     if(busy||dropping){raf=requestAnimationFrame(tick);}else{raf=0;last=0;}
   }
   function kick(){if(!raf){last=0;raf=requestAnimationFrame(tick);}}
   function buzz(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
-  function choose(i){to(pos,i,247,.95);if(i!==sel){sel=i;mark();old[i].click();}}
+  function choose(i){to(pos,i,1000,1);if(i!==sel){sel=i;mark();old[i].click();}}
   function mark(){tabs.forEach(function(b,i){if(i===sel)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});}
   new MutationObserver(function(){var i=active();if(i===sel)return;sel=i;mark();
-    if(!ptr){dropping=true;to(lift,1,631,1);to(pos,i,247,.95);}}).observe(document.getElementById("vbDock"),{subtree:true,attributes:true,attributeFilter:["class"]});
+    if(ptr===null){dropping=true;raise(1);to(pos,i,1000,1);}}).observe(document.getElementById("vbDock"),{subtree:true,attributes:true,attributeFilter:["class"]});
   var ptr=null,downX=0,dragging=false,over=0,trail=[];
   function band(o,lim){return lim*(1-1/(Math.abs(o)*.55/lim+1))*(o<0?-1:1);}
   function local(e){var q=nav.getBoundingClientRect();return{x:e.clientX-q.left,y:e.clientY-q.top,w:q.width};}
   function at(x){var p=(x-8)/cell-.5;if(p<0)return band(p,.35);if(p>2)return 2+band(p-2,.35);return p;}
   function idx(p){return Math.max(0,Math.min(2,Math.round(p)));}
-  function shine(p){glow.style.setProperty("--x",p.x+"px");glow.style.setProperty("--y",p.y+"px");}
   nav.addEventListener("pointerdown",function(e){
     if(ptr!==null||(e.button!==0&&e.pointerType==="mouse"))return;
     var p=local(e);ptr=e.pointerId;downX=p.x;dragging=false;dropping=false;trail=[[e.timeStamp,p.x]];over=idx(at(p.x));
     try{nav.setPointerCapture(ptr);}catch(x){}
-    hov.style.opacity="0";shine(p);to(light,1,3900,1);to(swell,1,311,.8);to(lift,1,631,1);to(pos,over,247,.95);e.preventDefault();
+    hov.style.opacity="0";to(light,1,300,.8);to(swell,1,311,.8);raise(1);to(pos,over,1000,1);e.preventDefault();
   });
   nav.addEventListener("pointermove",function(e){
     var p=local(e);
     if(ptr===null){if(e.pointerType==="mouse"){var i=idx(at(p.x));hov.style.width=lensW+"px";hov.style.transform="translateX("+(center(i)-lensW/2)+"px)";hov.style.opacity=i===sel?"0":"1";}return;}
     if(e.pointerId!==ptr)return;
-    shine(p);trail.push([e.timeStamp,p.x]);if(trail.length>5)trail.shift();
+    trail.push([e.timeStamp,p.x]);if(trail.length>5)trail.shift();
     if(!dragging&&Math.abs(p.x-downX)<8)return;dragging=true;
-    to(pull,band(p.x-Math.max(0,Math.min(p.w,p.x)),p.w<62?p.w*.22:13.5),2742,1);
-    var v=at(p.x);to(pos,v,1024,1);
+    /* 整条栏被手指带着让开一点（最多 4px），拖过两端再继续拽 */
+    var q=Math.max(-1,Math.min(1,(p.x-downX)/p.w)),give=4*(q<0?-1:1)*(1-(1-Math.abs(q))*(1-Math.abs(q)));
+    to(pull,give+band(p.x-Math.max(0,Math.min(p.w,p.x)),p.w<62?p.w*.22:13.5),2742,1);
+    var v=at(p.x);to(pos,v,1000,1);
     if(idx(v)!==over){over=idx(v);buzz();}
   });
   function end(e){
@@ -7821,7 +7844,7 @@ function dock(){
       var a=trail[0],b=trail[trail.length-1],vx=(b[1]-a[1])/Math.max(1,b[0]-a[0])*1000;
       if(e.timeStamp-b[0]<80)over=Math.max(over-1,Math.min(over+1,idx(pos.t+vx/cell*.1)));}
     dropping=true;to(pull,0,311,.8);to(swell,0,311,.8);to(light,0,160,1);
-    if(ok)choose(over);else to(pos,sel,247,.95);
+    if(ok)choose(over);else to(pos,sel,1000,1);
   }
   nav.addEventListener("pointerup",end);nav.addEventListener("pointercancel",end);
   nav.addEventListener("pointerleave",function(){hov.style.opacity="0";});
@@ -7908,16 +7931,17 @@ body:not(.is-tab-sliding) .page-viewport{overflow-x:visible}
 .lx-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(74,48,28,.16);opacity:var(--u,0)}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.lx-under::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(243,240,231,var(--u,0))}}
 /* ---------- 5 · AndrewPrifer/liquid-dom：底栏挤出一颗水滴；玻璃按背后的明暗换色 ---------- */
-.lx-orb{position:fixed;z-index:100;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:62px;height:62px;margin-left:-31px;padding:0;border:0;border-radius:50%;background:none;color:#55524a;cursor:pointer;visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lx-orb{position:fixed;z-index:100;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:62px;height:62px;margin-left:-31px;padding:0;border:0;border-radius:50%;background:none;color:#2f2c27;cursor:pointer;visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .lx-orb.is-out{visibility:visible}
-.lx-orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(253,250,243,.6);-webkit-backdrop-filter:blur(5px) saturate(180%);backdrop-filter:blur(5px) saturate(180%);
-  box-shadow:0 8px 24px rgba(74,48,28,.16),0 1px 3px rgba(74,48,28,.08),inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.45);transition:background-color .5s}
-.is-glass+.lx-orb::before{-webkit-backdrop-filter:blur(4px) saturate(180%) url(#lx-orb-bend);backdrop-filter:blur(4px) saturate(180%) url(#lx-orb-bend)}
+.lx-orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(253,250,243,.38);-webkit-backdrop-filter:blur(6px) saturate(160%);backdrop-filter:blur(6px) saturate(160%);
+  box-shadow:0 8px 24px rgba(74,48,28,.13),0 1px 3px rgba(74,48,28,.07),inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.4);transition:background-color .5s}
+.is-glass+.lx-orb::before{background:rgba(253,250,243,.2);-webkit-backdrop-filter:blur(1.6px) saturate(150%) url(#lx-orb-bend);backdrop-filter:blur(1.6px) saturate(150%) url(#lx-orb-bend)}
 .lx-orb svg{position:absolute;left:18px;top:18px;width:26px;height:26px;transition:opacity .2s,scale .3s;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .lx-orb .lx-up,.lx-orb.is-up .lx-find{opacity:0;scale:.6}
 .lx-orb.is-up .lx-up{opacity:1;scale:1}
 .lx-fuse,.lx-fuse-sh{position:fixed;z-index:99;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) - 30px);width:460px;height:122px;margin-left:-230px;pointer-events:none;visibility:hidden}
-.lx-fuse{background:rgba(253,250,243,.56);-webkit-backdrop-filter:blur(5px) saturate(180%);backdrop-filter:blur(5px) saturate(180%)}
+.lx-fuse{background:rgba(253,250,243,.38);-webkit-backdrop-filter:blur(6px) saturate(160%);backdrop-filter:blur(6px) saturate(160%)}
+.lx-fuse.is-clear{background:rgba(253,250,243,.2);-webkit-backdrop-filter:blur(1.6px) saturate(150%);backdrop-filter:blur(1.6px) saturate(150%)}
 .lx-fuse svg,.lx-fuse-sh svg{position:absolute;inset:0;width:100%;height:100%}
 .lx-fuse-sh path{fill:rgba(74,48,28,.2);filter:blur(10px);transform:translateY(7px)}
 .is-fusing .lx-fuse,.is-fusing .lx-fuse-sh{visibility:visible}
@@ -7925,10 +7949,11 @@ body:not(.is-tab-sliding) .page-viewport{overflow-x:visible}
 .fd-bar::before{transition:background-color .5s}
 .fd-tab{transition:color .5s}
 /* 背后是夜海时换成深色玻璃、浅色字 */
-.lx-dark .fd-bar::before,.lx-dark .fd.is-glass .fd-bar::before,.lx-dark .lx-orb::before,.lx-dark .lx-fuse{background-color:rgba(22,27,48,.5)}
+.lx-dark .fd-bar::before,.lx-dark .fd.is-glass .fd-bar::before,.lx-dark .lx-orb::before,.lx-dark .is-glass+.lx-orb::before,.lx-dark .lx-fuse{background-color:rgba(22,27,48,.28)}
 .lx-dark .fd-bar::before,.lx-dark .lx-orb::before{box-shadow:0 8px 24px rgba(10,14,34,.34),inset 0 1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2)}
-.lx-dark .fd-tab,.lx-dark .lx-orb{color:#fff}
-.lx-dark .fd:not(.is-bent) .fd-lens{background:rgba(255,228,214,.9)!important}
+.lx-dark .fd-tab,.lx-dark .fd-copy,.lx-dark .lx-orb{color:#fff;--halo:rgba(16,20,40,.75)}
+.lx-dark .fd-inside .fd-copy{color:#ffd0ba}
+.lx-dark .fd-lens{background:rgba(255,255,255,calc(.18*(1 - var(--k,0))))!important}
 @media(max-width:371px){.fd{width:calc(100vw - 104px)}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.lx-orb::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fdfaf3!important}}
 </style>
@@ -8097,7 +8122,7 @@ wide();onScroll();
   var orb=document.createElement("button");orb.type="button";orb.className="lx-orb";orb.setAttribute("data-no-swipe","true");nav.after(orb);
   svg("lx-find",orb,'<circle cx="11" cy="11" r="6.800"/><path d="M16.200 16.200L21 21"/>').setAttribute("viewBox","0 0 24 24");
   svg("lx-up",orb,'<path d="M12 19.500V5M5.500 11L12 4.500 18.500 11"/>').setAttribute("viewBox","0 0 24 24");
-  var shadow=el("lx-fuse-sh"),face=el("lx-fuse");nav.before(shadow,face);
+  var shadow=el("lx-fuse-sh"),face=el("lx-fuse"+(glassy?" is-clear":""));nav.before(shadow,face);
   var sp=svg("",shadow,"<path/>").firstChild,fp=svg("",face,'<path fill="none" stroke="url(#lx-white)" stroke-width="2.400"/>').firstChild;
   svg("",root,'<linearGradient id="lx-white" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity=".25"/><stop offset=".65" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>'+(glassy?K.bendFilter("lx-orb-bend",K.bendMap(D,D,20),18,.06):"")).style.cssText="position:absolute;width:0;height:0";
   var s={x:0,v:0},out=0;
@@ -8160,7 +8185,7 @@ wide();onScroll();
 @media(pointer:coarse){.lx-under::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(243,240,231,calc(.96*var(--u,0)))}}
 body.is-touching .porcelain-card.fx-beam::after,body.is-touching .at-sweep,body.is-scrolling .at-sweep,body.is-touching .at-blip i,body.is-scrolling .at-blip i{animation-play-state:paused}
 /* 省电档：连续掉帧时自动启用，1 档去掉折射，2 档去掉背景模糊 */
-.lx-lite .fd.is-glass .fd-bar::before,.lx-lite .is-glass+.lx-orb::before{-webkit-backdrop-filter:blur(5px) saturate(180%);backdrop-filter:blur(5px) saturate(180%)}
+.lx-lite .fd.is-glass .fd-bar::before,.lx-lite .is-glass+.lx-orb::before{-webkit-backdrop-filter:blur(3px) saturate(150%);backdrop-filter:blur(3px) saturate(150%)}
 .lx-lite .fd.is-bent .fd-lens{-webkit-backdrop-filter:none;backdrop-filter:none}
 .lx-lite2 .fd.is-glass .fd-bar::before,.lx-lite2 .is-glass+.lx-orb::before,.lx-lite2 .liquid-glass,.lx-lite2 .lx-fuse{-webkit-backdrop-filter:none;backdrop-filter:none}
 .lx-lite2 body:not(.lx-dark) .fd-bar::before,.lx-lite2 body:not(.lx-dark) .lx-orb::before,.lx-lite2 body:not(.lx-dark) .lx-fuse{background-color:rgba(253,250,243,.94)!important}

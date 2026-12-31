@@ -16,7 +16,14 @@ description: 修改或新做本站的液态玻璃底栏、分类栏、平台筛�
 | `.fd-row` | 普通图标，用 `clip-path` 挖掉透镜的位置，避免重影 |
 | `.fd-lens` | 透镜，折射背后的页面 |
 | `.fd-bend > .fd-inside` | 透镜里染色放大的图标，单独弯曲 |
-| `.fd-rim` | 高光与投影 |
+| `.fd-rim` | 高光与投影，写死在样式里，脚本只改透明度 |
+
+主站底栏的质感移植自 MicMask（Apache-2.0，出处写在 `atelier-css` 的注释里，不要删；许可证全文在 `licenses/`）。站长要“最通透的那种”：
+
+- 底色不超过 20%，模糊 1.6px。不要加回厚磨砂；看不清字时调 `--halo` 光晕。
+- 静止是一枚淡灰底，抬起后底色褪尽，只剩玻璃。陶土色只留在图标和文字上。
+- `.fd-bar::before`、`.lx-orb::before`、`.lx-fuse.is-clear` 是同一种玻璃，底色和模糊要一起改，否则水滴挤出时会闪。
+- 透镜的滤镜由 `dropFilter()` 生成：方向略指向中心，彩边只在对角。其余玻璃仍用 `bendFilter()`。
 
 ## 分类栏与平台筛选
 
@@ -30,7 +37,7 @@ description: 修改或新做本站的液态玻璃底栏、分类栏、平台筛�
 
 ## 福利页 `fuli/index.html`
 
-玻璃、雷达、分类栏和底栏的代码与主站同源，各自内嵌一份，改动时两边一起改。福利页专属的是分级滑块 `gradeLens()`、吸顶分类栏的折射 `barGlass()`，以及底栏的三个视图（全部、已核实、限时）。数据在 `CATS` 和 `D`，不要改。
+玻璃、雷达、分类栏的代码与主站同源，各自内嵌一份，改动时两边一起改。底栏目前不同：主站是通透版，福利页还是原来的磨砂版。福利页专属的是分级滑块 `gradeLens()`、吸顶分类栏的折射 `barGlass()`，以及底栏的三个视图（全部、已核实、限时）。数据在 `CATS` 和 `D`，不要改。
 
 ## 五个项目的增强（仅主站）
 
@@ -67,7 +74,7 @@ description: 修改或新做本站的液态玻璃底栏、分类栏、平台筛�
 
 ## 手感
 
-- 弹簧参数为刚度 k、阻尼比 z。位置 247/0.95，跟手 1024/1，抬起 631/1，按压 311/0.8，形变 130/0.72。
+- 弹簧参数为刚度 k、阻尼比 z。位置 247/0.95，跟手 1024/1，抬起 631/1，按压 311/0.8，形变 130/0.72。主站底栏另用一组：位置 1000/1，材质 1000/1，宽 250/0.65，高 250/0.7，速度 300/0.65。
 - 站长喜欢 Q 弹但不晃：阻尼比不要低于 0.65，最多回弹一次。
 - 前缘先到、尾巴拖后；急停时压扁。
 - 轻点时先完全抬起、滑到位，再落下。拖过两端用橡皮筋阻力。
@@ -101,4 +108,5 @@ description: 修改或新做本站的液态玻璃底栏、分类栏、平台筛�
 | [Kashifstar151/rn-liquid-glass-bottom-tabs](https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs) | MIT | 水滴经过时图标的起伏（React Native） |
 | [mikonyaa/LiquidGlassTabBars](https://github.com/mikonyaa/LiquidGlassTabBars) | MIT | 只有选中项显示文字的变体（SwiftUI） |
 | [fmonclus/liquid_glass_bottom_bar](https://github.com/fmonclus/liquid_glass_bottom_bar) | MIT 文本，署名未填写 | 简单的毛玻璃底栏（Flutter） |
+| [Taocrypt/MicMask](https://github.com/Taocrypt/MicMask) | 项目 GPL-3.0；`ui2/glass` 目录来自 miuix 与 AndroidLiquidGlass，为 Apache-2.0，只能用这部分 | 主站底栏的通透质感、鼓起和拉伸（Compose） |
 | [chen08209/FlClash](https://github.com/chen08209/FlClash) | GPL-3.0，不要复制代码 | 按压、拖动、甩动的交互 |
