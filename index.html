@@ -7847,6 +7847,7 @@ function dock(){
   if(window.ResizeObserver)new ResizeObserver(measure).observe(bar);
   mark();measure();
 }
+window.atelierKit={reduced:reduced,glassy:glassy,el:el,spring:spring,bendMap:bendMap,bendFilter:bendFilter};
 buildRadar();saveBars();jelly();dock();
 })();
 </script>
@@ -7874,5 +7875,105 @@ buildRadar();saveBars();jelly();dock();
 @media(max-width:350px){.lg-entry-t b{font-size:18px}.lg-entry-t span{display:none}}
 @media(prefers-reduced-motion:reduce){.lg-entry,.lg-entry *{transition:none!important}}
 </style>
+<style id="glass-five-css">
+/* ---------- 1 · bilalgursen/liquid-glass：亮边跟着指针走，水滴融进按钮 ---------- */
+.lx-rim{position:absolute;inset:0;z-index:3;padding:1.6px;border-radius:inherit;pointer-events:none;opacity:var(--ra,0);transition:opacity .25s;
+  background:radial-gradient(130px circle at var(--rx,50%) var(--ry,50%),#fff,rgba(226,132,98,.95) 34%,rgba(217,119,87,0) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.lg-entry .lx-rim{padding:2px;background:radial-gradient(220px circle at var(--rx,50%) var(--ry,50%),#fff,rgba(255,226,206,.9) 36%,rgba(255,255,255,0) 100%)}
+.copy-btn.is-goo{position:relative;height:46px;padding:0;background:none;box-shadow:none;isolation:isolate}
+.copy-btn.is-goo:active{transform:none}
+.lx-goo-face{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:-1;filter:drop-shadow(0 6px 7px rgba(165,71,42,.2))}
+.copy-btn.is-goo .lx-label{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;justify-content:center;transition:opacity .2s,filter .2s}
+.copy-btn.is-goo .lx-label.is-swap{opacity:0;filter:blur(4px)}
+.copy-btn.is-goo .lx-ico{position:absolute;right:0;top:0;width:46px;height:46px;display:grid;place-items:center}
+.lx-ico svg{grid-area:1/1;width:18px;height:18px;transition:opacity .2s,scale .3s}
+.lx-ico .lx-ok{opacity:0;scale:.6}
+.lx-ok path{stroke-dasharray:1;stroke-dashoffset:1}
+.is-done .lx-ico svg{opacity:0;scale:.6}
+.is-done .lx-ico .lx-ok{opacity:1;scale:1}
+.is-done .lx-ok path{stroke-dashoffset:0;transition:stroke-dashoffset .34s .1s cubic-bezier(.4,0,.2,1)}
+</style>
+<script id="glass-five-js">
+(function(){"use strict";
+/* 五个液态玻璃项目的思路，按顺序各取一两样。代码均为独立编写；来源、许可证和取舍见 .claude/skills/liquid-glass-dock。
+   弹簧、折射等底层函数来自上面的 atelier-js。 */
+var K=window.atelierKit;if(!K)return;
+var reduced=K.reduced,glassy=K.glassy,el=K.el,spring=K.spring,NS="http://www.w3.org/2000/svg";
+function $(s,r){return(r||document).querySelector(s);}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+function near(s,to,e){return Math.abs(s.x-to)<e&&Math.abs(s.v)<e*12;}
+/* 逐帧循环：step 返回 false 就停 */
+function loop(step){var raf=0,last=0;
+  function f(now){var dt=Math.min(.032,last?(now-last)/1000:.008);last=now;raf=step(dt)?requestAnimationFrame(f):0;}
+  return function(){if(!raf){last=0;raf=requestAnimationFrame(f);}};}
+function svg(cls,parent,html){var v=document.createElementNS(NS,"svg");v.setAttribute("class",cls);v.setAttribute("aria-hidden","true");v.innerHTML=html;if(parent)parent.appendChild(v);return v;}
+
+/* ---------- 1 · bilalgursen/liquid-glass ---------- */
+/* 亮边：光落在离指针最近的那一侧，靠近就亮、走远就暗。触屏没有悬停，不处理。 */
+var rims=[];
+function rim(n){if(n)rims.push([n,el("lx-rim",n,"span")]);}
+rim($(".search-wrap"));rim($("#platformSegmented"));rim($("#sortToggle"));rim($(".lg-entry"));rim($(".fd-bar"));
+var rimEv=null,rimRaf=0;
+document.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse")return;rimEv=e;
+  if(!rimRaf)rimRaf=requestAnimationFrame(function(){rimRaf=0;
+    rims.map(function(r){return r[0].getBoundingClientRect();}).forEach(function(q,i){
+      var x=rimEv.clientX,y=rimEv.clientY,d=Math.hypot(Math.max(q.left-x,0,x-q.right),Math.max(q.top-y,0,y-q.bottom)),s=rims[i][1].style,a=q.width?clamp(1-d/110,0,1):0;
+      if(!a){if(s.getPropertyValue("--ra")!=="0")s.setProperty("--ra","0");return;}
+      s.setProperty("--rx",(x-q.left).toFixed(0)+"px");s.setProperty("--ry",(y-q.top).toFixed(0)+"px");s.setProperty("--ra",a.toFixed(2));});});
+},{passive:true});
+
+/* 胶囊与圆的平滑融合，返回轮廓路径。两者同一条中线，所以每个 x 只需求一个高度。
+   圆沉进胶囊越多，融合越弱（liquid-dom 的做法），否则完全合体后会鼓出一圈。 */
+function fuse(px,pw,cx,cy,r,k){
+  var R=px+pw,s=smooth((R-(cx-r))/(2*r)),out="",seg=null,x,X=Math.max(R,cx+r);k=Math.max(.01,k*(1-s));
+  function f(x,y){
+    var a=Math.hypot(x-clamp(x,px+r,Math.max(px+r,R-r)),y)-r,b=Math.hypot(x-cx,y)-r,h=Math.max(0,k-Math.abs(a-b))/k;
+    return Math.min(a,b)-h*h*k/4;}
+  function top(x){var a=0,b=r+k,i,m;for(i=0;i<12;i++){m=(a+b)/2;if(f(x,m)<0)a=m;else b=m;}return a;}
+  function edge(a,b){var i,m;for(i=0;i<14;i++){m=(a+b)/2;if(f(m,0)<0)a=m;else b=m;}return a;} /* a 在里面，b 在外面 */
+  function n(v){return v.toFixed(1);}
+  function close(){var i,p=seg;if(!p)return;out+="M"+n(p[0][0])+" "+n(cy-p[0][1]);for(i=1;i<p.length;i++)out+="L"+n(p[i][0])+" "+n(cy-p[i][1]);
+    for(i=p.length-1;i>=0;i--)out+="L"+n(p[i][0])+" "+n(cy+p[i][1]);out+="Z";seg=null;}
+  var FINE=[.02,.15,.45,1,1.8,2.8,4],prev=px-1,on=false,now,e;
+  function add(x){seg.push([x,top(x)]);}
+  for(x=px;x<=X+k;x+=(x<px+r||x>R-r-2)?2:Math.max(2,Math.min(12,R-r-x))){
+    now=f(x,0)<0;
+    if(now&&!on){e=edge(x,prev);seg=[[e,0]];FINE.forEach(function(d){if(f(e+d,0)<0)add(e+d);});}
+    else if(!now&&on){e=edge(prev,x);while(seg.length>1&&seg[seg.length-1][0]>e-4)seg.pop();FINE.slice().reverse().forEach(function(d){if(e-d>seg[seg.length-1][0])add(e-d);});seg.push([e,0]);close();}
+    if(now&&x>seg[seg.length-1][0])add(x);
+    on=now;prev=x;}
+  close();return out;
+}
+
+/* 复制按钮：图标是一颗单独的水滴。复制成功后水滴融进按钮、画出对勾，过一会儿再分开。
+   成功与否看页面原有的提示，不自己猜。 */
+var OK='<svg class="lx-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+function goo(b){
+  if(b._goo)return;var ic=$("svg",b),tx=$("span",b);if(!ic||!tx)return;
+  var H=46,GAP=8,m={x:0,v:0},to=0,t=0,word=tx.textContent;
+  b.classList.add("is-goo");tx.className="lx-label";
+  var box=el("lx-ico",b,"span");box.appendChild(ic);box.insertAdjacentHTML("beforeend",OK);
+  var face=svg("lx-goo-face",null,'<path fill="url(#lx-clay)" stroke="url(#lx-edge)" stroke-width="1.2"/>'),path=face.firstChild;b.insertBefore(face,b.firstChild);
+  function draw(){var W=b.offsetWidth;if(!W)return;
+    var w=W-(H+GAP)*(1-m.x);path.setAttribute("d",fuse(.6,Math.min(w,W)-1.2,W-H/2,H/2,H/2-.6,15));
+    tx.style.width=(W-(H+GAP)*(1-m.x)-H*clamp(m.x,0,1)).toFixed(1)+"px";}
+  var kick=loop(function(dt){spring(m,to,to?210:150,.78,dt);if(near(m,to,.002)){m.x=to;m.v=0;draw();return false;}draw();return true;});
+  function go(v){to=v;if(reduced){m.x=v;draw();}else kick();}
+  function say(s){tx.classList.add("is-swap");setTimeout(function(){tx.textContent=s;tx.classList.remove("is-swap");},reduced?0:170);}
+  b._goo=function(ok){clearTimeout(t);b.classList.toggle("is-done",ok);say(ok?"已复制":"复制失败");go(ok?1:0);
+    t=setTimeout(function(){b.classList.remove("is-done");say(word);go(0);},1700);};
+  if(window.ResizeObserver)new ResizeObserver(draw).observe(b);draw();
+}
+var api=$("#apiGrid"),note=$("#toast");
+if(api&&note){
+  svg("",document.body,'<linearGradient id="lx-clay" x2="0" y2="1"><stop stop-color="#fbe3d8"/><stop offset=".55" stop-color="#f3c6b2"/><stop offset="1" stop-color="#f6d3c3"/></linearGradient><linearGradient id="lx-edge" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#e9a68b" stop-opacity=".55"/><stop offset="1" stop-color="#fff"/></linearGradient>').style.cssText="position:absolute;width:0;height:0";
+  var dress=function(){api.querySelectorAll(".copy-btn").forEach(goo);};
+  dress();new MutationObserver(dress).observe(api,{childList:true});
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".copy-btn");if(b&&b._goo)b._goo(/^已复制/.test(note.textContent));});
+}
+})();
+</script>
 </body>
 </html>
