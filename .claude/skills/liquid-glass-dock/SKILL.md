@@ -44,6 +44,17 @@ description: 修改或新做本站的液态玻璃底栏、分类栏、平台筛�
 | 4 | `stick()` 吸顶分类栏 | `.lx-stick` 的祖先不能有 `overflow:hidden`；背景层要随滚动渐显，列表卡片保持实色 |
 | 5 | `.lx-orb` 底栏水滴；`body.lx-dark` 深色底栏 | 挤出时（`body.is-fusing`）共用 `.lx-fuse` 一块玻璃，停稳后换回各自的折射 |
 
+## 流畅度（主站）
+
+144Hz 屏每帧只有 6.9ms。`index.html` 末尾的 `smooth-css`、`smooth-js` 和下面几条都是为它做的，改动时不要退回去。
+
+- 翻页位移先算成关键帧，用 `element.animate` 交给合成器，不要改回逐帧写 `transform`。
+- `corner-shape:squircle` 只给鼠标设备：它的阴影走不了快速路径，光栅耗时大约翻倍。
+- 手指碰到卡片等 90ms 才按压，移动超过 8px 就取消，避免滚动时逐帧重画卡片。
+- 收起的报价用 `content-visibility:hidden`；触屏的吸顶栏不用 `backdrop-filter`。
+- 阴影、背景这类会重绘的样式，数值变了才写。
+- 连续掉帧会自动加 `lx-lite`（去折射）、`lx-lite2`（去背景模糊）。网址加 `?fps` 可在真机上看帧率。
+
 ## 折射
 
 1. 只弯边缘一圈，中间保持清晰。离边 `band` 像素内，偏移量按圆弧剖面 `1 - sqrt(1 - t²)` 增长，采样点往里推。
