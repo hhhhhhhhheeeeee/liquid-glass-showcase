@@ -7915,6 +7915,16 @@ buildRadar();saveBars();jelly();dock();
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
   .liquid-glass,.promo-card,.lg-entry-go,.fd-bar::before,.fd.is-glass .fd-bar::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fdfaf3!important}
 }
+/* ---------- 4 · sdegenaar/liquid_glass_widgets：iOS 27 吸顶栏。内容滚到下面时才浮现整幅磨砂和一根细线 ---------- */
+/* 翻页滑动时才需要裁切；平时放开，磨砂才能铺满整幅（body 仍会挡住横向溢出） */
+body:not(.is-tab-sliding) .page-viewport{overflow-x:visible}
+.lx-stick{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top)}
+.lx-stick>.cat-scroller,.lx-stick>.api-filters{margin-top:0;margin-bottom:4px;padding-top:10px;padding-bottom:12px}
+.lx-under{position:absolute;z-index:-1;top:0;bottom:4px;left:50%;width:var(--vw,100%);margin-left:calc(var(--vw,100%)/-2);pointer-events:none;visibility:hidden}
+.lx-stick.is-under .lx-under{visibility:visible}
+.lx-under::before{content:"";position:absolute;inset:0;background:rgba(243,240,231,calc(.82*var(--u,0)));-webkit-backdrop-filter:blur(calc(16px*var(--u,0))) saturate(170%);backdrop-filter:blur(calc(16px*var(--u,0))) saturate(170%)}
+.lx-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(74,48,28,.16);opacity:var(--u,0)}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.lx-under::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(243,240,231,var(--u,0))}}
 </style>
 <script id="glass-five-js">
 (function(){"use strict";
@@ -8049,6 +8059,28 @@ if(api&&note){
   document.addEventListener("pointerup",end,{passive:true});document.addEventListener("pointercancel",end,{passive:true});
   $(".lg-entry")&&$(".lg-entry").addEventListener("dragstart",function(e){e.preventDefault();});
 })();
+
+/* ---------- 4 · sdegenaar/liquid_glass_widgets ---------- */
+/* 玻璃只给导航和控件，列表卡片保持实色，所以这里只动分类栏。栏本身不变，背后的磨砂随滚动 28px 渐显。 */
+var sticks=[],scrolls=[];
+function stick(bar){
+  if(!bar)return;
+  var mark=document.createElement("div"),box=el("lx-stick");bar.parentNode.insertBefore(mark,bar);bar.parentNode.insertBefore(box,bar);
+  var under=el("lx-under",box);under.setAttribute("aria-hidden","true");box.appendChild(bar);
+  var u=-1;
+  scrolls.push(function(){
+    if(!box.offsetWidth)return;var k=clamp(-mark.getBoundingClientRect().top/28,0,1);k=Math.round(k*25)/25;if(k===u)return;u=k;
+    under.style.setProperty("--u",k);box.classList.toggle("is-under",k>0);});
+  sticks.push(under);
+  /* 吸顶时换分类：列表变了，回到第一张卡片，而不是停在半截 */
+  bar.addEventListener("click",function(e){if(!e.target.closest(".cat-pill"))return;
+    requestAnimationFrame(function(){var y=mark.getBoundingClientRect().top;if(y<0)window.scrollTo({top:window.scrollY+y,behavior:"instant"});});});
+}
+stick($("#categoryBar"));stick($("#apiFilterBar"));
+function wide(){var w=document.documentElement.clientWidth+"px";sticks.forEach(function(n){n.style.setProperty("--vw",w);});}
+var scRaf=0;function onScroll(){if(!scRaf)scRaf=requestAnimationFrame(function(){scRaf=0;scrolls.forEach(function(f){f();});});}
+window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",function(){wide();onScroll();},{passive:true});
+wide();onScroll();
 })();
 </script>
 </body>
