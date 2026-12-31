@@ -7516,7 +7516,7 @@ function blobBar(bar){
 }
 /* 平台筛选：原来的滑块负责拖动、边界阻力和切换，隐藏后只读它的位置；玻璃跟着它走 */
 function segLens(seg,src){
-  var lens=meltLens(seg,".seg-btn","at-seg"),up={x:0,v:0},jel={x:0,v:0},raf=0,last=0,px=null,vel=0,held=false,lifted=false;
+  var lens=meltLens(seg,".seg-btn","at-seg"),up={x:0,v:0},jel={x:0,v:0},raf=0,last=0,px=null,vel=0,slow=0,held=false,lifted=false;
   src.style.visibility="hidden";
   function cell(){return(seg.clientWidth-8)/3;}
   function where(){var m=/translate3d\((-?[\d.]+)px/.exec(src.style.transform);return m?+m[1]:0;}
@@ -7525,15 +7525,16 @@ function segLens(seg,src){
     var k=Math.max(0,up.x),c=cell(),h=seg.clientHeight-8,w=(c+10*k)*(1+jel.x),H=(h+10*k)*(1-1.3*jel.x);
     lens.paint(4+px+c/2-w/2-Math.tanh(vel/700)*Math.max(0,jel.x)*w*.4,4+(h-H)/2,w,H,k);
   }
-  function snap(){if(!seg.clientWidth)return;up={x:0,v:0};jel={x:0,v:0};vel=0;px=where();lifted=false;lens.rest();draw();}
+  function snap(){if(!seg.clientWidth)return;up={x:0,v:0};jel={x:0,v:0};vel=slow=0;px=where();lifted=false;lens.rest();draw();}
   function tick(now){
     if(!seg.clientWidth){raf=0;last=0;held=false;lifted=false;lens.rest();return;}
     var dt=Math.min(.032,last?(now-last)/1000:.008),x=where(),v=(x-px)/Math.max(.004,dt);last=now;
     vel+=(v-vel)*.35;px=x;
-    spring(jel,.13*Math.tanh(Math.abs(vel)/700),130,.75,dt);
+    /* 形变跟着加速度走，不跟速度：起步拉长，匀速时恢复原形，停下时压扁一下 */
+    slow+=(Math.abs(vel)-slow)*(1-Math.exp(-dt/.16));spring(jel,.17*Math.tanh((Math.abs(vel)-slow)/420),150,.72,dt);
     if(lifted&&!held&&up.x>.92&&Math.abs(px-goal())<4)lifted=false;
     spring(up,lifted?1:0,lifted?631:420,1,dt);
-    if(!lifted&&up.x<.01&&Math.abs(px-goal())<.8&&Math.abs(jel.x)<.003&&Math.abs(vel)<4){raf=0;last=0;snap();return;}
+    if(!lifted&&up.x<.01&&Math.abs(px-goal())<.8&&Math.abs(jel.x)<.003&&Math.abs(vel)<4&&slow<30){raf=0;last=0;snap();return;}
     draw();raf=requestAnimationFrame(tick);
   }
   function lift(){if(reduced){requestAnimationFrame(function(){requestAnimationFrame(snap);});return;}
@@ -7552,7 +7553,7 @@ function jelly(){
   lensFilter("at-loupe",[-20,-19,-18]);
   blobBar(document.getElementById("categoryBar"));blobBar(document.getElementById("apiFilterBar"));
   /* 松手回弹：大块头晃得轻，小按钮晃得重 */
-  var SEL=".search-wrap,#sortToggle,.expand-btn,.copy-btn,.porcelain-card,.quote-row,.fx-stat,.at-art,.promo-card,#promoStarBtn,#promoSponsorBtn,#sponsorCopy";
+  var SEL=".search-wrap,#sortToggle,.expand-btn,.porcelain-card,.quote-row,.fx-stat,.at-art,.promo-card";
   var downX=0,downY=0;
   document.addEventListener("pointerdown",function(e){downX=e.clientX;downY=e.clientY;},{passive:true});
   document.addEventListener("pointerup",function(e){
@@ -7672,8 +7673,9 @@ function buildRadar(){
     b.classList.add("is-pick");tipPrice.textContent="¥"+b._i.price.toFixed(2);tipName.textContent=b._i.name;
     var R=disc.clientWidth/2,t=b._i.ang*Math.PI/180,r=rad(b._i.price)*R,x=Math.sin(t)*r,y=-Math.cos(t)*r;
     var w=tip.offsetWidth,h=tip.offsetHeight,box=disc.getBoundingClientRect(),cx=box.left+R;
+    var gap=drop.offsetWidth/2+8; /* 价签让开放大镜 */
     var left=Math.max(12-cx,Math.min(Math.min(document.documentElement.clientWidth-12-cx,R)-w,x-w/2));
-    tip.style.transform="translate("+left.toFixed(1)+"px,"+(y<-R*.35?y+16:y-h-16).toFixed(1)+"px)";
+    tip.style.transform="translate("+left.toFixed(1)+"px,"+(y<-R*.35?y+gap:y-h-gap).toFixed(1)+"px)";
   }
   function nearest(e,reach){
     var q=disc.getBoundingClientRect(),R=q.width/2,x=e.clientX-q.left-R,y=e.clientY-q.top-R,best=null,bd=reach*reach;
@@ -7847,6 +7849,7 @@ function dock(){
   if(window.ResizeObserver)new ResizeObserver(measure).observe(bar);
   mark();measure();
 }
+window.atelierKit={reduced:reduced,glassy:glassy,el:el,spring:spring,bendMap:bendMap,bendFilter:bendFilter};
 buildRadar();saveBars();jelly();dock();
 })();
 </script>
@@ -7874,5 +7877,299 @@ buildRadar();saveBars();jelly();dock();
 @media(max-width:350px){.lg-entry-t b{font-size:18px}.lg-entry-t span{display:none}}
 @media(prefers-reduced-motion:reduce){.lg-entry,.lg-entry *{transition:none!important}}
 </style>
+<style id="glass-five-css">
+/* ---------- 1 · bilalgursen/liquid-glass：亮边跟着指针走，水滴融进按钮 ---------- */
+.lx-rim{position:absolute;inset:0;z-index:3;padding:1.6px;border-radius:inherit;pointer-events:none;opacity:var(--ra,0);transition:opacity .25s;
+  background:radial-gradient(130px circle at var(--rx,50%) var(--ry,50%),#fff,rgba(226,132,98,.95) 34%,rgba(217,119,87,0) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.lg-entry .lx-rim{padding:2px;background:radial-gradient(220px circle at var(--rx,50%) var(--ry,50%),#fff,rgba(255,226,206,.9) 36%,rgba(255,255,255,0) 100%)}
+.copy-btn.is-goo{position:relative;height:46px;padding:0;background:none;box-shadow:none;isolation:isolate}
+.copy-btn.is-goo:active{transform:none}
+.lx-goo-face{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:-1;filter:drop-shadow(0 6px 7px rgba(165,71,42,.2))}
+.copy-btn.is-goo .lx-label{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;justify-content:center;transition:opacity .2s,filter .2s}
+.copy-btn.is-goo .lx-label.is-swap{opacity:0;filter:blur(4px)}
+.copy-btn.is-goo .lx-ico{position:absolute;right:0;top:0;width:46px;height:46px;display:grid;place-items:center}
+.lx-ico svg{grid-area:1/1;width:18px;height:18px;transition:opacity .2s,scale .3s}
+.lx-ico .lx-ok{opacity:0;scale:.6}
+.lx-ok path{stroke-dasharray:1;stroke-dashoffset:1}
+.is-done .lx-ico svg{opacity:0;scale:.6}
+.is-done .lx-ico .lx-ok{opacity:1;scale:1}
+.is-done .lx-ok path{stroke-dashoffset:0;transition:stroke-dashoffset .34s .1s cubic-bezier(.4,0,.2,1)}
+/* ---------- 2 · Kyant0/AndroidLiquidGlass：雷达水滴是一枚真的放大镜 ---------- */
+.at-drop{width:76px;height:76px;margin:-38px}
+.at-drop::after{left:20%;right:52%;top:9px;height:10px}
+@supports (backdrop-filter:url("#lx-lens")){.lx-lens .at-drop{-webkit-backdrop-filter:url("#lx-lens");backdrop-filter:url("#lx-lens");
+  background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.34),rgba(255,255,255,0) 40%)}}
+@media(max-width:767px){.at-drop{width:60px;height:60px;margin:-30px}}
+/* ---------- 3 · 0kzh/glisse：按压手感、连续曲率圆角、无障碍偏好 ---------- */
+.lg-entry:active{transform:none}
+.lx-press{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(circle var(--pr,120px) at var(--px,50%) var(--py,50%),rgba(255,255,255,.34),rgba(255,255,255,.1) 55%,rgba(255,255,255,.06))}
+.is-pressed>.lx-press{opacity:1;transition-duration:.08s}
+#promoStarBtn,#promoSponsorBtn{position:relative}
+@supports (corner-shape:squircle){
+  .porcelain-card,.table-card,.lg-entry,.promo-card{corner-shape:squircle;border-radius:36px}
+  .porcelain-card::before,.porcelain-card::after,.lg-entry::after,.lg-entry .lx-rim,.lg-entry .lx-press{corner-shape:squircle}
+  @media(max-width:560px){.lg-entry{border-radius:36px}}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .liquid-glass,.promo-card,.lg-entry-go,.fd-bar::before,.fd.is-glass .fd-bar::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fdfaf3!important}
+}
+/* ---------- 4 · sdegenaar/liquid_glass_widgets：iOS 27 吸顶栏。内容滚到下面时才浮现整幅磨砂和一根细线 ---------- */
+/* 翻页滑动时才需要裁切；平时放开，磨砂才能铺满整幅（body 仍会挡住横向溢出） */
+body:not(.is-tab-sliding) .page-viewport{overflow-x:visible}
+.lx-stick{position:sticky;top:0;z-index:30;padding-top:env(safe-area-inset-top)}
+.lx-stick>.cat-scroller,.lx-stick>.api-filters{margin-top:0;margin-bottom:4px;padding-top:10px;padding-bottom:12px}
+.lx-under{position:absolute;z-index:-1;top:0;bottom:4px;left:50%;width:var(--vw,100%);margin-left:calc(var(--vw,100%)/-2);pointer-events:none;visibility:hidden}
+.lx-stick.is-under .lx-under{visibility:visible}
+.lx-under::before{content:"";position:absolute;inset:0;background:rgba(243,240,231,calc(.82*var(--u,0)));-webkit-backdrop-filter:blur(calc(16px*var(--u,0))) saturate(170%);backdrop-filter:blur(calc(16px*var(--u,0))) saturate(170%)}
+.lx-under::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(74,48,28,.16);opacity:var(--u,0)}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.lx-under::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(243,240,231,var(--u,0))}}
+/* ---------- 5 · AndrewPrifer/liquid-dom：底栏挤出一颗水滴；玻璃按背后的明暗换色 ---------- */
+.lx-orb{position:fixed;z-index:100;left:50%;bottom:max(18px,env(safe-area-inset-bottom));width:62px;height:62px;margin-left:-31px;padding:0;border:0;border-radius:50%;background:none;color:#55524a;cursor:pointer;visibility:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lx-orb.is-out{visibility:visible}
+.lx-orb::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(253,250,243,.6);-webkit-backdrop-filter:blur(5px) saturate(180%);backdrop-filter:blur(5px) saturate(180%);
+  box-shadow:0 8px 24px rgba(74,48,28,.16),0 1px 3px rgba(74,48,28,.08),inset 0 1px 1px #fff,inset 0 -1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.45);transition:background-color .5s}
+.is-glass+.lx-orb::before{-webkit-backdrop-filter:blur(4px) saturate(180%) url(#lx-orb-bend);backdrop-filter:blur(4px) saturate(180%) url(#lx-orb-bend)}
+.lx-orb svg{position:absolute;left:18px;top:18px;width:26px;height:26px;transition:opacity .2s,scale .3s;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.lx-orb .lx-up,.lx-orb.is-up .lx-find{opacity:0;scale:.6}
+.lx-orb.is-up .lx-up{opacity:1;scale:1}
+.lx-fuse,.lx-fuse-sh{position:fixed;z-index:99;left:50%;bottom:calc(max(18px,env(safe-area-inset-bottom)) - 30px);width:460px;height:122px;margin-left:-230px;pointer-events:none;visibility:hidden}
+.lx-fuse{background:rgba(253,250,243,.56);-webkit-backdrop-filter:blur(5px) saturate(180%);backdrop-filter:blur(5px) saturate(180%)}
+.lx-fuse svg,.lx-fuse-sh svg{position:absolute;inset:0;width:100%;height:100%}
+.lx-fuse-sh path{fill:rgba(74,48,28,.2);filter:blur(10px);transform:translateY(7px)}
+.is-fusing .lx-fuse,.is-fusing .lx-fuse-sh{visibility:visible}
+.is-fusing .fd-bar::before,.is-fusing .fd-bar::after,.is-fusing .lx-orb::before{visibility:hidden}
+.fd-bar::before{transition:background-color .5s}
+.fd-tab{transition:color .5s}
+/* 背后是夜海时换成深色玻璃、浅色字 */
+.lx-dark .fd-bar::before,.lx-dark .fd.is-glass .fd-bar::before,.lx-dark .lx-orb::before,.lx-dark .lx-fuse{background-color:rgba(22,27,48,.5)}
+.lx-dark .fd-bar::before,.lx-dark .lx-orb::before{box-shadow:0 8px 24px rgba(10,14,34,.34),inset 0 1px 1px rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.2)}
+.lx-dark .fd-tab,.lx-dark .lx-orb{color:#fff}
+.lx-dark .fd:not(.is-bent) .fd-lens{background:rgba(255,228,214,.9)!important}
+@media(max-width:371px){.fd{width:calc(100vw - 104px)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.lx-orb::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#fdfaf3!important}}
+</style>
+<script id="glass-five-js">
+(function(){"use strict";
+/* 五个液态玻璃项目的思路，按顺序各取一两样。代码均为独立编写；来源、许可证和取舍见 .claude/skills/liquid-glass-dock。
+   弹簧、折射等底层函数来自上面的 atelier-js。 */
+var K=window.atelierKit;if(!K)return;
+var reduced=K.reduced,glassy=K.glassy,el=K.el,spring=K.spring,NS="http://www.w3.org/2000/svg";
+function $(s,r){return(r||document).querySelector(s);}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
+function near(s,to,e){return Math.abs(s.x-to)<e&&Math.abs(s.v)<e*12;}
+/* 逐帧循环：step 返回 false 就停 */
+function loop(step){var raf=0,last=0;
+  function f(now){var dt=Math.min(.032,last?(now-last)/1000:.008);last=now;raf=step(dt)?requestAnimationFrame(f):0;}
+  return function(){if(!raf){last=0;raf=requestAnimationFrame(f);}};}
+function svg(cls,parent,html){var v=document.createElementNS(NS,"svg");v.setAttribute("class",cls);v.setAttribute("aria-hidden","true");v.innerHTML=html;if(parent)parent.appendChild(v);return v;}
+
+/* ---------- 1 · bilalgursen/liquid-glass ---------- */
+/* 亮边：光落在离指针最近的那一侧，靠近就亮、走远就暗。触屏没有悬停，不处理。 */
+var rims=[];
+function rim(n){if(n)rims.push([n,el("lx-rim",n,"span")]);}
+rim($(".search-wrap"));rim($("#platformSegmented"));rim($("#sortToggle"));rim($(".lg-entry"));rim($(".fd-bar"));
+var rimEv=null,rimRaf=0;
+document.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse")return;rimEv=e;
+  if(!rimRaf)rimRaf=requestAnimationFrame(function(){rimRaf=0;
+    rims.map(function(r){return r[0].getBoundingClientRect();}).forEach(function(q,i){
+      var x=rimEv.clientX,y=rimEv.clientY,d=Math.hypot(Math.max(q.left-x,0,x-q.right),Math.max(q.top-y,0,y-q.bottom)),s=rims[i][1].style,a=q.width?clamp(1-d/110,0,1):0;
+      if(!a){if(s.getPropertyValue("--ra")!=="0")s.setProperty("--ra","0");return;}
+      s.setProperty("--rx",(x-q.left).toFixed(0)+"px");s.setProperty("--ry",(y-q.top).toFixed(0)+"px");s.setProperty("--ra",a.toFixed(2));});});
+},{passive:true});
+
+/* 胶囊与圆的平滑融合，返回轮廓路径。两者同一条中线，所以每个 x 只需求一个高度。
+   圆沉进胶囊越多，融合越弱（liquid-dom 的做法），否则完全合体后会鼓出一圈。 */
+function fuse(px,pw,cx,cy,r,k){
+  var R=px+pw,s=smooth((R-(cx-r))/(2*r)),out="",seg=null,x,X=Math.max(R,cx+r);k=Math.max(.01,k*(1-s));
+  function f(x,y){
+    var a=Math.hypot(x-clamp(x,px+r,Math.max(px+r,R-r)),y)-r,b=Math.hypot(x-cx,y)-r,h=Math.max(0,k-Math.abs(a-b))/k;
+    return Math.min(a,b)-h*h*k/4;}
+  function top(x){var a=0,b=r+k,i,m;for(i=0;i<12;i++){m=(a+b)/2;if(f(x,m)<0)a=m;else b=m;}return a;}
+  function edge(a,b){var i,m;for(i=0;i<14;i++){m=(a+b)/2;if(f(m,0)<0)a=m;else b=m;}return a;} /* a 在里面，b 在外面 */
+  function n(v){return v.toFixed(1);}
+  function close(){var i,p=seg;if(!p)return;out+="M"+n(p[0][0])+" "+n(cy-p[0][1]);for(i=1;i<p.length;i++)out+="L"+n(p[i][0])+" "+n(cy-p[i][1]);
+    for(i=p.length-1;i>=0;i--)out+="L"+n(p[i][0])+" "+n(cy+p[i][1]);out+="Z";seg=null;}
+  var FINE=[.02,.15,.45,1,1.8,2.8,4],prev=px-1,on=false,now,e;
+  function add(x){seg.push([x,top(x)]);}
+  for(x=px;x<=X+k;x+=(x<px+r||x>R-r-2)?2:Math.max(2,Math.min(12,R-r-x))){
+    now=f(x,0)<0;
+    if(now&&!on){e=edge(x,prev);seg=[[e,0]];FINE.forEach(function(d){if(f(e+d,0)<0)add(e+d);});}
+    else if(!now&&on){e=edge(prev,x);while(seg.length>1&&seg[seg.length-1][0]>e-4)seg.pop();FINE.slice().reverse().forEach(function(d){if(e-d>seg[seg.length-1][0])add(e-d);});seg.push([e,0]);close();}
+    if(now&&x>seg[seg.length-1][0])add(x);
+    on=now;prev=x;}
+  close();return out;
+}
+
+/* 复制按钮：图标是一颗单独的水滴。复制成功后水滴融进按钮、画出对勾，过一会儿再分开。
+   成功与否看页面原有的提示，不自己猜。 */
+var OK='<svg class="lx-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+function goo(b){
+  if(b._goo)return;var ic=$("svg",b),tx=$("span",b);if(!ic||!tx)return;
+  var H=46,GAP=8,m={x:0,v:0},to=0,t=0,word=tx.textContent;
+  b.classList.add("is-goo");tx.className="lx-label";
+  var box=el("lx-ico",b,"span");box.appendChild(ic);box.insertAdjacentHTML("beforeend",OK);
+  var face=svg("lx-goo-face",null,'<path fill="url(#lx-clay)" stroke="url(#lx-edge)" stroke-width="1.2"/>'),path=face.firstChild;b.insertBefore(face,b.firstChild);
+  function draw(){var W=b.offsetWidth;if(!W)return;
+    var w=W-(H+GAP)*(1-m.x);path.setAttribute("d",fuse(.6,Math.min(w,W)-1.2,W-H/2,H/2,H/2-.6,15));
+    tx.style.width=(W-(H+GAP)*(1-m.x)-H*clamp(m.x,0,1)).toFixed(1)+"px";}
+  var kick=loop(function(dt){spring(m,to,to?210:150,.78,dt);if(near(m,to,.002)){m.x=to;m.v=0;draw();return false;}draw();return true;});
+  function go(v){to=v;if(reduced){m.x=v;draw();}else kick();}
+  function say(s){tx.classList.add("is-swap");setTimeout(function(){tx.textContent=s;tx.classList.remove("is-swap");},reduced?0:170);}
+  b._goo=function(ok){clearTimeout(t);b.classList.toggle("is-done",ok);say(ok?"已复制":"复制失败");go(ok?1:0);
+    t=setTimeout(function(){b.classList.remove("is-done");say(word);go(0);},1700);};
+  if(window.ResizeObserver)new ResizeObserver(draw).observe(b);draw();
+}
+var api=$("#apiGrid"),note=$("#toast");
+if(api&&note){
+  svg("",document.body,'<linearGradient id="lx-clay" x2="0" y2="1"><stop stop-color="#fbe3d8"/><stop offset=".55" stop-color="#f3c6b2"/><stop offset="1" stop-color="#f6d3c3"/></linearGradient><linearGradient id="lx-edge" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#e9a68b" stop-opacity=".55"/><stop offset="1" stop-color="#fff"/></linearGradient>').style.cssText="position:absolute;width:0;height:0";
+  var dress=function(){api.querySelectorAll(".copy-btn").forEach(goo);};
+  dress();new MutationObserver(dress).observe(api,{childList:true});
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".copy-btn");if(b&&b._goo)b._goo(/^已复制/.test(note.textContent));});
+}
+
+/* ---------- 2 · Kyant0/AndroidLiquidGlass ---------- */
+/* 位移图：中间按 1.5 倍放大；离边 40% 的一圈按圆弧剖面 1-sqrt(1-t²) 收回到不放大，景物在边缘被压扁。
+   取样不能伸到镜片外面，那里是空的，会冒出彩点。
+   色散按 x·y 加权，斜对角最明显，正上下左右没有彩边。红绿蓝各用一张图。 */
+(function(){
+  if(!glassy||!$(".at-drop"))return;
+  var N=152,R=38,PUSH=17,s="",ch=["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"];
+  [1,0,-1].forEach(function(c,k){
+    var cv=document.createElement("canvas"),g,im,i=0,x,y;cv.width=cv.height=N;g=cv.getContext("2d");im=g.createImageData(N,N);
+    for(y=0;y<N;y++)for(x=0;x<N;x++){
+      var u=(x+.5)/N*2-1,v=(y+.5)/N*2-1,m=Math.min(1,Math.hypot(u,v)),t=clamp((m-.6)/.4,0,1),d=1-Math.sqrt(1-t*t);
+      var p=-R*(1-1/1.5)*(1-d)/PUSH*(1+c*(.05+.5*Math.abs(u*v)));
+      im.data[i++]=127.5+127*clamp(p*u,-1,1);im.data[i++]=128;im.data[i++]=127.5+127*clamp(p*v,-1,1);im.data[i++]=255;}
+    g.putImageData(im,0,0);
+    s+='<feImage href="'+cv.toDataURL()+'" preserveAspectRatio="none" result="m'+k+'"/><feDisplacementMap in="SourceGraphic" in2="m'+k+'" xChannelSelector="R" yChannelSelector="B" scale="'+PUSH*2+'" result="d'+k+'"/><feColorMatrix in="d'+k+'" values="'+ch[k]+'" result="c'+k+'"/>';});
+  svg("",document.body,'<filter id="lx-lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'+s+'<feBlend in="c0" in2="c1" mode="screen" result="a"/><feBlend in="a" in2="c2" mode="screen" result="o"/><feGaussianBlur in="o" stdDeviation=".3"/></filter>').style.cssText="position:absolute;width:0;height:0";
+  document.documentElement.classList.add("lx-lens");
+})();
+
+/* ---------- 3 · 0kzh/glisse ---------- */
+/* 按住先胀大，再被手指牵着走：顺着拖的方向拉长，横着的方向收窄。手指比鼠标胀得多。
+   原项目触屏松手的阻尼比是 0.37，会晃好几下；本站约定不低于 0.65，最多回弹一次。 */
+(function(){
+  if(reduced)return;
+  var SEL=".lg-entry,.copy-btn,#promoStarBtn,#promoSponsorBtn,#sponsorCopy,.lx-orb",hold=null;
+  function body(n){
+    if(n._press)return n._press;
+    var s=[{x:1,v:0},{x:1,v:0},{x:0,v:0},{x:0,v:0}],to=[1,1,0,0],k=230,z=.68;
+    if(!n.classList.contains("copy-btn"))el("lx-press",n,"span");
+    var kick=loop(function(dt){var busy=false;
+      s.forEach(function(q,i){spring(q,to[i],k,z,dt);if(near(q,to[i],i<2?.0006:.05)){q.x=to[i];q.v=0;}else busy=true;});
+      n.style.scale=s[0].x.toFixed(4)+" "+s[1].x.toFixed(4);n.style.translate=s[2].x.toFixed(2)+"px "+s[3].x.toFixed(2)+"px";
+      if(!busy&&!n.classList.contains("is-pressed"))n.style.scale=n.style.translate="";
+      return busy;});
+    return n._press=function(a,K,Z){to=a;k=K;z=Z;kick();};
+  }
+  function pull(e){
+    var h=hold,q=h.box,base=1+h.grow/Math.max(q.width,q.height),r=q.width/q.height,dx=(e.clientX-h.x)/r,dy=e.clientY-h.y,m=Math.hypot(dx,dy);
+    h.n.style.setProperty("--px",(e.clientX-q.left)+"px");h.n.style.setProperty("--py",(e.clientY-q.top)+"px");
+    if(!m)return h.go([base,base,0,0],440,.7);
+    var give=1-1/(1+m/q.height/(5*r)),wide=Math.abs(dx)>Math.abs(dy),st=1+6/q.height*give*Math.abs(Math.abs(dx)-Math.abs(dy))/m;
+    h.go([base*(wide?st:1/st),base*(wide?1/st:st),dx/m*8*give,dy/m*8*give],440,.7);
+  }
+  function end(e){if(!hold||e.pointerId!==hold.id)return;hold.n.classList.remove("is-pressed");hold.go([1,1,0,0],250,.65);hold=null;}
+  document.addEventListener("pointerdown",function(e){
+    var n=e.target.closest&&e.target.closest(SEL);if(!n||hold||!e.isPrimary||e.button)return;
+    var q=n.getBoundingClientRect();hold={n:n,id:e.pointerId,x:e.clientX,y:e.clientY,box:q,grow:e.pointerType==="mouse"?6:13,go:body(n)};
+    n.style.setProperty("--pr",Math.min(q.width,q.height)*1.5+"px");n.classList.add("is-pressed");pull(e);
+  },{passive:true});
+  document.addEventListener("pointermove",function(e){if(hold&&e.pointerId===hold.id)pull(e);},{passive:true});
+  document.addEventListener("pointerup",end,{passive:true});document.addEventListener("pointercancel",end,{passive:true});
+  $(".lg-entry")&&$(".lg-entry").addEventListener("dragstart",function(e){e.preventDefault();});
+})();
+
+/* ---------- 4 · sdegenaar/liquid_glass_widgets ---------- */
+/* 玻璃只给导航和控件，列表卡片保持实色，所以这里只动分类栏。栏本身不变，背后的磨砂随滚动 28px 渐显。 */
+var sticks=[],scrolls=[];
+function stick(bar){
+  if(!bar)return;
+  var mark=document.createElement("div"),box=el("lx-stick");bar.parentNode.insertBefore(mark,bar);bar.parentNode.insertBefore(box,bar);
+  var under=el("lx-under",box);under.setAttribute("aria-hidden","true");box.appendChild(bar);
+  var u=-1;
+  scrolls.push(function(){
+    if(!box.offsetWidth)return;var k=clamp(-mark.getBoundingClientRect().top/28,0,1);k=Math.round(k*25)/25;if(k===u)return;u=k;
+    under.style.setProperty("--u",k);box.classList.toggle("is-under",k>0);});
+  sticks.push(under);
+  /* 吸顶时换分类：列表变了，回到第一张卡片，而不是停在半截 */
+  bar.addEventListener("click",function(e){if(!e.target.closest(".cat-pill"))return;
+    requestAnimationFrame(function(){var y=mark.getBoundingClientRect().top;if(y<0)window.scrollTo({top:window.scrollY+y,behavior:"instant"});});});
+}
+stick($("#categoryBar"));stick($("#apiFilterBar"));
+function wide(){var w=document.documentElement.clientWidth+"px";sticks.forEach(function(n){n.style.setProperty("--vw",w);});}
+var scRaf=0;function onScroll(){if(!scRaf)scRaf=requestAnimationFrame(function(){scRaf=0;scrolls.forEach(function(f){f();});});}
+window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",function(){wide();onScroll();},{passive:true});
+wide();onScroll();
+
+/* ---------- 5 · AndrewPrifer/liquid-dom ---------- */
+/* 搜索框滚出屏幕后，底栏右端挤出一颗水滴：卡网页点它回到搜索，其他页回到顶部。
+   挤出的半秒里，底栏和水滴共用一块按融合轮廓裁出来的玻璃；分开后各自恢复带折射的那块。 */
+(function(){
+  var nav=$(".fd");if(!nav)return;
+  var root=document.body,D=62,GAP=8,B=30,HALF=230;
+  var orb=document.createElement("button");orb.type="button";orb.className="lx-orb";orb.setAttribute("data-no-swipe","true");nav.after(orb);
+  svg("lx-find",orb,'<circle cx="11" cy="11" r="6.800"/><path d="M16.200 16.200L21 21"/>').setAttribute("viewBox","0 0 24 24");
+  svg("lx-up",orb,'<path d="M12 19.500V5M5.500 11L12 4.500 18.500 11"/>').setAttribute("viewBox","0 0 24 24");
+  var shadow=el("lx-fuse-sh"),face=el("lx-fuse");nav.before(shadow,face);
+  var sp=svg("",shadow,"<path/>").firstChild,fp=svg("",face,'<path fill="none" stroke="url(#lx-white)" stroke-width="2.400"/>').firstChild;
+  svg("",root,'<linearGradient id="lx-white" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity=".25"/><stop offset=".65" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>'+(glassy?K.bendFilter("lx-orb-bend",K.bendMap(D,D,20),18,.06):"")).style.cssText="position:absolute;width:0;height:0";
+  var s={x:0,v:0},out=0;
+  function draw(){
+    var w=nav.offsetWidth,e=s.x,shift=-(D+GAP)/2*e,right=w/2+shift,cx=right-D/2+(D+GAP)*e,moving=e>.004&&!near(s,1,.002);
+    nav.style.translate="calc(-50% + "+shift.toFixed(2)+"px) 0";orb.style.left="calc(50% + "+cx.toFixed(2)+"px)";
+    orb.classList.toggle("is-out",e>.02);root.classList.toggle("is-fusing",moving);
+    orb.style.setProperty("color",e<.5?"transparent":"");
+    if(!moving)return;
+    /* 刚挤出来时脖子粗，慢下来就收细、断开 */
+    var d=fuse(HALF-w/2+shift,w,HALF+cx,B+D/2,D/2,14+26*Math.min(1,Math.abs(s.v)/4));
+    face.style.clipPath='path("'+d+'")';fp.setAttribute("d",d);sp.setAttribute("d",d);
+    shadow.style.clipPath='path(evenodd,"M-40-40H'+(HALF*2+40)+'V170H-40Z'+d+'")';
+  }
+  var kick=loop(function(dt){spring(s,out,out?170:260,out?.68:.9,dt);var end=near(s,out,.002);if(end){s.x=out;s.v=0;}draw();return !end;});
+  var find=$(".search-wrap"),input=$("#searchInput"),page=1;
+  function where(){var i,p=document.querySelectorAll(".page-panel");for(i=0;i<p.length;i++)if(p[i].classList.contains("is-active"))return i;return page;}
+  function show(v){if(v===out)return;out=v;orb.tabIndex=v?0:-1;if(reduced){s.x=v;s.v=0;draw();}else kick();}
+  function check(){
+    if(root.classList.contains("is-tab-sliding")){show(0);return;}
+    page=where();var up=page!==1;
+    show((up?window.scrollY>window.innerHeight*.6:find&&find.getBoundingClientRect().bottom<0)?1:0);
+    if(out){orb.classList.toggle("is-up",up);orb.setAttribute("aria-label",up?"回到顶部":"搜索商品");}
+  }
+  orb.tabIndex=-1;scrolls.push(check);
+  new MutationObserver(function(){onScroll();}).observe(root,{attributes:true,attributeFilter:["class"]});
+  orb.addEventListener("click",function(){
+    var top=0;if(page===1&&find){input.focus({preventScroll:true});top=window.scrollY+find.getBoundingClientRect().top-76;}
+    window.scrollTo({top:Math.max(0,top),behavior:reduced?"auto":"smooth"});});
+  window.addEventListener("resize",draw,{passive:true});draw();
+
+  /* 自适应着色：把作品横幅缩成小图，读出底栏正后方的平均亮度；其余地方是纸色。
+     变化稳定 260ms 才切换，再用半秒过渡，滚动经过时不会闪。 */
+  var pic=$(".lg-entry img"),lum=null,dark=false,want=false,timer=0,CW=48,CH=12;
+  function read(){try{var c=document.createElement("canvas");c.width=CW;c.height=CH;var g=c.getContext("2d");g.drawImage(pic,0,0,CW,CH);var d=g.getImageData(0,0,CW,CH).data,i;lum=[];
+    for(i=0;i<d.length;i+=4)lum.push((.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255);}catch(e){lum=null;}}
+  function behind(){
+    if(!lum||!pic.offsetWidth)return .92;
+    var a=pic.getBoundingClientRect(),b=nav.getBoundingClientRect(),sum=0,n=0,i,j,x,y;
+    /* 图片按左对齐铺满：先换算成图片自身的坐标 */
+    var z=Math.max(a.width/pic.naturalWidth,a.height/pic.naturalHeight),iw=pic.naturalWidth*z,ih=pic.naturalHeight*z,oy=(a.height-ih)/2;
+    for(i=0;i<8;i++)for(j=0;j<3;j++){x=b.left+b.width*(i+.5)/8;y=b.top+b.height*(j+.5)/3;n++;
+      if(x<a.left||x>a.right||y<a.top||y>a.bottom){sum+=.92;continue;}
+      sum+=lum[clamp((y-a.top-oy)/ih*CH|0,0,CH-1)*CW+clamp((x-a.left)/iw*CW|0,0,CW-1)];}
+    return sum/n;
+  }
+  function tone(){
+    var L=behind(),t=dark?L<.62:L<.5;if(t===want)return;want=t;clearTimeout(timer);
+    timer=setTimeout(function(){dark=want;root.classList.toggle("lx-dark",dark);},260);
+  }
+  if(pic){var ready=function(){read();tone();};if(pic.complete&&pic.naturalWidth)ready();pic.addEventListener("load",ready);scrolls.push(tone);window.addEventListener("resize",onScroll,{passive:true});}
+  onScroll();
+})();
+})();
+</script>
 </body>
 </html>

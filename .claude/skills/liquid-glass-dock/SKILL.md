@@ -32,6 +32,18 @@ description: 修改或新做本站的液态玻璃底栏、分类栏、平台筛�
 
 玻璃、雷达、分类栏和底栏的代码与主站同源，各自内嵌一份，改动时两边一起改。福利页专属的是分级滑块 `gradeLens()`、吸顶分类栏的折射 `barGlass()`，以及底栏的三个视图（全部、已核实、限时）。数据在 `CATS` 和 `D`，不要改。
 
+## 五个项目的增强（仅主站）
+
+在 `index.html` 末尾的 `<style id="glass-five-css">` 和 `<script id="glass-five-js">`，按来源分五节，类名都以 `lx-` 开头。底层函数由 `atelier-js` 通过 `window.atelierKit` 提供。福利页没有这些。
+
+| 节 | 内容 | 不要改坏的地方 |
+|---|---|---|
+| 1 | `.lx-rim` 亮边跟指针；`goo()` 复制按钮的水滴 | 成功与否读 `#toast` 的文字，不要改提示开头的“已复制” |
+| 2 | `#lx-lens` 雷达放大镜 | 位移在镜片最边上必须为 0，否则取空，出现彩点 |
+| 3 | `.lx-press` 按压；`segLens()` 的形变跟加速度走；连续曲率圆角 | 用独立的 `scale`、`translate`，已接管的元素不要再放进 `jelly()` 的 `wobble` 名单 |
+| 4 | `stick()` 吸顶分类栏 | `.lx-stick` 的祖先不能有 `overflow:hidden`；背景层要随滚动渐显，列表卡片保持实色 |
+| 5 | `.lx-orb` 底栏水滴；`body.lx-dark` 深色底栏 | 挤出时（`body.is-fusing`）共用 `.lx-fuse` 一块玻璃，停稳后换回各自的折射 |
+
 ## 折射
 
 1. 只弯边缘一圈，中间保持清晰。离边 `band` 像素内，偏移量按圆弧剖面 `1 - sqrt(1 - t²)` 增长，采样点往里推。
@@ -67,10 +79,13 @@ description: 修改或新做本站的液态玻璃底栏、分类栏、平台筛�
 
 | 项目 | 许可证 | 可借鉴 |
 |---|---|---|
-| [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) | Apache-2.0 | 边缘折射剖面、色散、斜向高光（本站折射的主要参考） |
+| [Kyant0/AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) | Apache-2.0 | 边缘折射剖面、色散、斜向高光（本站折射的主要参考），见 `android-liquid-glass` |
 | [TelegramMessenger/Telegram-iOS](https://github.com/TelegramMessenger/Telegram-iOS) | 根目录没有许可证文件，用前先确认 | 透镜形变、前缘先到 |
 | [dev-okazawa/liquid-glass-nav](https://github.com/dev-okazawa/liquid-glass-nav) | MIT | 网页写法、Safari 兼容提醒 |
-| [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) | MIT | WebGL 玻璃组件，需要 React 19 和 Tailwind 4 |
+| [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) | MIT | 跟指针的亮边、水滴融合按钮；需要 React 19 和 Tailwind 4，见 `liquid-glass` |
+| [0kzh/glisse](https://github.com/0kzh/glisse) | MIT | 按压与拖拽形变、连续曲率圆角（React），见 `glisse` |
+| [sdegenaar/liquid_glass_widgets](https://github.com/sdegenaar/liquid_glass_widgets) | MIT | iOS 27 吸顶栏、玻璃只给导航层（Flutter），见 `liquid-glass-widgets` |
+| [AndrewPrifer/liquid-dom](https://github.com/AndrewPrifer/liquid-dom) | MIT | 平滑融合、自适应着色（WebGPU），见 `liquid-dom` |
 | [shayann07/liquidglass](https://github.com/shayann07/liquidglass) | Apache-2.0 | 玻璃材质参数（Kotlin） |
 | [Kashifstar151/rn-liquid-glass-bottom-tabs](https://github.com/Kashifstar151/rn-liquid-glass-bottom-tabs) | MIT | 水滴经过时图标的起伏（React Native） |
 | [mikonyaa/LiquidGlassTabBars](https://github.com/mikonyaa/LiquidGlassTabBars) | MIT | 只有选中项显示文字的变体（SwiftUI） |
